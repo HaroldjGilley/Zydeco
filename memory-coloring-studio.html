@@ -1,0 +1,1083 @@
+<title>Memory Lane Coloring Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,900&display=swap">
+<style>
+/* Layout: a workbench. Controls on the left, the printed book on a gray "light table" on the right. */
+:root {
+  --bg: #f4f3f8; --surface: #ffffff; --sunk: #ebe8f2; --ink: #221d2b; --muted: #5d566c;
+  --line: #d8d3e3; --accent: #5b3f8c; --accent-ink: #ffffff; --accent-soft: #ece4f7;
+  --warn: #7a4d00; --warn-bg: #fff2d1; --ok: #1d6b45; --table: #d9d5e2; --danger: #a02c2c;
+  --f-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-body: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #16131b; --surface: #211d29; --sunk: #2b2635; --ink: #ece8f3; --muted: #a8a0b9;
+  --line: #3b3447; --accent: #b9a0e6; --accent-ink: #1a1325; --accent-soft: #30273f;
+  --warn: #f2c46b; --warn-bg: #3a2f15; --ok: #7fd3a6; --table: #0f0d13; --danger: #ff9a9a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #16131b; --surface: #211d29; --sunk: #2b2635; --ink: #ece8f3; --muted: #a8a0b9;
+  --line: #3b3447; --accent: #b9a0e6; --accent-ink: #1a1325; --accent-soft: #30273f;
+  --warn: #f2c46b; --warn-bg: #3a2f15; --ok: #7fd3a6; --table: #0f0d13; --danger: #ff9a9a; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; margin: 0 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+button, input, select, textarea { font: inherit; color: inherit }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0 }
+.brand h1 { font-size: 20px; font-weight: 900; letter-spacing: -0.01em }
+.brand small { display: block; color: var(--muted); font-size: 12.5px }
+.mark { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; flex: none }
+.mark svg { width: 22px; height: 22px }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap }
+.btn:hover { border-color: var(--accent) }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700 }
+.btn.small { padding: 4px 9px; font-size: 13px }
+.btn.danger { color: var(--danger) }
+.btn:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.app { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 18px; align-items: start;
+  padding-block: 18px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+@media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr) } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); min-width: 0 }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line) }
+.tabs button { border: 0; background: none; padding: 12px 6px; cursor: pointer; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+.tab { padding: 16px; display: grid; gap: 14px }
+.field { display: grid; gap: 5px; min-width: 0 }
+.field > span, .lbl { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.field input[type="text"], .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg) }
+.field textarea { resize: vertical; min-height: 70px }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px }
+.check input { margin-top: 3px }
+.hint { color: var(--muted); font-size: 13px; margin: 0 }
+.group { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px }
+.group h3 { font-size: 16px; font-weight: 900 }
+.slider { display: grid; grid-template-columns: 92px 1fr 34px; gap: 8px; align-items: center; font-size: 13.5px }
+.slider output { font-variant-numeric: tabular-nums; text-align: right; color: var(--muted) }
+.slider input { width: 100%; accent-color: var(--accent) }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 13.5px }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.plist { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0 }
+.pitem { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--bg) }
+.pitem[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft) }
+.pitem img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; background: var(--sunk) }
+.pitem .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pitem .kd { font-size: 12.5px; color: var(--muted) }
+.pitem .ops { display: flex; gap: 3px }
+.pitem .ops button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; padding: 0 }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); margin-left: 6px; vertical-align: 1px }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; margin: 0 }
+.note.ok { background: var(--accent-soft); color: var(--ink) }
+.drop { border: 2px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; color: var(--muted); display: grid; gap: 8px; justify-items: center }
+.drop.over { border-color: var(--accent); background: var(--accent-soft) }
+.specs { width: 100%; border-collapse: collapse; font-size: 14px }
+.specs th { text-align: left; font-weight: 400; color: var(--muted); padding: 6px 8px 6px 0; vertical-align: top; width: 46% }
+.specs td { padding: 6px 0; font-variant-numeric: tabular-nums; font-weight: 700 }
+.specs tr + tr th, .specs tr + tr td { border-top: 1px solid var(--line) }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px }
+.stage { position: sticky; top: 76px; min-width: 0; display: grid; gap: 10px }
+@media (max-width: 900px) { .stage { position: static; order: -1 } }
+.stagebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.seg button { border: 0; background: var(--surface); padding: 7px 14px; cursor: pointer; font-weight: 700; color: var(--muted) }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink) }
+.pager { display: flex; align-items: center; gap: 6px; margin-left: auto }
+.pager span { font-variant-numeric: tabular-nums; min-width: 9em; text-align: center; font-size: 14px }
+.table { background: var(--table); border-radius: var(--r); padding: 22px 14px; display: grid; place-items: center; min-height: 320px; overflow: hidden }
+.spread { display: flex; gap: 2px; justify-content: center; align-items: flex-start; max-width: 100% }
+.spread canvas, .coverwrap canvas { background: #fff; box-shadow: 0 2px 10px rgba(20, 10, 40, .25); max-width: 100%; display: block }
+.spread canvas.ghost { visibility: hidden }
+.coverwrap { max-width: 100%; overflow-x: auto }
+.caption { color: var(--muted); font-size: 13.5px; margin: 0; text-align: center }
+.overlay { position: fixed; inset: 0; background: rgba(10, 6, 18, .55); display: grid; place-items: center; z-index: 20; padding: 16px }
+.dialog { background: var(--surface); border-radius: 12px; padding: 22px; width: min(440px, 100%); display: grid; gap: 12px }
+.bar { height: 10px; border-radius: 5px; background: var(--sunk); overflow: hidden }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30; max-width: calc(100% - 32px) }
+.toast.show { opacity: 1 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+    <div><h1>Memory Lane Coloring Studio</h1><small>Personal memory coloring books, ready for Amazon KDP</small></div>
+  </div>
+  <button class="btn" id="installBtn" hidden>Install as app</button>
+  <button class="btn" id="openProj">Open project</button>
+  <button class="btn" id="saveProj">Save project</button>
+  <input type="file" id="projFile" accept=".json,application/json" hidden>
+</header>
+
+<main class="app">
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="book" aria-selected="true">Book</button>
+      <button role="tab" data-tab="pages" aria-selected="false">Pages</button>
+      <button role="tab" data-tab="cover" aria-selected="false">Cover</button>
+      <button role="tab" data-tab="export" aria-selected="false">Export</button>
+    </div>
+
+    <section class="tab" id="tab-book">
+      <label class="field"><span>Book title</span><input type="text" id="b-title" data-k="book.title"></label>
+      <label class="field"><span>Subtitle</span><input type="text" id="b-subtitle" data-k="book.subtitle"></label>
+      <div class="row2">
+        <label class="field"><span>Made for</span><input type="text" id="b-for" data-k="book.forName"></label>
+        <label class="field"><span>With love from</span><input type="text" id="b-from" data-k="book.fromName"></label>
+      </div>
+      <div class="group">
+        <h3>Print setup</h3>
+        <label class="field"><span>Trim size</span><select id="b-trim" data-k="book.trim"></select></label>
+        <label class="field"><span>Interior ink and paper</span><select id="b-paper" data-k="book.paper"></select></label>
+        <label class="check"><input type="checkbox" id="b-bleed" data-k="book.bleed"> <span>Interior bleed (adds 0.125 in). Leave off unless art runs to the page edge.</span></label>
+        <label class="field"><span>Page arrangement</span>
+          <select id="b-layout" data-k="book.layout">
+            <option value="spread">Photo on the left, coloring page on the right</option>
+            <option value="blankbacks">Coloring pages only, blank backs (marker safe)</option>
+            <option value="compact">Coloring pages only, back to back</option>
+          </select></label>
+      </div>
+      <div class="group">
+        <h3>Made for their stage</h3>
+        <div class="chips" id="stageChips"></div>
+        <p class="hint" id="stageHint"></p>
+        <button class="btn small" id="applyStage" style="justify-self:start">Apply to every page</button>
+        <div class="row2">
+          <label class="field"><span>Caption size</span><select id="b-cap" data-k="book.captionPt">
+            <option value="20">20 pt</option><option value="24">24 pt (large print)</option><option value="28">28 pt</option><option value="32">32 pt</option></select></label>
+          <label class="field"><span>Names</span><select id="b-namestyle" data-k="book.nameStyle">
+            <option value="outline">Outline letters to color</option><option value="solid">Solid letters</option></select></label>
+        </div>
+      </div>
+      <div class="group">
+        <h3>Extra pages</h3>
+        <label class="check"><input type="checkbox" data-k="book.extras.title"> <span>"This book was made for…" title page</span></label>
+        <label class="check"><input type="checkbox" data-k="book.extras.guide"> <span>How to enjoy this book (for family and caregivers)</span></label>
+        <label class="check"><input type="checkbox" data-k="book.extras.family"> <span>"My Family" page with everyone's names</span></label>
+        <label class="check"><input type="checkbox" data-k="book.extras.colortest"> <span>"Try your colors" page</span></label>
+        <label class="check"><input type="checkbox" data-k="book.keepsake"> <span>Keepsake line on each coloring page: "Colored by ___ with ___ on ___"</span></label>
+        <p class="hint">KDP needs at least 24 interior pages. Short books get calm quilt and flower pages added to reach it.</p>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-pages" hidden>
+      <div class="drop" id="drop">
+        <strong>Add family photos</strong>
+        <span class="hint">JPG or PNG of people, homes, pets, churches, cars, gardens. Photos stay on this computer.</span>
+        <button class="btn primary" id="addPhotos">Choose photos</button>
+        <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </div>
+      <p class="note" id="sampleNote" hidden>The two pages marked Sample are examples. Add your own photos, then <button class="btn small" id="removeSamples">Remove samples</button></p>
+      <ul class="plist" id="plist"></ul>
+      <div id="editor"></div>
+      <input type="file" id="replaceFile" accept="image/jpeg,image/png,image/webp" hidden>
+    </section>
+
+    <section class="tab" id="tab-cover" hidden>
+      <label class="field"><span>Color</span><select id="c-theme" data-k="cover.theme"></select></label>
+      <label class="field"><span>Front photo</span><select id="c-photo" data-k="cover.photoId"></select></label>
+      <label class="field"><span>Photo style</span><select id="c-style" data-k="cover.style">
+        <option value="split">Half photo, half coloring page</option>
+        <option value="photo">Full color photo</option>
+        <option value="art">Coloring line art</option></select></label>
+      <label class="field"><span>Back cover text</span><textarea id="c-blurb" data-k="cover.blurb" rows="6"></textarea></label>
+      <p class="hint">The dashed box on the back marks where Amazon prints the barcode. Keep it clear; it is not printed in the exported file.</p>
+    </section>
+
+    <section class="tab" id="tab-export" hidden>
+      <div id="specs"></div>
+      <div style="display:grid;gap:8px">
+        <button class="btn primary" id="exportInterior">Export interior PDF</button>
+        <button class="btn primary" id="exportCover">Export cover PDF</button>
+      </div>
+      <div class="group">
+        <h3>Uploading to KDP</h3>
+        <ol class="steps">
+          <li>Create a paperback. Choose the same trim size and ink/paper shown above.</li>
+          <li>Bleed setting: match the "Interior bleed" row.</li>
+          <li>Upload the interior PDF, then "Upload a cover you already have" with the cover PDF.</li>
+          <li>Open the Previewer and check every page before approving.</li>
+          <li>For a one-of-a-kind family gift, order proof copies without publishing (proofs carry a "Not for Resale" band). Keep private family photos out of public listings.</li>
+        </ol>
+      </div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stagebar">
+      <div class="seg" role="group" aria-label="Preview">
+        <button id="viewInterior" aria-pressed="true">Interior</button>
+        <button id="viewCover" aria-pressed="false">Cover</button>
+      </div>
+      <div class="pager" id="pager">
+        <button class="btn small" id="prev" aria-label="Previous pages">‹ Prev</button>
+        <span id="pageLabel">Pages</span>
+        <button class="btn small" id="next" aria-label="Next pages">Next ›</button>
+      </div>
+    </div>
+    <div class="table">
+      <div class="spread" id="spread"><canvas id="cvL"></canvas><canvas id="cvR"></canvas></div>
+      <div class="coverwrap" id="coverWrap" hidden><canvas id="cvC"></canvas></div>
+    </div>
+    <p class="caption" id="stageNote">Dashed lines show the safe area. They are not printed.</p>
+  </section>
+</main>
+
+<div class="overlay" id="progress" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="progTitle">
+    <h3 id="progTitle">Building your PDF</h3>
+    <div class="bar"><i id="progBar"></i></div>
+    <p class="hint" id="progText">Starting…</p>
+    <button class="btn" id="progCancel" style="justify-self:start">Cancel</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+/* ================= constants ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const FD = '"Fraunces", Georgia, "Times New Roman", serif';
+const FB = '"Atkinson Hyperlegible", Verdana, Arial, sans-serif';
+const DPI = 300;
+const TRIMS = {
+  "8.5x11": { w: 8.5, h: 11, label: "8.5 × 11 in (most popular for coloring)" },
+  "8x10": { w: 8, h: 10, label: "8 × 10 in" },
+  "8.5x8.5": { w: 8.5, h: 8.5, label: "8.5 × 8.5 in square" },
+  "8.25x8.25": { w: 8.25, h: 8.25, label: "8.25 × 8.25 in square" }
+};
+// KDP paperback spine width per page
+const PAPERS = {
+  "bw-white": { f: 0.002252, label: "Black & white ink, white paper (recommended)", color: false },
+  "bw-cream": { f: 0.0025, label: "Black & white ink, cream paper", color: false },
+  "std-color": { f: 0.002252, label: "Standard color ink, white paper", color: true, min: 72 },
+  "prem-color": { f: 0.002347, label: "Premium color ink, white paper", color: true }
+};
+const STAGES = {
+  early: { label: "Early stage", hint: "More detail and thinner lines, for someone who still enjoys a challenge.", art: { detail: 70, simplify: 1.6, levels: 5, thick: 2.5, cleanup: 25 } },
+  middle: { label: "Middle stage", hint: "Bold outlines and fewer, larger shapes. A good default.", art: { detail: 45, simplify: 2.4, levels: 4, thick: 4, cleanup: 45 } },
+  late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 20, simplify: 3.6, levels: 3, thick: 6, cleanup: 85 } }
+};
+const KINDS = {
+  person: { label: "Person", prompts: "Tell a favorite story about {name}.\nTalk about {name}'s smile, voice, or laugh.\nName something you and {name} love to do together." },
+  place: { label: "Place", prompts: "Describe the rooms, the yard, and the street.\nTalk about who lived there and the neighbors.\nMention the sounds and smells: supper cooking, rain on the roof." },
+  pet: { label: "Pet", prompts: "Say the pet's name and how it got that name.\nTalk about its favorite spot and favorite treat." },
+  event: { label: "Special day", prompts: "Say what was being celebrated and who was there.\nTalk about the food, the music, and the clothes." },
+  thing: { label: "Treasured thing", prompts: "Talk about how it was used and where it was kept.\nShare one memory that goes with it." }
+};
+const THEMES = {
+  sage: { label: "Sage green", bg: "#93ab95", title: "#13221a", text: "#13221a", frame: "#ffffff" },
+  blue: { label: "Dusty blue", bg: "#809db5", title: "#0d2033", text: "#0d2033", frame: "#ffffff" },
+  rose: { label: "Rose", bg: "#c99393", title: "#3a1515", text: "#3a1515", frame: "#ffffff" },
+  plum: { label: "Plum (Alzheimer's awareness purple)", bg: "#5b3f8c", title: "#ffffff", text: "#f4eeff", frame: "#f4eeff" },
+  navy: { label: "Navy and gold", bg: "#1f2f4d", title: "#f1d48d", text: "#ffffff", frame: "#f1d48d" }
+};
+const DEFAULT_BLURB = "Inside are the faces and places that matter most, drawn as big, bold coloring pages. Each one sits beside the original photograph with a few kind words to start a gentle conversation. There are no wrong colors here, only time well spent together.";
+
+/* ================= state ================= */
+function defaultState() {
+  return {
+    v: 1,
+    book: { title: "Memories of Home", subtitle: "A gentle coloring book of the people and places I love", forName: "Grandma Rose", fromName: "your loving family",
+      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false,
+      extras: { title: true, guide: true, family: true, colortest: true } },
+    cover: { theme: "sage", photoId: "", style: "split", blurb: DEFAULT_BLURB },
+    pages: []
+  };
+}
+let state = defaultState();
+const ui = { tab: "book", sel: null, view: "interior", spread: 0 };
+
+function getPath(obj, path) { return path.split(".").reduce((o, k) => o?.[k], obj); }
+function setPath(obj, path, val) { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], obj)[last] = val; }
+function newPage(img, kind = "person") {
+  return { id: uid(), kind, name: "", relation: "", caption: "", prompts: "", img, imgKey: uid(), zoom: 1, ox: 0.5, oy: 0.5,
+    art: { ...STAGES[state.book.stage].art }, sample: false };
+}
+
+/* ================= persistence ================= */
+const idb = {
+  db: null,
+  open() { return new Promise(res => { try { const r = indexedDB.open("memory-lane-studio", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(this.db = r.result); r.onerror = () => res(null); } catch (e) { res(null); } }); },
+  get(k) { return new Promise(res => { try { const t = this.db.transaction("kv").objectStore("kv").get(k); t.onsuccess = () => res(t.result); t.onerror = () => res(null); } catch (e) { res(null); } }); },
+  set(k, v) { return new Promise(res => { try { const t = this.db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } }); }
+};
+let saveTimer;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (idb.db) idb.set("project", JSON.stringify(state)); }, 900); }
+function loadInto(obj) {
+  const d = defaultState();
+  if (!obj || typeof obj !== "object" || !Array.isArray(obj.pages)) throw new Error("This file is not a Memory Lane project.");
+  const s = { ...d, ...obj, book: { ...d.book, ...(obj.book || {}), extras: { ...d.book.extras, ...(obj.book?.extras || {}) } }, cover: { ...d.cover, ...(obj.cover || {}) } };
+  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: { ...STAGES.middle.art, ...(p.art || {}) }, imgKey: uid() }));
+  return s;
+}
+
+/* ================= downloads / desktop ================= */
+const capDownloads = window.claude?.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+async function saveFile(filename, blob) {
+  const dl = await capDownloads;
+  if (dl) {
+    try { await dl.save({ filename, data: blob }); toast("Saved " + filename); }
+    catch (e) { toast(e?.code === "declined" ? "Save cancelled" : "Could not save: " + (e?.message || e?.code || "unknown error")); }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast("Saved " + filename);
+}
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#5b3f8c"; roundRect(x, 0, 0, 256, 256, 56); x.fill();
+  x.strokeStyle = "#fff"; x.lineWidth = 16; x.lineJoin = "round"; heartPath(x, 128, 132, 170); x.stroke();
+  x.lineWidth = 9; heartPath(x, 128, 128, 80); x.stroke();
+  return c.toDataURL("image/png");
+}
+(async () => {
+  if (!window.claude?.use) return;
+  const desktop = await window.claude.use("desktop").catch(() => null);
+  if (desktop?.app?.dock) desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  const st = await desktop?.install?.state?.().catch(() => "unavailable");
+  if (st === "available") {
+    const b = $("#installBtn"); b.hidden = false;
+    b.onclick = () => desktop.install.request().then(r => { if (r === "installed") b.hidden = true; }).catch(() => {});
+  }
+})();
+
+/* ================= image helpers ================= */
+const imgCache = new Map();
+function getImg(page) {
+  if (!page?.img) return Promise.resolve(null);
+  if (imgCache.has(page.imgKey)) return imgCache.get(page.imgKey);
+  const p = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = page.img; });
+  imgCache.set(page.imgKey, p); return p;
+}
+function fileToDataURL(file, maxSide = 3200) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = () => rej(new Error("Could not read " + file.name));
+    r.onload = () => { const im = new Image();
+      im.onerror = () => rej(new Error(file.name + " is not a JPG or PNG this browser can open. iPhone HEIC photos need converting to JPG first."));
+      im.onload = () => { const s = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.9)); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function drawCrop(ctx, img, page, x, y, w, h) {
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (page.zoom || 1);
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  ctx.drawImage(img, x + (w - dw) * page.ox, y + (h - dh) * page.oy, dw, dh);
+}
+function makeCanvas(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+
+/* ================= line art engine ================= */
+function boxBlur(src, w, h, r, out, tmp) {
+  const k = 1 / (2 * r + 1);
+  for (let y = 0; y < h; y++) {
+    const row = y * w; let acc = 0;
+    for (let i = -r; i <= r; i++) acc += src[row + Math.min(w - 1, Math.max(0, i))];
+    for (let x = 0; x < w; x++) { tmp[row + x] = acc * k; acc += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)]; }
+  }
+  for (let x = 0; x < w; x++) {
+    let acc = 0;
+    for (let i = -r; i <= r; i++) acc += tmp[Math.min(h - 1, Math.max(0, i)) * w + x];
+    for (let y = 0; y < h; y++) { out[y * w + x] = acc * k; acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; }
+  }
+}
+function gaussBlur(src, w, h, sigma) {
+  const r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2));
+  let a = Float32Array.from(src), b = new Float32Array(w * h); const tmp = new Float32Array(w * h);
+  for (let i = 0; i < 3; i++) { boxBlur(a, w, h, r, b, tmp); const t = a; a = b; b = t; }
+  return a;
+}
+function removeSmall(m, w, h, minA) {
+  const seen = new Uint8Array(w * h), q = new Int32Array(w * h);
+  for (let s = 0; s < m.length; s++) {
+    if (!m[s] || seen[s]) continue;
+    let head = 0, tail = 0; q[tail++] = s; seen[s] = 1;
+    while (head < tail) {
+      const i = q[head++], x = i % w, y = (i - x) / w;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue;
+          const j = yy * w + xx; if (m[j] && !seen[j]) { seen[j] = 1; q[tail++] = j; } } }
+    }
+    if (tail < minA) for (let t = 0; t < tail; t++) m[q[t]] = 0;
+  }
+}
+function edt1d(f, n, d, v, z) {
+  let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+    k++; v[k] = q; z[k] = s; z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+}
+// round, anti-aliased thickening via exact Euclidean distance transform
+function thicken(m, w, h, radius) {
+  const n = w * h, g = new Float32Array(n), BIG = 1e20;
+  for (let i = 0; i < n; i++) g[i] = m[i] ? 0 : BIG;
+  const N = Math.max(w, h), f = new Float64Array(N), d = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1);
+  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1d(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
+  for (let y = 0; y < h; y++) { const row = y * w; for (let x = 0; x < w; x++) f[x] = g[row + x]; edt1d(f, w, d, v, z); for (let x = 0; x < w; x++) g[row + x] = d[x]; }
+  for (let i = 0; i < n; i++) { const a = radius + 0.5 - Math.sqrt(g[i]); g[i] = a <= 0 ? 0 : a >= 1 ? 1 : a; }
+  return g;
+}
+// Turns photo pixels into bold, closed coloring outlines. All sizes scale with the image, so preview and 300 DPI print match.
+function lineArt(id, w, h, p) {
+  const n = w * h, d = id.data, L = Math.max(w, h) / 1000;
+  const g = new Float32Array(n), hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) { const v = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; g[i] = v; hist[v | 0]++; }
+  let lo = 0, hi = 255, acc = 0;
+  for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.01) { lo = i; break; } }
+  acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.01) { hi = i; break; } }
+  if (hi - lo > 12) { const s = 255 / (hi - lo); for (let i = 0; i < n; i++) g[i] = Math.min(255, Math.max(0, (g[i] - lo) * s)); }
+  const sig = Math.max(0.7, p.simplify * L);
+  const b1 = gaussBlur(g, w, h, sig), b2 = gaussBlur(g, w, h, sig * 1.6);
+  const thr = 2 + (100 - p.detail) / 100 * 14;
+  const m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (b1[i] - b2[i] < -thr) m[i] = 1;
+  if (p.levels >= 2) {
+    const b3 = gaussBlur(g, w, h, sig * 2.2), lv = p.levels, q = new Uint8Array(n);
+    for (let i = 0; i < n; i++) q[i] = Math.min(lv - 1, (b3[i] * lv / 256) | 0);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x;
+      if ((x < w - 1 && q[i] !== q[i + 1]) || (y < h - 1 && q[i] !== q[i + w])) m[i] = 1; }
+  }
+  const minA = Math.round(p.cleanup * L * L * 4);
+  if (minA > 1) removeSmall(m, w, h, minA);
+  const a = thicken(m, w, h, Math.max(0.8, p.thick * L));
+  for (let i = 0; i < n; i++) { const v = 255 - Math.round(a[i] * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+}
+const artCache = new Map();
+async function lineArtCanvas(page, wpx, hpx, useCache) {
+  wpx = Math.round(wpx); hpx = Math.round(hpx);
+  const key = [page.imgKey, JSON.stringify(page.art), page.zoom, page.ox, page.oy, wpx, hpx].join("|");
+  if (useCache && artCache.has(key)) return artCache.get(key);
+  const img = await getImg(page); if (!img) return null;
+  const c = makeCanvas(wpx, hpx), x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = "#fff"; x.fillRect(0, 0, wpx, hpx); drawCrop(x, img, page, 0, 0, wpx, hpx);
+  const id = x.getImageData(0, 0, wpx, hpx); lineArt(id, wpx, hpx, page.art); x.putImageData(id, 0, 0);
+  if (useCache) { artCache.set(key, c); if (artCache.size > 30) artCache.delete(artCache.keys().next().value); }
+  return c;
+}
+async function photoCanvas(page, wpx, hpx, gray) {
+  const img = await getImg(page); if (!img) return null;
+  const c = makeCanvas(wpx, hpx), x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); drawCrop(x, img, page, 0, 0, c.width, c.height);
+  if (gray) { const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (let i = 0; i < d.length; i += 4) { const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = d[i + 1] = d[i + 2] = v; }
+    x.putImageData(id, 0, 0); }
+  return c;
+}
+
+/* ================= book geometry (inches) ================= */
+function pageDims() { const t = TRIMS[state.book.trim]; const b = !!state.book.bleed; return { tw: t.w, th: t.h, bleed: b, pw: t.w + (b ? 0.125 : 0), ph: t.h + (b ? 0.25 : 0) }; }
+function gutterFor(count) { return count <= 150 ? 0.375 : count <= 300 ? 0.5 : count <= 500 ? 0.625 : count <= 700 ? 0.75 : 0.875; }
+function safeRect(num, total, D) {
+  const right = num % 2 === 1, b = D.bleed ? 0.125 : 0, tx0 = right ? 0 : b;
+  const gut = gutterFor(total) + 0.125, out = 0.5;
+  return { x: tx0 + (right ? gut : out), y: b + 0.55, w: D.tw - gut - out, h: D.th - 1.1, right, tx0, ty0: b };
+}
+function buildSeq() {
+  const b = state.book, seq = [], push = s => seq.push(s), nextNum = () => seq.length + 1;
+  if (b.extras.title) push({ kind: "title" });
+  if (b.extras.guide) push({ kind: "guide" });
+  if (b.extras.family && familyMembers().length) push({ kind: "family" });
+  if (b.extras.colortest) push({ kind: "colortest" });
+  for (const p of state.pages) {
+    if (b.layout === "spread") { if (nextNum() % 2 === 1) push({ kind: "blank" }); push({ kind: "photo", id: p.id }); push({ kind: "color", id: p.id }); }
+    else if (b.layout === "blankbacks") { if (nextNum() % 2 === 0) push({ kind: "blank" }); push({ kind: "color", id: p.id }); push({ kind: "blank" }); }
+    else push({ kind: "color", id: p.id });
+  }
+  let n = 0;
+  while (seq.length < 24) {
+    const pat = { kind: "pattern", type: n % 2 ? "flowers" : "quilt", seed: 7 + n * 13 }; n++;
+    if (b.layout === "blankbacks") { if (nextNum() % 2 === 0) push({ kind: "blank" }); push(pat); push({ kind: "blank" }); } else push(pat);
+  }
+  if (seq.length % 2) push({ kind: "blank" });
+  return seq;
+}
+function familyMembers() { return state.pages.filter(p => (p.kind === "person" || p.kind === "pet") && p.name.trim()).slice(0, 10); }
+function spineWidth(count) { return count * PAPERS[state.book.paper].f; }
+function coverDims(count) { const D = pageDims(), sp = spineWidth(count); return { tw: D.tw, th: D.th, sp, W: 0.25 + 2 * D.tw + sp, H: D.th + 0.25 }; }
+
+/* ================= drawing helpers ================= */
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function heartPath(ctx, cx, cy, s) {
+  ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.38);
+  ctx.bezierCurveTo(cx - s * 0.62, cy - s * 0.05, cx - s * 0.38, cy - s * 0.58, cx, cy - s * 0.24);
+  ctx.bezierCurveTo(cx + s * 0.38, cy - s * 0.58, cx + s * 0.62, cy - s * 0.05, cx, cy + s * 0.38); ctx.closePath();
+}
+function wrap(ctx, text, maxW) {
+  const out = [];
+  for (const para of String(text).split("\n")) {
+    const words = para.split(/\s+/).filter(Boolean); let line = "";
+    if (!words.length) { out.push(""); continue; }
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+    out.push(line);
+  }
+  return out;
+}
+function clampLines(ctx, lines, max, maxW) {
+  if (lines.length <= max) return lines;
+  const l = lines.slice(0, max); let last = l[max - 1] + "…";
+  while (ctx.measureText(last).width > maxW && last.length > 2) last = last.slice(0, -2) + "…";
+  l[max - 1] = last; return l;
+}
+function fitFont(ctx, text, weight, family, maxPx, maxW) {
+  ctx.font = `${weight} ${maxPx}px ${family}`; const w = ctx.measureText(text).width;
+  const px = w > maxW ? maxPx * maxW / w : maxPx; ctx.font = `${weight} ${px}px ${family}`; return px;
+}
+// Outline letters with a white inside, so the name itself can be colored in.
+function hollowText(ctx, text, cx, baseline, maxW, maxPx, lineScale = 1) {
+  const px = fitFont(ctx, text, 900, FD, maxPx, maxW);
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(2, px * 0.085 * lineScale); ctx.strokeStyle = "#000"; ctx.strokeText(text, cx, baseline);
+  ctx.fillStyle = "#fff"; ctx.fillText(text, cx, baseline); return px;
+}
+function solidText(ctx, text, cx, baseline, maxW, maxPx, weight = 900, family = FD, color = "#000") {
+  const px = fitFont(ctx, text, weight, family, maxPx, maxW);
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = color; ctx.fillText(text, cx, baseline); return px;
+}
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fillName = (txt, page) => String(txt || "").replaceAll("{name}", page.name.trim() || "them");
+
+/* ================= page layouts ================= */
+function colorLayout(S, page) {
+  const b = state.book, nm = !!page.name.trim(), rl = !!page.relation.trim(), cp = !!page.caption.trim();
+  const headerH = nm ? 1.15 : 0, relH = rl ? 0.45 : 0, capLine = b.captionPt / 72 * 1.25, capH = cp ? capLine * 2 + 0.2 : 0, kH = b.keepsake ? 0.5 : 0;
+  const top = S.y + headerH + relH + (nm || rl ? 0.1 : 0), bottom = S.y + S.h - capH - kH;
+  return { headerH, relH, capLine, art: { x: S.x, y: top, w: S.w, h: Math.max(1, bottom - top) }, capTop: bottom + 0.2 };
+}
+async function drawColorPage(ctx, page, S, u, live) {
+  const b = state.book, L = colorLayout(S, page), cx = u(S.x + S.w / 2);
+  if (page.name.trim()) {
+    if (b.nameStyle === "outline") hollowText(ctx, page.name.trim(), cx, u(S.y + 0.92), u(S.w), u(1.05));
+    else solidText(ctx, page.name.trim(), cx, u(S.y + 0.9), u(S.w), u(0.95));
+  }
+  if (page.relation.trim()) solidText(ctx, page.relation.trim(), cx, u(S.y + L.headerH + 0.32), u(S.w), u(0.3), 400, FB);
+  const A = L.art, pad = 0.1, r = u(0.18);
+  const art = await lineArtCanvas(page, u(A.w - 2 * pad), u(A.h - 2 * pad), live);
+  ctx.save(); roundRect(ctx, u(A.x), u(A.y), u(A.w), u(A.h), r); ctx.clip();
+  if (art) ctx.drawImage(art, u(A.x + pad), u(A.y + pad), u(A.w - 2 * pad), u(A.h - 2 * pad));
+  else if (live) { ctx.fillStyle = "#888"; solidText(ctx, "Add a photo", cx, u(A.y + A.h / 2), u(A.w), u(0.4), 700, FB, "#999"); }
+  ctx.restore();
+  ctx.lineWidth = u(0.05); ctx.strokeStyle = "#000"; roundRect(ctx, u(A.x), u(A.y), u(A.w), u(A.h), r); ctx.stroke();
+  if (page.caption.trim()) {
+    ctx.font = `700 ${u(b.captionPt / 72)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    const lines = clampLines(ctx, wrap(ctx, page.caption.trim(), u(S.w)), 2, u(S.w));
+    lines.forEach((l, i) => ctx.fillText(l, cx, u(L.capTop + b.captionPt / 72 * 0.85 + i * L.capLine)));
+  }
+  if (b.keepsake) {
+    ctx.font = `400 ${u(0.16)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "center";
+    ctx.fillText("Colored by ____________   with ____________   on ____________", cx, u(S.y + S.h - 0.05), u(S.w));
+  }
+}
+async function drawPhotoPage(ctx, page, S, u) {
+  const b = state.book, cx = u(S.x + S.w / 2); let y = S.y;
+  if (page.name.trim()) { solidText(ctx, page.name.trim(), cx, u(y + 0.72), u(S.w), u(0.82)); y += 0.98; }
+  if (page.relation.trim()) { solidText(ctx, page.relation.trim(), cx, u(y + 0.28), u(S.w), u(0.3), 400, FB); y += 0.5; }
+  const L = colorLayout(S, page), aspect = (L.art.w - 0.2) / (L.art.h - 0.2);
+  const capPx = b.captionPt / 72, capLine = capPx * 1.25;
+  ctx.font = `700 ${u(capPx)}px ${FB}`;
+  const capLines = page.caption.trim() ? clampLines(ctx, wrap(ctx, page.caption.trim(), u(S.w)), 3, u(S.w)) : [];
+  const prompts = fillName(page.prompts, page).split("\n").map(s => s.trim()).filter(Boolean).slice(0, 4);
+  ctx.font = `400 ${u(0.2)}px ${FB}`;
+  const pLines = prompts.flatMap(p => clampLines(ctx, wrap(ctx, p, u(S.w - 0.7)), 2, u(S.w - 0.7)).map((l, i) => ({ l, first: i === 0 })));
+  const capH = capLines.length ? capLines.length * capLine + 0.25 : 0, pH = pLines.length ? 0.75 + pLines.length * 0.3 : 0;
+  const avail = S.y + S.h - y - capH - pH - 0.1;
+  let bw = S.w, bh = bw / aspect; if (bh > avail) { bh = Math.max(1, avail); bw = bh * aspect; }
+  const bx = S.x + (S.w - bw) / 2, r = u(0.14);
+  const ph = await photoCanvas(page, u(bw), u(bh), !PAPERS[b.paper].color);
+  ctx.save(); roundRect(ctx, u(bx), u(y), u(bw), u(bh), r); ctx.clip(); if (ph) ctx.drawImage(ph, u(bx), u(y), u(bw), u(bh)); ctx.restore();
+  ctx.lineWidth = u(0.02); ctx.strokeStyle = "#000"; roundRect(ctx, u(bx), u(y), u(bw), u(bh), r); ctx.stroke();
+  y += bh + 0.15;
+  if (capLines.length) { ctx.font = `700 ${u(capPx)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "center";
+    capLines.forEach((l, i) => ctx.fillText(l, cx, u(y + capPx * 0.9 + i * capLine))); y += capH; }
+  if (pLines.length) {
+    const top = S.y + S.h - pH; ctx.lineWidth = u(0.015); ctx.strokeStyle = "#555"; roundRect(ctx, u(S.x), u(top), u(S.w), u(pH), u(0.12)); ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = "#000"; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillText("Things to talk about together", u(S.x + 0.25), u(top + 0.42));
+    ctx.font = `400 ${u(0.2)}px ${FB}`;
+    pLines.forEach((o, i) => { const yy = u(top + 0.78 + i * 0.3); if (o.first) { ctx.beginPath(); ctx.arc(u(S.x + 0.34), yy - u(0.065), u(0.04), 0, 7); ctx.fill(); } ctx.fillText(o.l, u(S.x + 0.5), yy); });
+  }
+}
+function drawTitlePage(ctx, S, u) {
+  const b = state.book, cx = u(S.x + S.w / 2), H = S.h; let y = S.y + H * 0.1;
+  solidText(ctx, "This book was made for", cx, u(y), u(S.w), u(0.32), 400, FB); y += 1.35;
+  hollowText(ctx, b.forName.trim() || "Someone special", cx, u(y), u(S.w), u(1.15));
+  const hs = Math.min(S.w * 0.55, H * 0.36); const hy = y + 0.35 + hs * 0.55;
+  ctx.lineJoin = "round"; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+  ctx.lineWidth = u(0.05); heartPath(ctx, cx, u(hy), u(hs)); ctx.stroke(); heartPath(ctx, cx, u(hy), u(hs * 0.55)); ctx.stroke();
+  y = hy + hs * 0.55 + 0.75;
+  solidText(ctx, "with love from", cx, u(y), u(S.w), u(0.3), 400, FB); y += 0.7;
+  solidText(ctx, b.fromName.trim() || "your family", cx, u(y), u(S.w), u(0.5), 600, FD);
+}
+function drawGuidePage(ctx, S, u) {
+  const cx = u(S.x + S.w / 2); let y = S.y + 0.2;
+  ctx.textAlign = "center"; ctx.fillStyle = "#000"; ctx.font = `700 ${u(0.17)}px ${FB}`; ctx.fillText("FOR FAMILY AND CAREGIVERS", cx, u(y)); y += 0.6;
+  solidText(ctx, "How to Enjoy This Book Together", cx, u(y), u(S.w), u(0.46)); y += 0.6;
+  const tips = [
+    "Sit side by side in good light. Fifteen or twenty minutes is plenty.",
+    "Start with the photo page. Say who or what it is: “This is Mary, your daughter.”",
+    "Share a memory instead of asking them to remember one. Invite, don't quiz.",
+    "There are no wrong colors and no need to stay inside the lines.",
+    "Chunky colored pencils and crayons are easiest to hold. If you use markers, slip a sheet of paper behind the page.",
+    "If they tire or lose interest, stop. The book will be here another day.",
+    "Write the date and who colored together on each finished page. It becomes a keepsake for the whole family."
+  ];
+  const fs = 0.25, lh = fs * 1.45; ctx.font = `400 ${u(fs)}px ${FB}`; ctx.textAlign = "left";
+  for (const t of tips) {
+    const lines = wrap(ctx, t, u(S.w - 0.45));
+    ctx.beginPath(); ctx.lineWidth = u(0.025); ctx.strokeStyle = "#000"; heartPath(ctx, u(S.x + 0.14), u(y - fs * 0.32), u(0.22)); ctx.stroke();
+    lines.forEach((l, i) => ctx.fillText(l, u(S.x + 0.45), u(y + i * lh)));
+    y += lines.length * lh + 0.32;
+  }
+}
+function drawFamilyPage(ctx, S, u) {
+  const cx = u(S.x + S.w / 2); hollowText(ctx, "My Family", cx, u(S.y + 0.95), u(S.w), u(1.05));
+  const fam = familyMembers(), cols = fam.length > 4 ? 2 : 1, rows = Math.ceil(fam.length / cols);
+  const top = S.y + 1.4, gap = 0.2, cw = (S.w - gap * (cols - 1)) / cols, ch = Math.min(1.6, (S.h - 1.4 - gap * (rows - 1)) / rows);
+  fam.forEach((p, i) => {
+    const c = i % cols, r = Math.floor(i / cols), x = S.x + c * (cw + gap), y = top + r * (ch + gap);
+    ctx.lineWidth = u(0.035); ctx.strokeStyle = "#000"; roundRect(ctx, u(x), u(y), u(cw), u(ch), u(0.18)); ctx.stroke();
+    const hasRel = !!p.relation.trim();
+    hollowText(ctx, p.name.trim(), u(x + cw / 2), u(y + ch * (hasRel ? 0.58 : 0.68)), u(cw - 0.4), u(Math.min(0.7, ch * 0.48)), 0.8);
+    if (hasRel) solidText(ctx, p.relation.trim(), u(x + cw / 2), u(y + ch * 0.84), u(cw - 0.4), u(0.22), 400, FB);
+  });
+}
+function drawColorTest(ctx, S, u) {
+  const cx = u(S.x + S.w / 2); hollowText(ctx, "Try Your Colors", cx, u(S.y + 0.95), u(S.w), u(0.95));
+  const cols = 3, rows = Math.max(2, Math.floor((S.h - 1.4) / (S.w / cols))), cell = Math.min(S.w / cols, (S.h - 1.4) / rows);
+  const ox = S.x + (S.w - cell * cols) / 2, oy = S.y + 1.4 + (S.h - 1.4 - cell * rows) / 2;
+  ctx.lineWidth = u(0.045); ctx.strokeStyle = "#000";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { ctx.beginPath(); ctx.arc(u(ox + (c + 0.5) * cell), u(oy + (r + 0.5) * cell), u(cell * 0.38), 0, Math.PI * 2); ctx.stroke(); }
+}
+function drawQuilt(ctx, S, u, seed) {
+  const rnd = mulberry(seed), cols = 3, rows = Math.max(3, Math.round(S.h / (S.w / cols))), cell = Math.min(S.w / cols, S.h / rows);
+  const ox = S.x + (S.w - cell * cols) / 2, oy = S.y + (S.h - cell * rows) / 2;
+  ctx.lineWidth = u(0.045); ctx.strokeStyle = "#000"; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = u(ox + c * cell), y = u(oy + r * cell), s = u(cell), t = (rnd() * 5) | 0, f = rnd() < 0.5;
+    ctx.beginPath(); ctx.rect(x, y, s, s);
+    if (t === 0) { if (f) { ctx.moveTo(x, y); ctx.lineTo(x + s, y + s); } else { ctx.moveTo(x + s, y); ctx.lineTo(x, y + s); } }
+    if (t === 1) { ctx.moveTo(x, y); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y); ctx.lineTo(x, y + s); }
+    if (t === 2) { ctx.moveTo(x + s / 2, y); ctx.lineTo(x + s, y + s / 2); ctx.lineTo(x + s / 2, y + s); ctx.lineTo(x, y + s / 2); ctx.closePath(); }
+    if (t === 3) { ctx.moveTo(x + s * 0.86, y + s / 2); ctx.arc(x + s / 2, y + s / 2, s * 0.36, 0, Math.PI * 2); ctx.moveTo(x + s * 0.68, y + s / 2); ctx.arc(x + s / 2, y + s / 2, s * 0.18, 0, Math.PI * 2); }
+    if (t === 4) { const i = s * 0.28; ctx.rect(x + i, y + i, s - 2 * i, s - 2 * i); ctx.moveTo(x, y); ctx.lineTo(x + i, y + i); ctx.moveTo(x + s, y); ctx.lineTo(x + s - i, y + i); ctx.moveTo(x, y + s); ctx.lineTo(x + i, y + s - i); ctx.moveTo(x + s, y + s); ctx.lineTo(x + s - i, y + s - i); }
+    ctx.stroke();
+  }
+}
+function drawFlowers(ctx, S, u, seed) {
+  const rnd = mulberry(seed), spots = [[0.3, 0.27, 0.2], [0.72, 0.47, 0.19], [0.34, 0.72, 0.2]];
+  ctx.lineWidth = u(0.045); ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff"; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const fl = spots.map(([fx, fy, fr]) => ({ x: S.x + fx * S.w, y: S.y + fy * S.h, r: fr * Math.min(S.w, S.h * 0.8), n: 5 + ((rnd() * 4) | 0), rot: rnd() * 6 }));
+  for (const f of fl) { // stems and leaves
+    const bx = f.x + (rnd() - 0.5) * 0.8, by = S.y + S.h;
+    ctx.beginPath(); ctx.moveTo(u(f.x), u(f.y)); ctx.quadraticCurveTo(u(f.x + (rnd() - 0.5) * 1.2), u((f.y + by) / 2), u(bx), u(by)); ctx.stroke();
+    for (const side of [-1, 1]) { const ly = f.y + (by - f.y) * (0.45 + rnd() * 0.2), lx = f.x + (bx - f.x) * 0.5;
+      ctx.save(); ctx.translate(u(lx + side * f.r * 0.32), u(ly)); ctx.rotate(side * 0.6); ctx.beginPath(); ctx.ellipse(0, 0, u(f.r * 0.38), u(f.r * 0.16), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(u(-f.r * 0.3), 0); ctx.lineTo(u(f.r * 0.3), 0); ctx.stroke(); ctx.restore(); }
+  }
+  for (const f of fl) {
+    for (let i = 0; i < f.n; i++) { const a = f.rot + i * Math.PI * 2 / f.n;
+      ctx.save(); ctx.translate(u(f.x + Math.cos(a) * f.r * 0.55), u(f.y + Math.sin(a) * f.r * 0.55)); ctx.rotate(a);
+      ctx.beginPath(); ctx.ellipse(0, 0, u(f.r * 0.48), u(f.r * 0.27), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    ctx.beginPath(); ctx.arc(u(f.x), u(f.y), u(f.r * 0.3), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(u(f.x), u(f.y), u(f.r * 0.14), 0, Math.PI * 2); ctx.stroke();
+  }
+}
+async function renderSeqPage(canvas, seq, idx, dpi, live) {
+  const D = pageDims(), total = seq.length, spec = seq[idx], num = idx + 1, S = safeRect(num, total, D), u = v => v * dpi;
+  canvas.width = Math.round(D.pw * dpi); canvas.height = Math.round(D.ph * dpi);
+  const ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const page = spec.id ? state.pages.find(p => p.id === spec.id) : null;
+  if (spec.kind === "color" && page) await drawColorPage(ctx, page, S, u, live);
+  else if (spec.kind === "photo" && page) await drawPhotoPage(ctx, page, S, u);
+  else if (spec.kind === "title") drawTitlePage(ctx, S, u);
+  else if (spec.kind === "guide") drawGuidePage(ctx, S, u);
+  else if (spec.kind === "family") drawFamilyPage(ctx, S, u);
+  else if (spec.kind === "colortest") drawColorTest(ctx, S, u);
+  else if (spec.kind === "pattern") spec.type === "quilt" ? drawQuilt(ctx, S, u, spec.seed) : drawFlowers(ctx, S, u, spec.seed);
+  if (live) {
+    ctx.save(); ctx.setLineDash([u(0.06), u(0.06)]); ctx.lineWidth = Math.max(1, u(0.01)); ctx.strokeStyle = "rgba(91,63,140,.55)";
+    ctx.strokeRect(u(S.x), u(S.y), u(S.w), u(S.h));
+    if (D.bleed) { ctx.strokeStyle = "rgba(200,40,40,.6)"; ctx.strokeRect(u(S.tx0), u(S.ty0), u(D.tw), u(D.th)); }
+    ctx.restore();
+    if (spec.kind === "blank") { ctx.fillStyle = "#bbb"; ctx.textAlign = "center"; ctx.font = `400 ${u(0.22)}px ${FB}`; ctx.fillText("Blank page", u(D.pw / 2), u(D.ph / 2)); }
+  }
+}
+
+/* ================= cover ================= */
+async function renderCover(canvas, dpi, seq, live) {
+  const total = seq.length, C = coverDims(total), T = THEMES[state.cover.theme] || THEMES.sage, b = state.book, u = v => v * dpi;
+  canvas.width = Math.round(C.W * dpi); canvas.height = Math.round(C.H * dpi);
+  const ctx = canvas.getContext("2d"); ctx.fillStyle = T.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const top = 0.125, bx0 = 0.125, sx0 = bx0 + C.tw, fx0 = sx0 + C.sp, m = 0.375;
+  // front
+  const FX = fx0 + m, FW = C.tw - 2 * m, FY = top + m, FH = C.th - 2 * m, fcx = u(FX + FW / 2);
+  let px = u(0.82 * Math.min(1, C.tw / 8.5)), lines;
+  ctx.font = `900 ${px}px ${FD}`;
+  for (let i = 0; i < 12; i++) { lines = wrap(ctx, b.title.trim() || "Memories", u(FW)); if (lines.length <= 3) break; px *= 0.9; ctx.font = `900 ${px}px ${FD}`; }
+  ctx.fillStyle = T.title; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; let y = u(FY) + px * 0.85;
+  lines.slice(0, 3).forEach(l => { ctx.fillText(l, fcx, y); y += px * 1.05; });
+  y += u(0.05); ctx.font = `400 ${u(0.25)}px ${FB}`; ctx.fillStyle = T.text;
+  clampLines(ctx, wrap(ctx, b.subtitle.trim(), u(FW * 0.92)), 2, u(FW)).forEach(l => { ctx.fillText(l, fcx, y + u(0.2)); y += u(0.34); });
+  const boxTop = y / dpi + 0.3, boxBottom = FY + FH - 1.05, bw = FW * 0.92, bh = Math.max(1, boxBottom - boxTop), bxx = FX + (FW - bw) / 2;
+  ctx.fillStyle = T.frame; roundRect(ctx, u(bxx - 0.09), u(boxTop - 0.09), u(bw + 0.18), u(bh + 0.18), u(0.24)); ctx.fill();
+  const cp = state.pages.find(p => p.id === state.cover.photoId) || state.pages[0];
+  ctx.save(); roundRect(ctx, u(bxx), u(boxTop), u(bw), u(bh), u(0.17)); ctx.clip(); ctx.fillStyle = "#fff"; ctx.fillRect(u(bxx), u(boxTop), u(bw), u(bh));
+  if (cp) {
+    const style = state.cover.style;
+    if (style === "photo" || style === "split") { const pc = await photoCanvas(cp, u(bw), u(bh), false); if (pc) ctx.drawImage(pc, u(bxx), u(boxTop), u(bw), u(bh)); }
+    if (style === "art" || style === "split") { const ac = await lineArtCanvas(cp, u(bw), u(bh), live);
+      if (ac) { if (style === "split") { ctx.save(); ctx.beginPath(); ctx.rect(u(bxx + bw / 2), u(boxTop), u(bw / 2), u(bh)); ctx.clip(); ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); ctx.restore();
+        ctx.fillStyle = T.frame; ctx.fillRect(u(bxx + bw / 2 - 0.03), u(boxTop), u(0.06), u(bh)); } else ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); } }
+  } else drawFlowers(ctx, { x: bxx + 0.3, y: boxTop + 0.3, w: bw - 0.6, h: bh - 0.6 }, u, 3);
+  ctx.restore();
+  const forLine = b.forName.trim() ? "For " + b.forName.trim() : "";
+  if (forLine) solidText(ctx, forLine, fcx, u(FY + FH - 0.45), u(FW), u(0.44), 600, FD, T.title);
+  ctx.font = `700 ${u(0.17)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "center";
+  ctx.fillText("LARGE PRINT  ·  BIG, BOLD PAGES  ·  FAMILIAR FACES AND PLACES", fcx, u(FY + FH - 0.05), u(FW));
+  // back
+  const BX = bx0 + m, BW = C.tw - 2 * m, bcx = u(BX + BW / 2), barTop = top + C.th - 0.25 - 1.2, limit = barTop - 0.2;
+  y = top + m + 0.45;
+  solidText(ctx, "A coloring book of memories", bcx, u(y), u(BW), u(0.4), 900, FD, T.title); y += 0.45;
+  ctx.font = `400 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "left";
+  for (const l of wrap(ctx, state.cover.blurb.trim(), u(BW))) { if (y + 0.3 > limit) break; y += 0.3; ctx.fillText(l, u(BX), u(y)); }
+  const thumbs = state.pages.slice(0, 3);
+  if (thumbs.length && y + 1.8 < limit) {
+    y += 0.35; const ts = Math.min(1.35, (BW - 0.3 * (thumbs.length - 1)) / thumbs.length), tx0 = BX + (BW - (ts * thumbs.length + 0.3 * (thumbs.length - 1))) / 2;
+    for (let i = 0; i < thumbs.length; i++) { const tx = tx0 + i * (ts + 0.3);
+      ctx.fillStyle = T.frame; ctx.beginPath(); ctx.arc(u(tx + ts / 2), u(y + ts / 2), u(ts / 2 + 0.05), 0, 7); ctx.fill();
+      const pc = await photoCanvas(thumbs[i], u(ts), u(ts), false);
+      ctx.save(); ctx.beginPath(); ctx.arc(u(tx + ts / 2), u(y + ts / 2), u(ts / 2), 0, 7); ctx.clip(); if (pc) ctx.drawImage(pc, u(tx), u(y), u(ts), u(ts)); ctx.restore(); }
+    y += ts + 0.1;
+  }
+  const names = state.pages.map(p => p.name.trim()).filter(Boolean);
+  if (names.length && y + 0.7 < limit) {
+    y += 0.45; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.title; ctx.fillText("Inside this book", u(BX), u(y));
+    ctx.font = `400 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.text;
+    for (const l of clampLines(ctx, wrap(ctx, names.join("  ·  "), u(BW)), 3, u(BW))) { if (y + 0.3 > limit) break; y += 0.3; ctx.fillText(l, u(BX), u(y)); }
+  }
+  ctx.font = `400 ${u(0.18)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "left";
+  if (b.fromName.trim()) ctx.fillText("Made with love by " + b.fromName.trim(), u(BX), u(top + C.th - m), u(BW - 2.4));
+  // spine
+  if (total >= 80) {
+    ctx.save(); ctx.translate(u(sx0 + C.sp / 2), u(top + C.th / 2)); ctx.rotate(Math.PI / 2);
+    const sp = Math.min(C.sp - 0.125, 0.34); ctx.textBaseline = "middle";
+    solidText(ctx, b.title.trim() + (b.forName.trim() ? "  ·  For " + b.forName.trim() : ""), 0, 0, u(C.th - 1), u(sp * 0.75), 900, FD, T.title);
+    ctx.restore();
+  }
+  if (live) {
+    ctx.save(); const lw = Math.max(1, u(0.012)); ctx.lineWidth = lw; ctx.setLineDash([u(0.08), u(0.06)]);
+    ctx.strokeStyle = "rgba(255,40,40,.85)"; ctx.strokeRect(u(0.125), u(0.125), u(C.W - 0.25), u(C.th));
+    ctx.beginPath(); ctx.moveTo(u(sx0), 0); ctx.lineTo(u(sx0), canvas.height); ctx.moveTo(u(fx0), 0); ctx.lineTo(u(fx0), canvas.height); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.setLineDash([]);
+    const bcx0 = bx0 + C.tw - 0.25 - 2; ctx.fillRect(u(bcx0), u(barTop), u(2), u(1.2));
+    ctx.fillStyle = "#555"; ctx.textAlign = "center"; ctx.font = `700 ${u(0.14)}px ${FB}`; ctx.fillText("Barcode area", u(bcx0 + 1), u(barTop + 0.55)); ctx.font = `400 ${u(0.12)}px ${FB}`; ctx.fillText("keep clear · not printed", u(bcx0 + 1), u(barTop + 0.75));
+    ctx.restore();
+  }
+}
+
+/* ================= PDF export ================= */
+let cancelExport = false;
+function canvasToBytes(c, q) { return new Promise(res => c.toBlob(b => b.arrayBuffer().then(a => res(new Uint8Array(a))), "image/jpeg", q)); }
+async function makeInteriorPdf(onProgress) {
+  const { jsPDF } = window.jspdf, D = pageDims(), seq = buildSeq(), o = D.pw > D.ph ? "landscape" : "portrait";
+  const doc = new jsPDF({ unit: "in", format: [D.pw, D.ph], orientation: o, compress: true });
+  doc.setProperties({ title: state.book.title, creator: "Memory Lane Coloring Studio" });
+  const c = document.createElement("canvas");
+  for (let i = 0; i < seq.length; i++) {
+    if (cancelExport) return null;
+    onProgress?.(i, seq.length); await new Promise(r => setTimeout(r, 0));
+    await renderSeqPage(c, seq, i, DPI, false);
+    if (i > 0) doc.addPage([D.pw, D.ph], o);
+    doc.addImage(await canvasToBytes(c, 0.95), "JPEG", 0, 0, D.pw, D.ph, undefined, "NONE");
+  }
+  c.width = c.height = 1;
+  return doc.output("blob");
+}
+async function makeCoverPdf() {
+  const { jsPDF } = window.jspdf, seq = buildSeq(), C = coverDims(seq.length), c = document.createElement("canvas");
+  await renderCover(c, DPI, seq, false);
+  const doc = new jsPDF({ unit: "in", format: [C.W, C.H], orientation: "landscape", compress: true });
+  doc.setProperties({ title: state.book.title + " cover", creator: "Memory Lane Coloring Studio" });
+  doc.addImage(await canvasToBytes(c, 0.95), "JPEG", 0, 0, C.W, C.H, undefined, "NONE");
+  return doc.output("blob");
+}
+const slug = () => (state.book.title || "memory-book").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "memory-book";
+function showProgress(title) { cancelExport = false; $("#progTitle").textContent = title; $("#progBar").style.width = "0%"; $("#progText").textContent = "Starting…"; $("#progress").hidden = false; }
+async function exportInterior() {
+  if (!window.jspdf) return toast("The PDF tool did not load. Check the internet connection and reopen the page.");
+  showProgress("Building the interior PDF");
+  try {
+    const blob = await makeInteriorPdf((i, n) => { $("#progBar").style.width = (i / n * 100) + "%"; $("#progText").textContent = `Drawing page ${i + 1} of ${n} at 300 DPI…`; });
+    $("#progress").hidden = true; if (blob) await saveFile(slug() + "-interior.pdf", blob); else toast("Export cancelled");
+  } catch (e) { $("#progress").hidden = true; toast("Export failed: " + e.message); console.error(e); }
+}
+async function exportCover() {
+  if (!window.jspdf) return toast("The PDF tool did not load. Check the internet connection and reopen the page.");
+  showProgress("Building the cover PDF"); $("#progText").textContent = "Drawing the full wrap at 300 DPI…"; $("#progBar").style.width = "40%";
+  await new Promise(r => setTimeout(r, 30));
+  try { const blob = await makeCoverPdf(); $("#progress").hidden = true; await saveFile(slug() + "-cover.pdf", blob); }
+  catch (e) { $("#progress").hidden = true; toast("Export failed: " + e.message); console.error(e); }
+}
+
+/* ================= preview ================= */
+let pvTimer, pvToken = 0;
+function schedulePreview(delay = 180) { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, delay); }
+function spreadsOf(n) { const s = [[null, 0]]; for (let i = 1; i < n; i += 2) s.push([i, i + 1 < n ? i + 1 : null]); return s; }
+const KIND_LABEL = { title: "Title page", guide: "Caregiver guide", family: "My Family", colortest: "Try your colors", photo: "Photo page", color: "Coloring page", pattern: "Pattern page", blank: "Blank" };
+async function renderPreview() {
+  const token = ++pvToken, seq = buildSeq(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const tableW = $(".table").clientWidth - 28, maxH = Math.max(320, window.innerHeight - 190);
+  if (ui.view === "cover") {
+    $("#spread").hidden = true; $("#coverWrap").hidden = false; $("#pager").style.visibility = "hidden";
+    const C = coverDims(seq.length), cssW = Math.min(tableW, maxH * C.W / C.H), cv = document.createElement("canvas");
+    await renderCover(cv, cssW * dpr / C.W, seq, true); if (token !== pvToken) return;
+    const out = $("#cvC"); out.width = cv.width; out.height = cv.height; out.getContext("2d").drawImage(cv, 0, 0); out.style.width = cssW + "px";
+    $("#stageNote").textContent = `Full wrap ${C.W.toFixed(3)} × ${C.H.toFixed(3)} in. Back on the left, spine ${C.sp.toFixed(3)} in, front on the right. Red dashes mark the trim and spine; they are not printed.`;
+    return;
+  }
+  $("#spread").hidden = false; $("#coverWrap").hidden = true; $("#pager").style.visibility = "visible";
+  const D = pageDims(), sp = spreadsOf(seq.length); ui.spread = Math.max(0, Math.min(ui.spread, sp.length - 1));
+  const [li, ri] = sp[ui.spread], cssW = Math.min((tableW - 2) / 2, maxH * D.pw / D.ph), dpi = cssW * dpr / D.pw;
+  const label = [li, ri].filter(i => i != null).map(i => `${i + 1}`).join("–");
+  $("#pageLabel").textContent = `Page ${label} of ${seq.length}`;
+  $("#prev").disabled = ui.spread === 0; $("#next").disabled = ui.spread === sp.length - 1;
+  const jobs = [[li, $("#cvL")], [ri, $("#cvR")]].map(async ([i, out]) => {
+    out.style.width = cssW + "px"; out.style.height = (cssW * D.ph / D.pw) + "px";
+    if (i == null) { out.classList.add("ghost"); return; }
+    const cv = document.createElement("canvas"); await renderSeqPage(cv, seq, i, dpi, true); if (token !== pvToken) return;
+    out.classList.remove("ghost"); out.width = cv.width; out.height = cv.height; out.getContext("2d").drawImage(cv, 0, 0);
+  });
+  await Promise.all(jobs); if (token !== pvToken) return;
+  const desc = [li, ri].filter(i => i != null).map(i => { const s = seq[i], p = s.id && state.pages.find(x => x.id === s.id);
+    return `p.${i + 1} ${KIND_LABEL[s.kind]}${p && p.name ? " · " + p.name : ""}`; }).join("   |   ");
+  $("#stageNote").textContent = desc + "   ·   Dashed lines show the safe area and are not printed.";
+}
+function showPageInPreview(id) {
+  const seq = buildSeq(), i = seq.findIndex(s => s.kind === "color" && s.id === id); if (i < 0) return;
+  ui.view = "interior"; syncView(); ui.spread = i === 0 ? 0 : Math.ceil(i / 2); schedulePreview(0);
+}
+function syncView() { $("#viewInterior").setAttribute("aria-pressed", ui.view === "interior"); $("#viewCover").setAttribute("aria-pressed", ui.view === "cover"); }
+
+/* ================= UI: book / cover tabs ================= */
+function fillSelect(sel, obj, labelKey = "label") { sel.innerHTML = Object.entries(obj).map(([k, v]) => `<option value="${esc(k)}">${esc(v[labelKey])}</option>`).join(""); }
+function syncBound() {
+  document.querySelectorAll("[data-k]").forEach(el => { const v = getPath(state, el.dataset.k);
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; });
+  $("#stageChips").innerHTML = Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-stage="${k}" aria-pressed="${state.book.stage === k}">${esc(s.label)}</button>`).join("");
+  $("#stageHint").textContent = STAGES[state.book.stage].hint;
+  $("#c-photo").innerHTML = state.pages.map((p, i) => `<option value="${esc(p.id)}">${esc(p.name || "Page " + (i + 1))}</option>`).join("") || `<option value="">No photos yet</option>`;
+  $("#c-photo").value = state.pages.some(p => p.id === state.cover.photoId) ? state.cover.photoId : (state.pages[0]?.id || "");
+}
+document.addEventListener("input", onBound); document.addEventListener("change", onBound);
+function onBound(e) {
+  const el = e.target; if (!el.dataset?.k) return;
+  let v = el.type === "checkbox" ? el.checked : el.value; if (el.dataset.k === "book.captionPt") v = +v;
+  setPath(state, el.dataset.k, v); persist(); schedulePreview(); if (ui.tab === "export") renderSpecs();
+}
+$("#stageChips").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; state.book.stage = b.dataset.stage; syncBound(); persist(); });
+$("#applyStage").onclick = () => { const a = STAGES[state.book.stage].art; state.pages.forEach(p => p.art = { ...a }); persist(); renderEditor(); schedulePreview(0); toast(STAGES[state.book.stage].label + " settings applied to every page"); };
+
+/* ================= UI: pages tab ================= */
+function renderList() {
+  $("#plist").innerHTML = state.pages.map((p, i) => `<li class="pitem" data-id="${esc(p.id)}" aria-current="${ui.sel === p.id}" tabindex="0">
+    <img src="${esc(p.img)}" alt="">
+    <div style="min-width:0"><div class="nm" data-nm>${esc(p.name || "Untitled page")}${p.sample ? '<span class="badge">Sample</span>' : ""}</div><div class="kd">${esc(KINDS[p.kind]?.label || "")} · page ${i + 1}</div></div>
+    <div class="ops"><button data-op="up" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button><button data-op="down" aria-label="Move down" ${i === state.pages.length - 1 ? "disabled" : ""}>↓</button></div></li>`).join("");
+  $("#sampleNote").hidden = !state.pages.some(p => p.sample);
+}
+function slider(key, label, min, max, step, val) { return `<label class="slider" for="ed-${key}"><span>${label}</span><input type="range" id="ed-${key}" data-pk="${key}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${val}</output></label>`; }
+function renderEditor() {
+  const p = state.pages.find(x => x.id === ui.sel), ed = $("#editor");
+  if (!p) { ed.innerHTML = state.pages.length ? `<p class="hint">Pick a page above to edit it.</p>` : ""; return; }
+  const a = p.art;
+  ed.innerHTML = `<div class="group">
+    <h3>Edit this page</h3>
+    <div class="chips" id="kindChips">${Object.entries(KINDS).map(([k, v]) => `<button class="chip" data-kind="${k}" aria-pressed="${p.kind === k}">${esc(v.label)}</button>`).join("")}</div>
+    <div class="row2">
+      <label class="field"><span>Name</span><input type="text" id="ed-name" data-pf="name" value="${esc(p.name)}" placeholder="${p.kind === "place" ? "The house on Elm Street" : "Mary"}"></label>
+      <label class="field"><span>Who or what</span><input type="text" id="ed-rel" data-pf="relation" value="${esc(p.relation)}" placeholder="${p.kind === "person" ? "Your daughter" : "Where you grew up"}"></label>
+    </div>
+    <label class="field"><span>Caption (large print)</span><input type="text" id="ed-cap" data-pf="caption" value="${esc(p.caption)}" placeholder="Mary loves baking your pecan pie."></label>
+    <p class="hint">Write gentle statements, not questions. "This is Mary, your daughter" comforts; "Do you remember who this is?" can upset.</p>
+    <label class="field"><span>Things to talk about (photo page, one per line)</span><textarea id="ed-prompts" data-pf="prompts" rows="3" placeholder="${esc(KINDS[p.kind].prompts)}">${esc(p.prompts)}</textarea></label>
+    <button class="btn small" id="suggest" style="justify-self:start">Fill in suggestions</button>
+  </div>
+  <div class="group">
+    <h3>Photo framing</h3>
+    ${slider("zoom", "Zoom", 1, 3, 0.05, p.zoom)}${slider("ox", "Left ↔ right", 0, 1, 0.01, p.ox)}${slider("oy", "Up ↕ down", 0, 1, 0.01, p.oy)}
+    <button class="btn small" id="replace" style="justify-self:start">Replace photo</button>
+  </div>
+  <div class="group">
+    <h3>Coloring lines</h3>
+    <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
+    ${slider("detail", "Detail", 0, 100, 1, a.detail)}${slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify)}${slider("levels", "Shapes", 0, 6, 1, a.levels)}${slider("thick", "Line weight", 1, 9, 0.5, a.thick)}${slider("cleanup", "Clean up", 0, 150, 5, a.cleanup)}
+    <p class="hint">Shapes adds outlines around big areas of light and dark, giving closed spaces to fill. Clean up removes tiny specks.</p>
+  </div>
+  <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
+}
+$("#plist").addEventListener("click", e => {
+  const li = e.target.closest(".pitem"); if (!li) return; const id = li.dataset.id, i = state.pages.findIndex(p => p.id === id), op = e.target.closest("[data-op]")?.dataset.op;
+  if (op === "up" && i > 0) { [state.pages[i - 1], state.pages[i]] = [state.pages[i], state.pages[i - 1]]; persist(); }
+  else if (op === "down" && i < state.pages.length - 1) { [state.pages[i + 1], state.pages[i]] = [state.pages[i], state.pages[i + 1]]; persist(); }
+  ui.sel = id; renderList(); renderEditor(); syncBound(); showPageInPreview(id);
+});
+$("#plist").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("pitem")) e.target.click(); });
+$("#editor").addEventListener("input", e => {
+  const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const el = e.target;
+  if (el.dataset.pf) { p[el.dataset.pf] = el.value; if (el.dataset.pf === "name") { const nm = document.querySelector(`.pitem[data-id="${p.id}"] [data-nm]`); if (nm) { nm.textContent = el.value || "Untitled page"; if (p.sample) nm.insertAdjacentHTML("beforeend", '<span class="badge">Sample</span>'); } } }
+  else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; }
+  persist(); schedulePreview(el.dataset.pk ? 250 : 300);
+});
+let delArmed = 0;
+$("#editor").addEventListener("click", e => {
+  const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const t = e.target;
+  if (t.dataset.kind) { p.kind = t.dataset.kind; renderEditor(); renderList(); persist(); schedulePreview(); }
+  else if (t.dataset.preset) { p.art = { ...STAGES[t.dataset.preset].art }; renderEditor(); persist(); schedulePreview(0); }
+  else if (t.id === "suggest") { p.prompts = KINDS[p.kind].prompts; $("#ed-prompts").value = p.prompts; persist(); schedulePreview(); }
+  else if (t.id === "replace") $("#replaceFile").click();
+  else if (t.id === "delPage") {
+    if (Date.now() - delArmed > 4000) { delArmed = Date.now(); t.textContent = "Click again to delete"; return; }
+    state.pages = state.pages.filter(x => x !== p); ui.sel = state.pages[0]?.id || null; delArmed = 0; persist(); renderList(); renderEditor(); syncBound(); schedulePreview(0); toast("Page deleted");
+  }
+});
+async function addFiles(files) {
+  const added = [];
+  for (const f of files) { try { const img = await fileToDataURL(f); const p = newPage(img); state.pages.push(p); added.push(p); } catch (e) { toast(e.message); } }
+  if (!added.length) return;
+  ui.sel = added[0].id; persist(); renderList(); renderEditor(); syncBound(); showPageInPreview(added[0].id);
+  toast(`Added ${added.length} photo${added.length > 1 ? "s" : ""}. Give each one a name and caption.`);
+}
+$("#addPhotos").onclick = () => $("#photoFile").click();
+$("#photoFile").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+$("#replaceFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; const p = state.pages.find(x => x.id === ui.sel); if (!f || !p) return;
+  try { p.img = await fileToDataURL(f); p.imgKey = uid(); p.sample = false; p.zoom = 1; p.ox = p.oy = 0.5; persist(); renderList(); renderEditor(); schedulePreview(0); } catch (err) { toast(err.message); } };
+const drop = $("#drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); addFiles([...e.dataTransfer.files].filter(f => f.type.startsWith("image/"))); });
+$("#removeSamples").onclick = () => { state.pages = state.pages.filter(p => !p.sample); ui.sel = state.pages[0]?.id || null; persist(); renderList(); renderEditor(); syncBound(); schedulePreview(0); };
+
+/* ================= UI: export tab ================= */
+function renderSpecs() {
+  const seq = buildSeq(), n = seq.length, D = pageDims(), C = coverDims(n), P = PAPERS[state.book.paper], photos = state.pages.length;
+  const rows = [
+    ["Trim size", `${D.tw} × ${D.th} in`],
+    ["Interior bleed", D.bleed ? "Yes (choose “Bleed” in KDP)" : "No (choose “No bleed” in KDP)"],
+    ["Interior page size", `${D.pw} × ${D.ph} in · ${Math.round(D.pw * DPI)} × ${Math.round(D.ph * DPI)} px`],
+    ["Resolution", "300 DPI on every page and the cover"],
+    ["Page count", `${n} pages (${photos} memory page${photos === 1 ? "" : "s"})`],
+    ["Margins", `Inside ${(gutterFor(n) + 0.125).toFixed(3)} in · outside 0.5 in · top/bottom 0.55 in`],
+    ["Ink and paper", P.label],
+    ["Spine width", `${C.sp.toFixed(4)} in (${n} × ${P.f})`],
+    ["Spine text", n >= 80 ? "Yes, title printed on spine" : "No. KDP allows spine text from 80 pages"],
+    ["Full cover size", `${C.W.toFixed(3)} × ${C.H.toFixed(3)} in · ${Math.round(C.W * DPI)} × ${Math.round(C.H * DPI)} px`]
+  ];
+  const warns = [];
+  if (P.min && n < P.min) warns.push(`Standard color needs at least ${P.min} pages on KDP. Add pages or choose Premium color.`);
+  if (state.book.paper === "bw-cream") warns.push("Cream paper slightly yellows colors. White paper is the usual choice for coloring books.");
+  if (state.pages.some(p => p.sample)) warns.push("The sample pages are still in the book.");
+  if (!photos) warns.push("Add at least one photo before exporting.");
+  $("#specs").innerHTML = `<table class="specs">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` +
+    warns.map(w => `<p class="note">${esc(w)}</p>`).join("");
+}
+$("#exportInterior").onclick = exportInterior; $("#exportCover").onclick = exportCover;
+$("#progCancel").onclick = () => { cancelExport = true; $("#progText").textContent = "Stopping…"; };
+
+/* ================= tabs, pager, project files ================= */
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; setTab(b.dataset.tab); });
+function setTab(t) {
+  ui.tab = t; document.querySelectorAll(".tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  ["book", "pages", "cover", "export"].forEach(k => $("#tab-" + k).hidden = k !== t);
+  if (t === "export") renderSpecs();
+  if (t === "cover" && ui.view !== "cover") { ui.view = "cover"; syncView(); schedulePreview(0); }
+  if ((t === "pages" || t === "book") && ui.view !== "interior") { ui.view = "interior"; syncView(); schedulePreview(0); }
+}
+$("#viewInterior").onclick = () => { ui.view = "interior"; syncView(); schedulePreview(0); };
+$("#viewCover").onclick = () => { ui.view = "cover"; syncView(); schedulePreview(0); };
+$("#prev").onclick = () => { ui.spread--; schedulePreview(0); };
+$("#next").onclick = () => { ui.spread++; schedulePreview(0); };
+document.addEventListener("keydown", e => { if (e.target.closest("input,textarea,select")) return;
+  if (e.key === "ArrowLeft" && ui.view === "interior") $("#prev").click(); if (e.key === "ArrowRight" && ui.view === "interior") $("#next").click(); });
+window.addEventListener("resize", () => schedulePreview(250));
+$("#saveProj").onclick = () => saveFile(slug() + "-project.json", new Blob([JSON.stringify(state)], { type: "application/json" }));
+$("#openProj").onclick = () => $("#projFile").click();
+$("#projFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { state = loadInto(JSON.parse(await f.text())); ui.sel = state.pages[0]?.id || null; ui.spread = 0; persist(); refreshAll(); toast("Opened " + f.name); }
+  catch (err) { toast(err.message || "That file could not be opened."); } };
+let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3200); }
+function refreshAll() { syncBound(); renderList(); renderEditor(); if (ui.tab === "export") renderSpecs(); schedulePreview(0); }
+
+/* ================= sample photos (drawn, clearly marked) ================= */
+function sampleHouse() {
+  const c = makeCanvas(1600, 1200), x = c.getContext("2d");
+  const sky = x.createLinearGradient(0, 0, 0, 850); sky.addColorStop(0, "#7fb8f0"); sky.addColorStop(1, "#dcefff"); x.fillStyle = sky; x.fillRect(0, 0, 1600, 850);
+  x.fillStyle = "#ffd75e"; x.beginPath(); x.arc(1350, 200, 100, 0, 7); x.fill();
+  x.fillStyle = "#fff"; [[300, 170, 60], [370, 150, 75], [450, 175, 55], [1000, 250, 50], [1070, 230, 65]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  x.fillStyle = "#6fb35a"; x.fillRect(0, 850, 1600, 350);
+  x.fillStyle = "#c9b38a"; x.beginPath(); x.moveTo(760, 900); x.lineTo(860, 900); x.lineTo(1000, 1200); x.lineTo(620, 1200); x.fill();
+  x.fillStyle = "#d9a06b"; x.fillRect(470, 520, 660, 380);
+  x.fillStyle = "#7a2f2f"; x.beginPath(); x.moveTo(420, 540); x.lineTo(800, 270); x.lineTo(1180, 540); x.fill();
+  x.fillStyle = "#8c4a3a"; x.fillRect(980, 300, 70, 150);
+  x.fillStyle = "#55392a"; x.fillRect(745, 690, 120, 210); x.fillStyle = "#e7c35a"; x.beginPath(); x.arc(845, 800, 9, 0, 7); x.fill();
+  [[530, 600], [950, 600]].forEach(([a, b]) => { x.fillStyle = "#fff"; x.fillRect(a - 12, b - 12, 164, 144); x.fillStyle = "#bfe0ff"; x.fillRect(a, b, 140, 120); x.fillStyle = "#fff"; x.fillRect(a + 66, b, 8, 120); x.fillRect(a, b + 56, 140, 8); });
+  x.fillStyle = "#6b4423"; x.fillRect(200, 560, 60, 340);
+  x.fillStyle = "#2f7d32"; [[230, 470, 150], [140, 540, 100], [320, 540, 105], [230, 380, 110]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  x.fillStyle = "#3f9a43"; [[180, 430, 60], [290, 470, 55]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  x.fillStyle = "#fafafa"; for (let i = 0; i < 1600; i += 70) { if (i > 600 && i < 1000) continue; x.fillRect(i, 940, 34, 130); x.beginPath(); x.moveTo(i, 940); x.lineTo(i + 17, 912); x.lineTo(i + 34, 940); x.fill(); }
+  x.fillRect(0, 975, 600, 18); x.fillRect(1000, 975, 600, 18); x.fillRect(0, 1030, 600, 18); x.fillRect(1000, 1030, 600, 18);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+function sampleRoses() {
+  const c = makeCanvas(1200, 1500), x = c.getContext("2d");
+  x.fillStyle = "#e6dbe9"; x.fillRect(0, 0, 1200, 1100); x.fillStyle = "#94653f"; x.fillRect(0, 1100, 1200, 400);
+  x.fillStyle = "#7a5131"; x.fillRect(0, 1100, 1200, 30);
+  x.strokeStyle = "#3b7a35"; x.lineWidth = 16; [[600, 520], [420, 420], [780, 420], [500, 300], [700, 300]].forEach(([a, b]) => { x.beginPath(); x.moveTo(600, 800); x.quadraticCurveTo((600 + a) / 2, 650, a, b); x.stroke(); });
+  x.fillStyle = "#4f9a46"; [[470, 560, -0.6], [740, 560, 0.6], [600, 640, 0], [380, 520, -1], [830, 520, 1]].forEach(([a, b, r]) => { x.save(); x.translate(a, b); x.rotate(r); x.beginPath(); x.ellipse(0, 0, 80, 34, 0, 0, 7); x.fill(); x.restore(); });
+  [[600, 500, 110], [420, 400, 95], [780, 400, 95], [500, 280, 85], [700, 280, 85]].forEach(([a, b, r]) => {
+    x.fillStyle = "#c93450"; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill();
+    x.strokeStyle = "#8e1d33"; x.lineWidth = 10; for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(a, b, r * (0.75 - k * 0.22), k, k + 4.2); x.stroke(); }
+  });
+  x.fillStyle = "#4372b0"; x.beginPath(); x.moveTo(470, 760); x.quadraticCurveTo(380, 1000, 470, 1150); x.lineTo(730, 1150); x.quadraticCurveTo(820, 1000, 730, 760); x.closePath(); x.fill();
+  x.fillStyle = "#355e94"; x.fillRect(450, 740, 300, 45);
+  x.fillStyle = "rgba(255,255,255,.35)"; x.beginPath(); x.ellipse(520, 950, 22, 120, 0.05, 0, 7); x.fill();
+  return c.toDataURL("image/jpeg", 0.9);
+}
+function addSamples() {
+  const h = newPage(sampleHouse(), "place"); Object.assign(h, { name: "Our House on Elm Street", relation: "Where you raised your family", caption: "You planted the big oak tree by the front gate.", prompts: KINDS.place.prompts, sample: true });
+  const r = newPage(sampleRoses(), "thing"); Object.assign(r, { name: "Your Roses", relation: "From your garden", caption: "Your red roses won a ribbon at the county fair.", prompts: KINDS.thing.prompts, sample: true });
+  state.pages.push(h, r);
+}
+
+/* ================= boot ================= */
+(async function boot() {
+  fillSelect($("#b-trim"), TRIMS); fillSelect($("#b-paper"), PAPERS); fillSelect($("#c-theme"), THEMES);
+  await idb.open();
+  let restored = false;
+  if (idb.db) { const raw = await idb.get("project"); if (raw) { try { state = loadInto(JSON.parse(raw)); restored = true; } catch (e) { } } }
+  if (!restored) addSamples();
+  ui.sel = state.pages[0]?.id || null;
+  syncBound(); renderList(); renderEditor();
+  try { await Promise.race([Promise.all(["900 40px Fraunces", "600 40px Fraunces", "700 20px \"Atkinson Hyperlegible\"", "400 20px \"Atkinson Hyperlegible\""].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
+  if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
+})();
+</script>
