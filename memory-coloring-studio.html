@@ -1894,7 +1894,9 @@ async function renderCover(canvas, dpi, seq, live) {
     const style = state.cover.style;
     if (style === "split" && b.engine === "redraw" && !cp.sample) { // the photo and the AI artist's drawing of it, side by side, each whole
       const pc = await photoCanvas(cp, u(bw / 2), u(bh), false); if (pc) ctx.drawImage(pc, u(bxx), u(boxTop), u(bw / 2), u(bh));
-      const ac = await lineArtCanvas(cp, u(bw / 2), u(bh), live, bw / 2, bh); if (ac) ctx.drawImage(ac, u(bxx + bw / 2), u(boxTop), u(bw / 2), u(bh));
+      // the whole drawing, at its own shape, centred in the right half (it was made for the taller interior page)
+      const [aw, ah] = rdShape(cp).split("x").map(Number), pad = 0.12; let cw = bw / 2 - 2 * pad, ch = cw * ah / aw; if (ch > bh - 2 * pad) { ch = bh - 2 * pad; cw = ch * aw / ah; }
+      const ac = await lineArtCanvas(cp, u(cw), u(ch), live, cw, ch); if (ac) ctx.drawImage(ac, u(bxx + bw / 2 + (bw / 2 - cw) / 2), u(boxTop + (bh - ch) / 2), u(cw), u(ch));
       ctx.fillStyle = T.frame; ctx.fillRect(u(bxx + bw / 2 - 0.03), u(boxTop), u(0.06), u(bh));
     } else {
     if (style === "photo" || style === "split") { const pc = await photoCanvas(cp, u(bw), u(bh), false); if (pc) ctx.drawImage(pc, u(bxx), u(boxTop), u(bw), u(bh)); }
