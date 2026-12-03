@@ -1169,7 +1169,7 @@ async function aiField(page, aspect, longIn) {
    The browser page cannot reach OpenAI itself, so the calls run through curl in the installed desktop app.
    The person's key stays in a file in their home folder, never in the page or the project file. */
 const RD = { mem: new Map(), busy: new Map(), fail: new Map(), note: "", keyState: "unknown", fieldMem: new Map() };
-const RD_DIR = ".memory-lane-studio", RD_MODEL = "gpt-image-2", RD_PAR = 3;
+const RD_DIR = ".memory-lane-studio", RD_MODEL = "gpt-image-2.6-sunburst", RD_PAR = 3;
 const RD_LEVEL = {
   early: "Simplify a little: keep a few helpful details such as glasses, a collar, buttons or one simple pattern, but nothing tiny or fiddly.",
   middle: "Simplify a lot: draw only big, easy-to-color shapes with wide white space between lines.",
@@ -1179,22 +1179,26 @@ function rdPrompt(level) {
   return ["Turn this photo into a page from a large-print coloring book for seniors with dementia and shaky hands.",
     "Look: bold, simple cartoon line art like a children's coloring book. Pure white background. Black outlines only: no shading, no gray, no hatching, no texture lines, no solid black areas.",
     "Lines: very thick, uniform marker outlines (the same heavy weight everywhere), smooth rounded curves. Every shape fully closed, no gaps or sketchy strokes.",
+    "Every line must start and end on another line or on the edge of the picture: no line may stop in empty space. The picture is made only of closed areas to color in, like a stained-glass window.",
     RD_LEVEL[level] || RD_LEVEL.middle,
     "No wrinkles, no fabric folds, no individual hair strands (hair is one or two simple shapes), no fingernails or knuckle lines, no small patterns. Remove all logos, brand names, writing and printed graphics on clothing; clothing is plain.",
     "Background: replace clutter with one or two simple, large shapes that hint at the setting, or leave it white.",
-    "Keep the people recognizable: same poses, composition, hairstyles, glasses, hats and expressions as the photo. Faces are simple and friendly: clear eyes, simple nose, smile.",
+    "Keep the people recognizable: same poses, composition, hairstyles, glasses, hats and expressions as the photo. Faces are simple and friendly: both eyes drawn as small open outlines (not black dots), a simple nose and mouth. Draw each face whole and clear, even when two faces are close together. Hands are simple mitten-like shapes with few finger lines.",
     "The photo may have plain white margins at its sides or top and bottom: continue the scene simply into them so the drawing fills the whole picture, and keep every person whole, including the tops of their heads.",
     "The main subject fills the picture. Do not draw any border or frame around the picture."].join("\n");
 }
 const rdLevel = page => (page.art?.rl in RD_LEVEL ? page.art.rl : "middle");
-const RD_SIZES = { tall: [1024, 1536], square: [1024, 1024], wide: [1536, 1024] };
 // the drawing is made in the shape of the picture box it prints in, so nobody is cropped out
 function rdShape(page) {
   const owner = state.pages.find(p => p.img === page.img || p.img2 === page.img) || page, second = owner.img2 === page.img && owner.img !== page.img;
   let a = 0.75; try { const D = pageDims(), bx = colorLayout(safeRect(1, buildSeq().length, D), owner).boxes; const B = bx[second ? 1 : 0] || bx[0]; a = (B.w - 0.2) / (B.h - 0.2); } catch (e) {}
-  return a < 0.8 ? "tall" : a > 1.25 ? "wide" : "square";
+  // the exact shape of the box, long side 1536 px, sides in steps of 64 px
+  const r64 = v => Math.max(640, Math.min(1536, Math.round(v / 64) * 64));
+  return a <= 1 ? r64(1536 * a) + "x1536" : "1536x" + r64(1536 / a);
 }
-function rdKey(page) { return "rd2|" + imgHash(page.img) + "|" + rdShape(page) + "|" + rdLevel(page) + "|" + (page.rdv || 0); }
+const rdFrameOf = page => page.rdFrames?.[page.rdv || 0] || null; // framing the person had set when they pressed Redraw, if any
+function rdKey(page) { const f = rdFrameOf(page);
+  return "rd3|" + imgHash(page.img) + "|" + rdShape(page) + "|" + rdLevel(page) + "|" + (page.rdv || 0) + (f ? "|" + [f.zoom, f.ox, f.oy].map(v => (+v).toFixed(2)).join(",") : ""); }
 // can this window call OpenAI? "nodesk" (browser), "denied", "prompt" (will ask), "granted"
 async function rdAccess() {
   const d = await getDesk(); if (!d?.fs || !d?.childProcess) return "nodesk";
@@ -1241,12 +1245,15 @@ function rdErrorText(j, code) {
 // the photo, cropped to the nearest drawing shape OpenAI makes, as a JPEG
 async function rdInput(page) {
   const img = await getImg(page); if (!img) return null;
-  const size = RD_SIZES[rdShape(page)];
+  const size = rdShape(page).split("x").map(Number);
   const c = makeCanvas(size[0], size[1]), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high";
+  const fr = rdFrameOf(page);
+  if (fr) drawCrop(x, img, { zoom: fr.zoom, ox: fr.ox, oy: fr.oy }, 0, 0, c.width, c.height); // exactly the framing the person chose
+  else {
   // the whole photo, fitted inside the drawing's shape; a little cropping (up to 12% each way) is fine, more becomes white margin
   const fit = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight), cov = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), s = Math.min(cov, fit * 1.12);
   const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-  x.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+  x.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh); }
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
   return { bytes: new Uint8Array(await blob.arrayBuffer()), size: size.join("x") };
 }
@@ -1296,27 +1303,29 @@ async function rdField(page) {
   // a frame the model drew itself: clear the outer edge, then any long straight line hugging it
   const eb = Math.round(0.012 * Math.max(w, h)); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < eb || y < eb || x >= w - eb || y >= h - eb) ink[y * w + x] = 0;
   removeSmall(ink, w, h, 160);
-  const sk = thin(ink, w, h); removeSmall(sk, w, h, 50);
-  { const band = 0.06, seen = new Uint8Array(n), qq = new Int32Array(n);
-    for (let s0 = 0; s0 < n; s0++) { if (!sk[s0] || seen[s0]) continue; let hd = 0, tl = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; qq[tl++] = s0; seen[s0] = 1;
+  { const band = 0.06, seen = new Uint8Array(n), qq = new Int32Array(n); // long straight lines hugging the edge
+    for (let s0 = 0; s0 < n; s0++) { if (!ink[s0] || seen[s0]) continue; let hd = 0, tl = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; qq[tl++] = s0; seen[s0] = 1;
       while (hd < tl) { const i = qq[hd++], xx = i % w, yy = (i - xx) / w; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = xx + dx, Y = yy + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (sk[j] && !seen[j]) { seen[j] = 1; qq[tl++] = j; } } }
-      const vert = x1 - x0 < 0.02 * w && y1 - y0 > 0.25 * h && (x1 < band * w || x0 > (1 - band) * w), hor = y1 - y0 < 0.02 * h && x1 - x0 > 0.25 * w && (y1 < band * h || y0 > (1 - band) * h);
-      if (vert || hor) for (let t = 0; t < tl; t++) sk[qq[t]] = 0; } }
-  // nominal print scale: the drawing's long side over about 9.5 inches of paper
-  const ppmm = Math.max(w, h) / (9.5 * 25.4), rPen = 0.8 * ppmm, dS = distField(sk, w, h);
-  const white = new Uint8Array(n); for (let i = 0; i < n; i++) white[i] = dS[i] > rPen ? 1 : 0;
-  const dW = distField(white.map(v => 1 - v), w, h), lab = new Int32Array(n), q = new Int32Array(n), mark = sk; let narrow = 0, filled = 0, nl = 0;
-  for (let s0 = 0; s0 < n; s0++) { if (!white[s0] || lab[s0]) continue; nl++;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = xx + dx, Y = yy + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (ink[j] && !seen[j]) { seen[j] = 1; qq[tl++] = j; } } }
+      const vert = x1 - x0 < 0.03 * w && y1 - y0 > 0.25 * h && (x1 < band * w || x0 > (1 - band) * w), hor = y1 - y0 < 0.03 * h && x1 - x0 > 0.25 * w && (y1 < band * h || y0 > (1 - band) * h);
+      if (vert || hor) for (let t = 0; t < tl; t++) ink[qq[t]] = 0; } }
+  // Keep the artist's own lines (their tapers and joins), as a signed distance to the line edge (negative inside a line),
+  // so the printed weight can be set exactly: every line edge moves out or in by the same amount.
+  const dOut = distField(ink, w, h), notInk = new Uint8Array(n); for (let i = 0; i < n; i++) notInk[i] = 1 - ink[i];
+  const dIn = distField(notInk, w, h), sdf = new Float32Array(n);
+  for (let i = 0; i < n; i++) sdf[i] = ink[i] ? 0.5 - dIn[i] : dOut[i] - 0.5;
+  // the drawing's typical line width: twice the depth of the line centres
+  const sk = thin(ink.slice(), w, h), depth = []; for (let i = 0; i < n; i += 1) if (sk[i]) depth.push(dIn[i]);
+  depth.sort((p, q) => p - q); const nat = Math.max(1, 2 * (depth[Math.floor(depth.length * 0.6)] || 1) - 1);
+  // spaces narrower than 3.5 mm on paper (drawing's long side over about 9.5 inches), counted for the checklist
+  const ppmm = Math.max(w, h) / (9.5 * 25.4), lab = new Int32Array(n), q = new Int32Array(n); let narrow = 0, nl = 0;
+  for (let s0 = 0; s0 < n; s0++) { if (ink[s0] || lab[s0]) continue; nl++;
     let hd = 0, tl = 0, mx = 0, edge = false; q[tl++] = s0; lab[s0] = nl;
-    while (hd < tl) { const i = q[hd++], xx = i % w, yy = (i - xx) / w; if (dW[i] > mx) mx = dW[i]; if (xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1) edge = true;
-      if (xx > 0 && white[i - 1] && !lab[i - 1]) { lab[i - 1] = nl; q[tl++] = i - 1; } if (xx < w - 1 && white[i + 1] && !lab[i + 1]) { lab[i + 1] = nl; q[tl++] = i + 1; }
-      if (yy > 0 && white[i - w] && !lab[i - w]) { lab[i - w] = nl; q[tl++] = i - w; } if (yy < h - 1 && white[i + w] && !lab[i + w]) { lab[i + w] = nl; q[tl++] = i + w; } }
-    if (edge) continue;
-    const across = 2 * mx / ppmm;
-    if (across < 1.2 && tl < (1.6 * ppmm) ** 2) { for (let t = 0; t < tl; t++) mark[q[t]] = 1; filled++; }
-    else if (across < 3.5) narrow++; }
-  const F = { kind: "rd", w, h, d: distField(mark, w, h), narrow, filled };
+    while (hd < tl) { const i = q[hd++], xx = i % w, yy = (i - xx) / w; if (dOut[i] > mx) mx = dOut[i]; if (xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1) edge = true;
+      if (xx > 0 && !ink[i - 1] && !lab[i - 1]) { lab[i - 1] = nl; q[tl++] = i - 1; } if (xx < w - 1 && !ink[i + 1] && !lab[i + 1]) { lab[i + 1] = nl; q[tl++] = i + 1; }
+      if (yy > 0 && !ink[i - w] && !lab[i - w]) { lab[i - w] = nl; q[tl++] = i - w; } if (yy < h - 1 && !ink[i + w] && !lab[i + w]) { lab[i + w] = nl; q[tl++] = i + w; } }
+    if (!edge && tl > 4 && 2 * mx / ppmm < 3.5) narrow++; }
+  const F = { kind: "rd", w, h, d: sdf, nat, narrow };
   cacheSet(RD.fieldMem, fk, F, 8);
   return F;
 }
@@ -1444,11 +1453,12 @@ async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
     const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
     return (1 - ty) * ((1 - tx) * A[y0 * w + x0] + tx * A[y0 * w + x1]) + ty * ((1 - tx) * A[y1 * w + x0] + tx * A[y1 * w + x1]); };
   if (F.kind === "rd") { // the AI artist's drawing, framed like the photo, every line redrawn with one round pen
-    const inW = wIn || wpx / 300, s = Math.max(wpx / W, hpx / H) * (page.zoom || 1), left = (wpx - W * s) * (page.ox ?? 0.5), top = (hpx - H * s) * (page.oy ?? 0.5);
-    const r = (+(page.art.rw ?? 1.6)) / 25.4 * (wpx / inW) / s / 2;
+    const fr = rdFrameOf(page), z = fr ? 1 : page.zoom || 1, ox0 = fr ? 0.5 : page.ox ?? 0.5, oy0 = fr ? 0.5 : page.oy ?? 0.5;
+    const inW = wIn || wpx / 300, s = Math.max(wpx / W, hpx / H) * z, left = (wpx - W * s) * ox0, top = (hpx - H * s) * oy0;
+    const r = (+(page.art.rw ?? 1.6)) / 25.4 * (wpx / inW) / s / 2, grow = Math.max(0, r - F.nat / 2); // only ever thicken: the artist's finer face lines stay
     for (let y = 0; y < hpx; y++) { const fy = (y + 0.5 - top) / s - 0.5;
       for (let x = 0; x < wpx; x++) { const fx = (x + 0.5 - left) / s - 0.5, q = (y * wpx + x) * 4; let v = 255;
-        if (fx > -1 && fy > -1 && fx < W && fy < H) { let al = (r - bil(F.d, W, H, fx, fy)) * s + 0.5; al = al <= 0 ? 0 : al >= 1 ? 1 : al; v = 255 - Math.round(al * 255); }
+        if (fx > -1 && fy > -1 && fx < W && fy < H) { let al = (grow - bil(F.d, W, H, fx, fy)) * s + 0.5; al = al <= 0 ? 0 : al >= 1 ? 1 : al; v = 255 - Math.round(al * 255); }
         O[q] = O[q + 1] = O[q + 2] = v; O[q + 3] = 255; } }
     ox.putImageData(od, 0, 0); return out;
   }
@@ -1578,7 +1588,7 @@ function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0
 const fillName = (txt, page) => String(txt || "").replaceAll("{name}", page.name.trim() || tr().them);
 
 /* ================= page layouts ================= */
-const second = p => ({ ...p, img: p.img2, imgKey: p.imgKey2, zoom: p.zoom2 || 1, ox: p.ox2 ?? 0.5, oy: p.oy2 ?? 0.5 });
+const second = p => ({ ...p, img: p.img2, imgKey: p.imgKey2, zoom: p.zoom2 || 1, ox: p.ox2 ?? 0.5, oy: p.oy2 ?? 0.5, rdFrames: null });
 const isCard = p => p.kind === "recipe" || p.kind === "song";
 function colorLayout(S, page) {
   const b = state.book, nm = !!page.name.trim(), rl = !!page.relation.trim(), cp = !!page.caption.trim();
@@ -1787,10 +1797,16 @@ async function renderCover(canvas, dpi, seq, live) {
   ctx.save(); roundRect(ctx, u(bxx), u(boxTop), u(bw), u(bh), u(0.17)); ctx.clip(); ctx.fillStyle = "#fff"; ctx.fillRect(u(bxx), u(boxTop), u(bw), u(bh));
   if (cp) {
     const style = state.cover.style;
+    if (style === "split" && b.engine === "redraw" && !cp.sample) { // the photo and the AI artist's drawing of it, side by side, each whole
+      const pc = await photoCanvas(cp, u(bw / 2), u(bh), false); if (pc) ctx.drawImage(pc, u(bxx), u(boxTop), u(bw / 2), u(bh));
+      const ac = await lineArtCanvas(cp, u(bw / 2), u(bh), live, bw / 2, bh); if (ac) ctx.drawImage(ac, u(bxx + bw / 2), u(boxTop), u(bw / 2), u(bh));
+      ctx.fillStyle = T.frame; ctx.fillRect(u(bxx + bw / 2 - 0.03), u(boxTop), u(0.06), u(bh));
+    } else {
     if (style === "photo" || style === "split") { const pc = await photoCanvas(cp, u(bw), u(bh), false); if (pc) ctx.drawImage(pc, u(bxx), u(boxTop), u(bw), u(bh)); }
     if (style === "art" || style === "split") { const ac = await lineArtCanvas(cp, u(bw), u(bh), live, bw, bh);
       if (ac) { if (style === "split") { ctx.save(); ctx.beginPath(); ctx.rect(u(bxx + bw / 2), u(boxTop), u(bw / 2), u(bh)); ctx.clip(); ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); ctx.restore();
         ctx.fillStyle = T.frame; ctx.fillRect(u(bxx + bw / 2 - 0.03), u(boxTop), u(0.06), u(bh)); } else ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); } }
+    }
   } else drawFlowers(ctx, { x: bxx + 0.3, y: boxTop + 0.3, w: bw - 0.6, h: bh - 0.6 }, u, 3);
   ctx.restore();
   const forLine = b.forName.trim() ? tr().forPrefix + " " + b.forName.trim() : "";
@@ -1995,10 +2011,10 @@ function renderEditor() {
     <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
     ${state.book.engine === "redraw"
       ? slider("rw", "Outline weight (mm)", 1, 2.2, 0.1, a.rw ?? 1.6)
-        + `<p class="hint">Simplicity: <b>${esc(STAGES[rdLevel(p)]?.label || "Middle stage")}</b> (pick a stage above; a new stage is a new drawing). Outlines print ${(+(a.rw ?? 1.6)).toFixed(1)} mm wide, and spaces too small to color are filled in.</p>
+        + `<p class="hint">Simplicity: <b>${esc(STAGES[rdLevel(p)]?.label || "Middle stage")}</b> (pick a stage above; a new stage is a new drawing). Outlines print ${(+(a.rw ?? 1.6)).toFixed(1)} mm wide.</p>
         <p class="hint" id="rdPageNote"></p>
-        <div class="row2"><button class="btn small" id="rdAgain">Redraw this page</button>${p.rdv ? `<button class="btn small" id="rdPrev">Previous drawing</button>` : ""}</div>
-        <p class="hint">Not a good likeness? Redraw makes a new version (charged as another drawing). Previous drawing goes back for free.</p>`
+        <div class="row2"><button class="btn small" id="rdAgain">Redraw this page</button>${p.rdv ? `<button class="btn small" id="rdPrev">Previous drawing</button>` : ""}${(p.rdMax || 0) > (p.rdv || 0) ? `<button class="btn small" id="rdNext">Next drawing</button>` : ""}</div>
+        <p class="hint">Not a good likeness? Redraw makes a new version (charged as another drawing). To focus on faces, zoom in under Photo framing first: Redraw draws exactly what you framed. Previous drawing goes back for free.</p>`
       : state.book.engine === "classic"
       ? slider("detail", "Detail", 0, 100, 1, a.detail) + slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify) + slider("levels", "Shapes", 0, 6, 1, a.levels) + slider("thick", "Line weight", 1, 9, 0.5, a.thick) + slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)
         + `<p class="hint">Classic tracing. Detail keeps faces readable. Clean up removes short squiggles. Shapes adds outlines around big light and dark areas.</p>`
@@ -2027,8 +2043,11 @@ $("#editor").addEventListener("click", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const t = e.target;
   if (t.dataset.kind) { p.kind = t.dataset.kind; renderEditor(); renderList(); persist(); schedulePreview(); }
   else if (t.dataset.preset) { p.art = { ...STAGES[t.dataset.preset].art }; renderEditor(); persist(); schedulePreview(0); }
-  else if (t.id === "rdAgain") { const k = rdKey(p); if (RD.fail.has(k)) RD.fail.delete(k); else p.rdv = (p.rdv || 0) + 1;
+  else if (t.id === "rdAgain") { const k = rdKey(p); if (RD.fail.has(k)) RD.fail.delete(k); else { p.rdv = Math.max(p.rdv || 0, p.rdMax || 0) + 1; p.rdMax = p.rdv;
+      const framed = (p.zoom || 1) > 1.02 || Math.abs((p.ox ?? 0.5) - 0.5) > 0.02 || Math.abs((p.oy ?? 0.5) - 0.5) > 0.02;
+      p.rdFrames = { ...(p.rdFrames || {}) }; if (framed) p.rdFrames[p.rdv] = { zoom: p.zoom || 1, ox: p.ox ?? 0.5, oy: p.oy ?? 0.5 }; else delete p.rdFrames[p.rdv]; }
     if (!RD.canCall) toast("Connect your OpenAI key in Book settings first"); renderEditor(); persist(); schedulePreview(0); scheduleWarm(0); }
+  else if (t.id === "rdNext") { p.rdv = Math.min(p.rdMax || 0, (p.rdv || 0) + 1); renderEditor(); persist(); schedulePreview(0); }
   else if (t.id === "rdPrev") { p.rdv = Math.max(0, (p.rdv || 0) - 1); renderEditor(); persist(); schedulePreview(0); }
   else if (t.id === "suggest") { p.prompts = promptsFor(p.kind); $("#ed-prompts").value = p.prompts; persist(); schedulePreview(); }
   else if (t.id === "replace" || t.id === "replace2") { ui.repl = t.id === "replace2" ? 2 : 1; $("#replaceFile").click(); }
@@ -2191,12 +2210,12 @@ window.addEventListener("resize", () => schedulePreview(250));
 $("#saveProj").onclick = async () => { // finished AI artist drawings travel with the project, so they are never paid for twice
   const drawings = {};
   for (const p of state.pages) for (const sp of [p, ...(p.img2 ? [second(p)] : [])]) { if (!sp.img) continue;
-    for (const lv of Object.keys(RD_LEVEL)) for (let v = 0; v <= (p.rdv || 0); v++) { const q = { ...sp, art: { ...sp.art, rl: lv }, rdv: v }, d = await rdStored(q);
+    for (const lv of Object.keys(RD_LEVEL)) for (let v = 0; v <= Math.max(p.rdv || 0, p.rdMax || 0); v++) { const q = { ...sp, art: { ...sp.art, rl: lv }, rdv: v }, d = await rdStored(q);
       if (d?.png) drawings[rdKey(q)] = { png: bytesToB64(d.png), at: d.at }; } }
   saveFile(slug() + "-project.json", new Blob([JSON.stringify({ ...state, drawings })], { type: "application/json" }));
 };
 async function importDrawings(obj) { const dr = obj?.drawings; if (!dr || typeof dr !== "object") return 0; let n = 0;
-  for (const [k, v] of Object.entries(dr)) { if (!/^rd2\|/.test(k) || typeof v?.png !== "string") continue;
+  for (const [k, v] of Object.entries(dr)) { if (!/^rd[23]\|/.test(k) || typeof v?.png !== "string") continue;
     try { const val = { png: b64ToBytes(v.png), at: +v.at || Date.now() }; cacheSet(RD.mem, k, val, 40); if (idb.db) await idb.put(k, val); n++; } catch (e) {} }
   return n; }
 $("#openProj").onclick = () => $("#projFile").click();

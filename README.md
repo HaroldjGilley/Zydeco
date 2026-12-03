@@ -17,11 +17,11 @@ from family photos of people, homes, pets and places. It outputs a KDP-ready int
 Open the file in Chrome or Edge, or install the published artifact as a desktop app.
 
 How photos become coloring pages with the AI artist (the default, for a professional look):
-- Each photo is sent to OpenAI's image model (`gpt-image-2`, edits endpoint), which redraws it as bold, closed-line coloring art
+- Each photo is sent to OpenAI's image model (`gpt-image-2.6-sunburst`, edits endpoint), which redraws it as bold, closed-line coloring art
   that keeps the people, poses, glasses and setting. The prompt bans shading, texture, logos and printed writing, and asks for fewer shapes at later stages.
-- The drawing is made in the shape of the picture box it prints in (tall, square or wide), with the whole photo fitted inside, so nobody is cropped out.
+- The drawing is made in the exact shape of the picture box it prints in, with the whole photo fitted inside, so nobody is cropped out.
 - The app then cleans the drawing: any border the model drew is removed, every line is thinned to its centre and redrawn with one round pen
-  at an exact printed width (1.3 / 1.6 / 1.8 mm by stage, adjustable per page), and specks of white too small to color are filled.
+  at an exact printed width (1.3 / 1.6 / 1.8 mm by stage, adjustable per page). The prompt asks for closed areas only, with no line ending in empty space.
   The picture frame prints at the same weight, so every shape is closed.
 - The browser page cannot reach OpenAI, so calls run through `curl` in the installed desktop app (it asks once for permission to run programs).
   The person's API key is kept in `~/.memory-lane-studio/openai-auth.txt` on their own computer, never in the page or project file.
