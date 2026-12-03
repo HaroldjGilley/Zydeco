@@ -145,6 +145,9 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
             <option value="blankbacks">Coloring pages only, blank backs (marker safe)</option>
             <option value="compact">Coloring pages only, back to back</option>
           </select></label>
+        <label class="field"><span>Printed language</span><select id="b-lang" data-k="book.lang">
+          <option value="en">English</option><option value="es">Español (Spanish)</option><option value="fr">Français (French)</option></select></label>
+        <p class="hint">Changes the words the book prints for you: title page, caregiver guide, labels and suggested conversation starters. Names and captions you type stay as written.</p>
       </div>
       <div class="group">
         <h3>Made for their stage</h3>
@@ -271,12 +274,40 @@ const STAGES = {
   late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 20, simplify: 3.6, levels: 3, thick: 6, cleanup: 85 } }
 };
 const KINDS = {
-  person: { label: "Person", prompts: "Tell a favorite story about {name}.\nTalk about {name}'s smile, voice, or laugh.\nName something you and {name} love to do together." },
-  place: { label: "Place", prompts: "Describe the rooms, the yard, and the street.\nTalk about who lived there and the neighbors.\nMention the sounds and smells: supper cooking, rain on the roof." },
-  pet: { label: "Pet", prompts: "Say the pet's name and how it got that name.\nTalk about its favorite spot and favorite treat." },
-  event: { label: "Special day", prompts: "Say what was being celebrated and who was there.\nTalk about the food, the music, and the clothes." },
-  thing: { label: "Treasured thing", prompts: "Talk about how it was used and where it was kept.\nShare one memory that goes with it." }
+  person: { label: "Person", ph: ["Mary", "Your daughter"], prompts: {
+    en: "Tell a favorite story about {name}.\nTalk about {name}'s smile, voice, or laugh.\nName something you and {name} love to do together.",
+    es: "Cuenta una historia favorita sobre {name}.\nHabla de la sonrisa, la voz o la risa de {name}.\nNombra algo que tú y {name} disfrutan hacer juntos.",
+    fr: "Racontez une histoire préférée sur {name}.\nParlez du sourire, de la voix ou du rire de {name}.\nNommez une chose que vous aimez faire avec {name}." } },
+  place: { label: "Place", ph: ["The House on Elm Street", "Where you grew up"], prompts: {
+    en: "Describe the rooms, the yard, and the street.\nTalk about who lived there and the neighbors.\nMention the sounds and smells: supper cooking, rain on the roof.",
+    es: "Describe las habitaciones, el patio y la calle.\nHabla de quién vivía allí y de los vecinos.\nMenciona los sonidos y olores: la cena en la estufa, la lluvia en el techo.",
+    fr: "Décrivez les pièces, la cour et la rue.\nParlez des gens qui vivaient là et des voisins.\nÉvoquez les bruits et les odeurs : le souper qui mijote, la pluie sur le toit." } },
+  pet: { label: "Pet", ph: ["Biscuit", "Your faithful dog"], prompts: {
+    en: "Say the pet's name and how it got that name.\nTalk about its favorite spot and favorite treat.",
+    es: "Di el nombre de la mascota y cómo lo recibió.\nHabla de su lugar favorito y su golosina favorita.",
+    fr: "Dites le nom de l'animal et d'où vient ce nom.\nParlez de son coin préféré et de sa gâterie préférée." } },
+  event: { label: "Special day", ph: ["Your Wedding Day", "June 14, 1962"], prompts: {
+    en: "Say what was being celebrated and who was there.\nTalk about the food, the music, and the clothes.",
+    es: "Di qué se celebraba y quién estaba allí.\nHabla de la comida, la música y la ropa.",
+    fr: "Dites ce qu'on fêtait et qui était là.\nParlez de la nourriture, de la musique et des vêtements." } },
+  thing: { label: "Treasured thing", ph: ["Your Roses", "From your garden"], prompts: {
+    en: "Talk about how it was used and where it was kept.\nShare one memory that goes with it.",
+    es: "Habla de cómo se usaba y dónde se guardaba.\nComparte un recuerdo que va con este objeto.",
+    fr: "Parlez de son usage et de l'endroit où on le rangeait.\nPartagez un souvenir qui s'y rattache." } },
+  recipe: { label: "Recipe", ph: ["Grandma's Pecan Pie", "Every Thanksgiving"], prompts: {
+    en: "Talk about who made this recipe and for which occasions.\nDescribe how the kitchen smelled while it cooked.",
+    es: "Habla de quién preparaba esta receta y para qué ocasiones.\nDescribe el olor de la cocina mientras se cocinaba.",
+    fr: "Parlez de qui préparait cette recette et pour quelles occasions.\nDécrivez l'odeur de la cuisine pendant la cuisson." } },
+  song: { label: "Favorite song", ph: ["Your Wedding Song", "You danced to it in 1962"], prompts: {
+    en: "Hum or sing the song together.\nTalk about where you heard it and who you danced with.",
+    es: "Tararea o canta la canción juntos.\nHabla de dónde la escuchaban y con quién bailaban.",
+    fr: "Fredonnez ou chantez la chanson ensemble.\nParlez de l'endroit où vous l'entendiez et avec qui vous dansiez." } },
+  thennow: { label: "Then & now", ph: ["Main Street", "Your hometown"], prompts: {
+    en: "Point out what stayed the same and what changed.\nTalk about what life was like there back then.",
+    es: "Señala lo que sigue igual y lo que ha cambiado.\nHabla de cómo era la vida allí en aquellos años.",
+    fr: "Montrez ce qui est resté pareil et ce qui a changé.\nParlez de la vie à cet endroit à l'époque." } }
 };
+const promptsFor = kind => { const p = KINDS[kind].prompts; return p[state.book.lang] || p.en; };
 const THEMES = {
   sage: { label: "Sage green", bg: "#93ab95", title: "#13221a", text: "#13221a", frame: "#ffffff" },
   blue: { label: "Dusty blue", bg: "#809db5", title: "#0d2033", text: "#0d2033", frame: "#ffffff" },
@@ -284,16 +315,64 @@ const THEMES = {
   plum: { label: "Plum (Alzheimer's awareness purple)", bg: "#5b3f8c", title: "#ffffff", text: "#f4eeff", frame: "#f4eeff" },
   navy: { label: "Navy and gold", bg: "#1f2f4d", title: "#f1d48d", text: "#ffffff", frame: "#f1d48d" }
 };
-const DEFAULT_BLURB = "Inside are the faces and places that matter most, drawn as big, bold coloring pages. Each one sits beside the original photograph with a few kind words to start a gentle conversation. There are no wrong colors here, only time well spent together.";
+// Words printed in the book. Names and captions the family types are never translated.
+const LANG = {
+  en: { label: "English", madeFor: "This book was made for", loveFrom: "with love from", someone: "Someone special", yourFamily: "your family",
+    forFamily: "FOR FAMILY AND CAREGIVERS", guideTitle: "How to Enjoy This Book Together",
+    tips: ["Sit side by side in good light. Fifteen or twenty minutes is plenty.",
+      "Start with the photo page. Say who or what it is: “This is Mary, your daughter.”",
+      "Share a memory instead of asking them to remember one. Invite, don't quiz.",
+      "There are no wrong colors and no need to stay inside the lines.",
+      "Chunky colored pencils and crayons are easiest to hold. If you use markers, slip a sheet of paper behind the page.",
+      "If they tire or lose interest, stop. The book will be here another day.",
+      "Write the date and who colored together on each finished page. It becomes a keepsake for the whole family."],
+    myFamily: "My Family", tryColors: "Try Your Colors", talk: "Things to talk about together",
+    keepsake: "Colored by ____________   with ____________   on ____________",
+    backHeading: "A coloring book of memories", inside: "Inside this book", madeBy: "Made with love by", forPrefix: "For",
+    tagline: "LARGE PRINT  ·  BIG, BOLD PAGES  ·  FAMILIAR FACES AND PLACES",
+    recipe: "Recipe", song: "A Song We Love", then: "Then", now: "Now", them: "them",
+    blurb: "Inside are the faces and places that matter most, drawn as big, bold coloring pages. Each one sits beside the original photograph with a few kind words to start a gentle conversation. There are no wrong colors here, only time well spent together." },
+  es: { label: "Español", madeFor: "Este libro fue hecho para", loveFrom: "con cariño de", someone: "Alguien especial", yourFamily: "tu familia",
+    forFamily: "PARA LA FAMILIA Y LOS CUIDADORES", guideTitle: "Cómo disfrutar este libro juntos",
+    tips: ["Siéntense lado a lado con buena luz. Quince o veinte minutos son suficientes.",
+      "Empiecen con la página de la foto. Digan quién o qué es: “Esta es María, tu hija.”",
+      "Compartan un recuerdo en lugar de pedirle que recuerde. Inviten a conversar, sin hacer preguntas de examen.",
+      "No hay colores equivocados ni hace falta quedarse dentro de las líneas.",
+      "Los lápices de colores gruesos y las crayolas son más fáciles de sostener. Si usan marcadores, pongan una hoja de papel detrás de la página.",
+      "Si se cansa o pierde el interés, paren. El libro estará aquí otro día.",
+      "Escriban la fecha y quién coloreó en cada página terminada. Se convierte en un recuerdo para toda la familia."],
+    myFamily: "Mi familia", tryColors: "Prueba tus colores", talk: "Para conversar juntos",
+    keepsake: "Coloreado por __________   con __________   el __________",
+    backHeading: "Un libro de recuerdos para colorear", inside: "En este libro", madeBy: "Hecho con cariño por", forPrefix: "Para",
+    tagline: "LETRA GRANDE  ·  PÁGINAS GRANDES Y SENCILLAS  ·  CARAS Y LUGARES QUERIDOS",
+    recipe: "Receta", song: "Una canción que amamos", then: "Antes", now: "Ahora", them: "esa persona",
+    blurb: "Aquí están las caras y los lugares que más importan, dibujados como páginas grandes y sencillas para colorear. Cada una está junto a la fotografía original, con unas palabras amables para comenzar una conversación tranquila. Aquí no hay colores equivocados, solo tiempo bien compartido." },
+  fr: { label: "Français", madeFor: "Ce livre a été fait pour", loveFrom: "avec tout l'amour de", someone: "Quelqu'un de spécial", yourFamily: "ta famille",
+    forFamily: "POUR LA FAMILLE ET LES AIDANTS", guideTitle: "Comment profiter de ce livre ensemble",
+    tips: ["Asseyez-vous côte à côte, sous une bonne lumière. Quinze ou vingt minutes suffisent.",
+      "Commencez par la page photo. Dites qui ou ce que c'est : « Voici Marie, ta fille. »",
+      "Partagez un souvenir au lieu de demander de se souvenir. Invitez, n'interrogez pas.",
+      "Il n'y a pas de mauvaises couleurs et pas besoin de rester dans les lignes.",
+      "Les gros crayons de couleur et les craies de cire sont plus faciles à tenir. Avec des feutres, glissez une feuille de papier derrière la page.",
+      "En cas de fatigue ou de perte d'intérêt, arrêtez-vous. Le livre sera là un autre jour.",
+      "Notez la date et qui a colorié ensemble sur chaque page terminée. Elle deviendra un souvenir pour toute la famille."],
+    myFamily: "Ma famille", tryColors: "Essaie tes couleurs", talk: "À raconter ensemble",
+    keepsake: "Colorié par __________   avec __________   le __________",
+    backHeading: "Un livre de coloriage de souvenirs", inside: "Dans ce livre", madeBy: "Fait avec amour par", forPrefix: "Pour",
+    tagline: "GROS CARACTÈRES  ·  GRANDES PAGES SIMPLES  ·  VISAGES ET LIEUX FAMILIERS",
+    recipe: "Recette", song: "Une chanson que nous aimons", then: "Autrefois", now: "Aujourd'hui", them: "cette personne",
+    blurb: "Vous trouverez ici les visages et les lieux qui comptent le plus, dessinés en grandes pages simples à colorier. Chacune accompagne la photo d'origine et quelques mots doux pour lancer une conversation paisible. Ici, il n'y a pas de mauvaises couleurs, seulement du temps passé ensemble." }
+};
+const tr = () => LANG[state.book.lang] || LANG.en;
 
 /* ================= state ================= */
 function defaultState() {
   return {
     v: 1,
     book: { title: "Memories of Home", subtitle: "A gentle coloring book of the people and places I love", forName: "Grandma Rose", fromName: "your loving family",
-      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false,
+      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en",
       extras: { title: true, guide: true, family: true, colortest: true } },
-    cover: { theme: "sage", photoId: "", style: "split", blurb: DEFAULT_BLURB },
+    cover: { theme: "sage", photoId: "", style: "split", blurb: LANG.en.blurb },
     pages: []
   };
 }
@@ -304,6 +383,7 @@ function getPath(obj, path) { return path.split(".").reduce((o, k) => o?.[k], ob
 function setPath(obj, path, val) { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], obj)[last] = val; }
 function newPage(img, kind = "person") {
   return { id: uid(), kind, name: "", relation: "", caption: "", prompts: "", img, imgKey: uid(), zoom: 1, ox: 0.5, oy: 0.5,
+    details: "", img2: null, imgKey2: uid(), zoom2: 1, ox2: 0.5, oy2: 0.5, label1: "", label2: "",
     art: { ...STAGES[state.book.stage].art }, sample: false };
 }
 
@@ -321,7 +401,7 @@ function loadInto(obj) {
   const d = defaultState();
   if (!obj || typeof obj !== "object" || !Array.isArray(obj.pages)) throw new Error("This file is not a Memory Lane project.");
   const s = { ...d, ...obj, book: { ...d.book, ...(obj.book || {}), extras: { ...d.book.extras, ...(obj.book?.extras || {}) } }, cover: { ...d.cover, ...(obj.cover || {}) } };
-  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: { ...STAGES.middle.art, ...(p.art || {}) }, imgKey: uid() }));
+  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: { ...STAGES.middle.art, ...(p.art || {}) }, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
   return s;
 }
 
@@ -556,14 +636,24 @@ function solidText(ctx, text, cx, baseline, maxW, maxPx, weight = 900, family = 
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = color; ctx.fillText(text, cx, baseline); return px;
 }
 function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const fillName = (txt, page) => String(txt || "").replaceAll("{name}", page.name.trim() || "them");
+const fillName = (txt, page) => String(txt || "").replaceAll("{name}", page.name.trim() || tr().them);
 
 /* ================= page layouts ================= */
+const second = p => ({ ...p, img: p.img2, imgKey: p.imgKey2, zoom: p.zoom2 || 1, ox: p.ox2 ?? 0.5, oy: p.oy2 ?? 0.5 });
+const isCard = p => p.kind === "recipe" || p.kind === "song";
 function colorLayout(S, page) {
   const b = state.book, nm = !!page.name.trim(), rl = !!page.relation.trim(), cp = !!page.caption.trim();
   const headerH = nm ? 1.15 : 0, relH = rl ? 0.45 : 0, capLine = b.captionPt / 72 * 1.25, capH = cp ? capLine * 2 + 0.2 : 0, kH = b.keepsake ? 0.5 : 0;
   const top = S.y + headerH + relH + (nm || rl ? 0.1 : 0), bottom = S.y + S.h - capH - kH;
-  return { headerH, relH, capLine, art: { x: S.x, y: top, w: S.w, h: Math.max(1, bottom - top) }, capTop: bottom + 0.2 };
+  const A = { x: S.x, y: top, w: S.w, h: Math.max(1, bottom - top) };
+  let boxes, card = null;
+  if (isCard(page)) { const ah = A.h * 0.56; boxes = [{ x: A.x, y: A.y, w: A.w, h: ah, src: page }]; card = { x: A.x, y: A.y + ah + 0.2, w: A.w, h: A.h - ah - 0.2 }; }
+  else if (page.kind === "thennow") {
+    const lab = 0.42, gap = 0.22, bh = (A.h - gap - 2 * lab) / 2;
+    boxes = [{ x: A.x, y: A.y + lab, w: A.w, h: bh, src: page, label: (page.label1 || "").trim() || tr().then },
+      { x: A.x, y: A.y + 2 * lab + bh + gap, w: A.w, h: bh, src: second(page), label: (page.label2 || "").trim() || tr().now }];
+  } else boxes = [{ ...A, src: page }];
+  return { headerH, relH, capLine, art: A, boxes, card, capTop: bottom + 0.2 };
 }
 async function drawColorPage(ctx, page, S, u, live) {
   const b = state.book, L = colorLayout(S, page), cx = u(S.x + S.w / 2);
@@ -572,13 +662,17 @@ async function drawColorPage(ctx, page, S, u, live) {
     else solidText(ctx, page.name.trim(), cx, u(S.y + 0.9), u(S.w), u(0.95));
   }
   if (page.relation.trim()) solidText(ctx, page.relation.trim(), cx, u(S.y + L.headerH + 0.32), u(S.w), u(0.3), 400, FB);
-  const A = L.art, pad = 0.1, r = u(0.18);
-  const art = await lineArtCanvas(page, u(A.w - 2 * pad), u(A.h - 2 * pad), live);
-  ctx.save(); roundRect(ctx, u(A.x), u(A.y), u(A.w), u(A.h), r); ctx.clip();
-  if (art) ctx.drawImage(art, u(A.x + pad), u(A.y + pad), u(A.w - 2 * pad), u(A.h - 2 * pad));
-  else if (live) { ctx.fillStyle = "#888"; solidText(ctx, "Add a photo", cx, u(A.y + A.h / 2), u(A.w), u(0.4), 700, FB, "#999"); }
-  ctx.restore();
-  ctx.lineWidth = u(0.05); ctx.strokeStyle = "#000"; roundRect(ctx, u(A.x), u(A.y), u(A.w), u(A.h), r); ctx.stroke();
+  const pad = 0.1, r = u(0.18);
+  for (const B of L.boxes) {
+    if (B.label) solidText(ctx, B.label, cx, u(B.y - 0.12), u(B.w), u(0.3), 700, FB);
+    const art = await lineArtCanvas(B.src, u(B.w - 2 * pad), u(B.h - 2 * pad), live);
+    ctx.save(); roundRect(ctx, u(B.x), u(B.y), u(B.w), u(B.h), r); ctx.clip();
+    if (art) ctx.drawImage(art, u(B.x + pad), u(B.y + pad), u(B.w - 2 * pad), u(B.h - 2 * pad));
+    else if (live) solidText(ctx, "Add a photo", cx, u(B.y + B.h / 2), u(B.w), u(0.4), 700, FB, "#999");
+    ctx.restore();
+    ctx.lineWidth = u(0.05); ctx.strokeStyle = "#000"; roundRect(ctx, u(B.x), u(B.y), u(B.w), u(B.h), r); ctx.stroke();
+  }
+  if (L.card) drawCard(ctx, page, L.card, u);
   if (page.caption.trim()) {
     ctx.font = `700 ${u(b.captionPt / 72)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     const lines = clampLines(ctx, wrap(ctx, page.caption.trim(), u(S.w)), 2, u(S.w));
@@ -586,14 +680,27 @@ async function drawColorPage(ctx, page, S, u, live) {
   }
   if (b.keepsake) {
     ctx.font = `400 ${u(0.16)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "center";
-    ctx.fillText("Colored by ____________   with ____________   on ____________", cx, u(S.y + S.h - 0.05), u(S.w));
+    ctx.fillText(tr().keepsake, cx, u(S.y + S.h - 0.05), u(S.w));
+  }
+}
+// Lined recipe or song card. Empty cards still print ruled lines to write on together.
+function drawCard(ctx, page, C, u) {
+  ctx.lineWidth = u(0.035); ctx.strokeStyle = "#000"; roundRect(ctx, u(C.x), u(C.y), u(C.w), u(C.h), u(0.16)); ctx.stroke();
+  solidText(ctx, page.kind === "recipe" ? tr().recipe : tr().song, u(C.x + C.w / 2), u(C.y + 0.48), u(C.w - 0.4), u(0.34), 900, FD);
+  const fs = 0.24, lh = 0.4, x0 = C.x + 0.3, maxW = C.w - 0.6, maxLines = Math.max(1, Math.floor((C.h - 0.8) / lh));
+  ctx.font = `400 ${u(fs)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "left"; ctx.lineWidth = u(0.01);
+  const lines = clampLines(ctx, wrap(ctx, fillName(page.details, page), u(maxW)), maxLines, u(maxW));
+  for (let i = 0; i < maxLines; i++) {
+    const yy = C.y + 0.72 + (i + 1) * lh;
+    ctx.beginPath(); ctx.moveTo(u(x0), u(yy)); ctx.lineTo(u(x0 + maxW), u(yy)); ctx.stroke();
+    if (lines[i]) ctx.fillText(lines[i], u(x0), u(yy - 0.09));
   }
 }
 async function drawPhotoPage(ctx, page, S, u) {
   const b = state.book, cx = u(S.x + S.w / 2); let y = S.y;
   if (page.name.trim()) { solidText(ctx, page.name.trim(), cx, u(y + 0.72), u(S.w), u(0.82)); y += 0.98; }
   if (page.relation.trim()) { solidText(ctx, page.relation.trim(), cx, u(y + 0.28), u(S.w), u(0.3), 400, FB); y += 0.5; }
-  const L = colorLayout(S, page), aspect = (L.art.w - 0.2) / (L.art.h - 0.2);
+  const L = colorLayout(S, page), labH = page.kind === "thennow" ? 0.42 : 0;
   const capPx = b.captionPt / 72, capLine = capPx * 1.25;
   ctx.font = `700 ${u(capPx)}px ${FB}`;
   const capLines = page.caption.trim() ? clampLines(ctx, wrap(ctx, page.caption.trim(), u(S.w)), 3, u(S.w)) : [];
@@ -601,56 +708,53 @@ async function drawPhotoPage(ctx, page, S, u) {
   ctx.font = `400 ${u(0.2)}px ${FB}`;
   const pLines = prompts.flatMap(p => clampLines(ctx, wrap(ctx, p, u(S.w - 0.7)), 2, u(S.w - 0.7)).map((l, i) => ({ l, first: i === 0 })));
   const capH = capLines.length ? capLines.length * capLine + 0.25 : 0, pH = pLines.length ? 0.75 + pLines.length * 0.3 : 0;
-  const avail = S.y + S.h - y - capH - pH - 0.1;
-  let bw = S.w, bh = bw / aspect; if (bh > avail) { bh = Math.max(1, avail); bw = bh * aspect; }
-  const bx = S.x + (S.w - bw) / 2, r = u(0.14);
-  const ph = await photoCanvas(page, u(bw), u(bh), !PAPERS[b.paper].color);
-  ctx.save(); roundRect(ctx, u(bx), u(y), u(bw), u(bh), r); ctx.clip(); if (ph) ctx.drawImage(ph, u(bx), u(y), u(bw), u(bh)); ctx.restore();
-  ctx.lineWidth = u(0.02); ctx.strokeStyle = "#000"; roundRect(ctx, u(bx), u(y), u(bw), u(bh), r); ctx.stroke();
-  y += bh + 0.15;
+  const n = L.boxes.length, avail = S.y + S.h - y - capH - pH - 0.1, per = (avail - (n - 1) * 0.15) / n - labH;
+  const r = u(0.14), gray = !PAPERS[b.paper].color;
+  for (const B of L.boxes) {
+    const aspect = (B.w - 0.2) / (B.h - 0.2); let bw = S.w, bh = bw / aspect; if (bh > per) { bh = Math.max(0.5, per); bw = bh * aspect; }
+    if (labH) { solidText(ctx, B.label, cx, u(y + 0.3), u(S.w), u(0.28), 700, FB); y += labH; }
+    const bx = S.x + (S.w - bw) / 2, ph = await photoCanvas(B.src, u(bw), u(bh), gray);
+    ctx.save(); roundRect(ctx, u(bx), u(y), u(bw), u(bh), r); ctx.clip(); if (ph) ctx.drawImage(ph, u(bx), u(y), u(bw), u(bh)); ctx.restore();
+    ctx.lineWidth = u(0.02); ctx.strokeStyle = "#000"; roundRect(ctx, u(bx), u(y), u(bw), u(bh), r); ctx.stroke();
+    y += bh + 0.15;
+  }
   if (capLines.length) { ctx.font = `700 ${u(capPx)}px ${FB}`; ctx.fillStyle = "#000"; ctx.textAlign = "center";
-    capLines.forEach((l, i) => ctx.fillText(l, cx, u(y + capPx * 0.9 + i * capLine))); y += capH; }
+    capLines.forEach((l, i) => ctx.fillText(l, cx, u(y + capPx * 0.9 + i * capLine))); }
   if (pLines.length) {
     const top = S.y + S.h - pH; ctx.lineWidth = u(0.015); ctx.strokeStyle = "#555"; roundRect(ctx, u(S.x), u(top), u(S.w), u(pH), u(0.12)); ctx.stroke();
-    ctx.textAlign = "left"; ctx.fillStyle = "#000"; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillText("Things to talk about together", u(S.x + 0.25), u(top + 0.42));
+    ctx.textAlign = "left"; ctx.fillStyle = "#000"; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillText(tr().talk, u(S.x + 0.25), u(top + 0.42));
     ctx.font = `400 ${u(0.2)}px ${FB}`;
     pLines.forEach((o, i) => { const yy = u(top + 0.78 + i * 0.3); if (o.first) { ctx.beginPath(); ctx.arc(u(S.x + 0.34), yy - u(0.065), u(0.04), 0, 7); ctx.fill(); } ctx.fillText(o.l, u(S.x + 0.5), yy); });
   }
 }
 function drawTitlePage(ctx, S, u) {
   const b = state.book, cx = u(S.x + S.w / 2), H = S.h; let y = S.y + H * 0.1;
-  solidText(ctx, "This book was made for", cx, u(y), u(S.w), u(0.32), 400, FB); y += 1.35;
-  hollowText(ctx, b.forName.trim() || "Someone special", cx, u(y), u(S.w), u(1.15));
+  solidText(ctx, tr().madeFor, cx, u(y), u(S.w), u(0.32), 400, FB); y += 1.35;
+  hollowText(ctx, b.forName.trim() || tr().someone, cx, u(y), u(S.w), u(1.15));
   const hs = Math.min(S.w * 0.55, H * 0.36); const hy = y + 0.35 + hs * 0.55;
   ctx.lineJoin = "round"; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
   ctx.lineWidth = u(0.05); heartPath(ctx, cx, u(hy), u(hs)); ctx.stroke(); heartPath(ctx, cx, u(hy), u(hs * 0.55)); ctx.stroke();
   y = hy + hs * 0.55 + 0.75;
-  solidText(ctx, "with love from", cx, u(y), u(S.w), u(0.3), 400, FB); y += 0.7;
-  solidText(ctx, b.fromName.trim() || "your family", cx, u(y), u(S.w), u(0.5), 600, FD);
+  solidText(ctx, tr().loveFrom, cx, u(y), u(S.w), u(0.3), 400, FB); y += 0.7;
+  solidText(ctx, b.fromName.trim() || tr().yourFamily, cx, u(y), u(S.w), u(0.5), 600, FD);
 }
 function drawGuidePage(ctx, S, u) {
-  const cx = u(S.x + S.w / 2); let y = S.y + 0.2;
-  ctx.textAlign = "center"; ctx.fillStyle = "#000"; ctx.font = `700 ${u(0.17)}px ${FB}`; ctx.fillText("FOR FAMILY AND CAREGIVERS", cx, u(y)); y += 0.6;
-  solidText(ctx, "How to Enjoy This Book Together", cx, u(y), u(S.w), u(0.46)); y += 0.6;
-  const tips = [
-    "Sit side by side in good light. Fifteen or twenty minutes is plenty.",
-    "Start with the photo page. Say who or what it is: “This is Mary, your daughter.”",
-    "Share a memory instead of asking them to remember one. Invite, don't quiz.",
-    "There are no wrong colors and no need to stay inside the lines.",
-    "Chunky colored pencils and crayons are easiest to hold. If you use markers, slip a sheet of paper behind the page.",
-    "If they tire or lose interest, stop. The book will be here another day.",
-    "Write the date and who colored together on each finished page. It becomes a keepsake for the whole family."
-  ];
-  const fs = 0.25, lh = fs * 1.45; ctx.font = `400 ${u(fs)}px ${FB}`; ctx.textAlign = "left";
-  for (const t of tips) {
+  const cx = u(S.x + S.w / 2), T = tr(); let y = S.y + 0.2;
+  ctx.textAlign = "center"; ctx.fillStyle = "#000"; ctx.font = `700 ${u(0.17)}px ${FB}`; ctx.fillText(T.forFamily, cx, u(y)); y += 0.6;
+  solidText(ctx, T.guideTitle, cx, u(y), u(S.w), u(0.46)); y += 0.6;
+  let fs = 0.25;
+  const measure = () => { ctx.font = `400 ${u(fs)}px ${FB}`; return T.tips.reduce((h, t) => h + wrap(ctx, t, u(S.w - 0.45)).length * fs * 1.45 + fs * 1.28, 0); };
+  while (fs > 0.16 && y + measure() > S.y + S.h) fs -= 0.01;
+  const lh = fs * 1.45; ctx.font = `400 ${u(fs)}px ${FB}`; ctx.textAlign = "left";
+  for (const t of T.tips) {
     const lines = wrap(ctx, t, u(S.w - 0.45));
     ctx.beginPath(); ctx.lineWidth = u(0.025); ctx.strokeStyle = "#000"; heartPath(ctx, u(S.x + 0.14), u(y - fs * 0.32), u(0.22)); ctx.stroke();
     lines.forEach((l, i) => ctx.fillText(l, u(S.x + 0.45), u(y + i * lh)));
-    y += lines.length * lh + 0.32;
+    y += lines.length * lh + fs * 1.28;
   }
 }
 function drawFamilyPage(ctx, S, u) {
-  const cx = u(S.x + S.w / 2); hollowText(ctx, "My Family", cx, u(S.y + 0.95), u(S.w), u(1.05));
+  const cx = u(S.x + S.w / 2); hollowText(ctx, tr().myFamily, cx, u(S.y + 0.95), u(S.w), u(1.05));
   const fam = familyMembers(), cols = fam.length > 4 ? 2 : 1, rows = Math.ceil(fam.length / cols);
   const top = S.y + 1.4, gap = 0.2, cw = (S.w - gap * (cols - 1)) / cols, ch = Math.min(1.6, (S.h - 1.4 - gap * (rows - 1)) / rows);
   fam.forEach((p, i) => {
@@ -662,7 +766,7 @@ function drawFamilyPage(ctx, S, u) {
   });
 }
 function drawColorTest(ctx, S, u) {
-  const cx = u(S.x + S.w / 2); hollowText(ctx, "Try Your Colors", cx, u(S.y + 0.95), u(S.w), u(0.95));
+  const cx = u(S.x + S.w / 2); hollowText(ctx, tr().tryColors, cx, u(S.y + 0.95), u(S.w), u(0.95));
   const cols = 3, rows = Math.max(2, Math.floor((S.h - 1.4) / (S.w / cols))), cell = Math.min(S.w / cols, (S.h - 1.4) / rows);
   const ox = S.x + (S.w - cell * cols) / 2, oy = S.y + 1.4 + (S.h - 1.4 - cell * rows) / 2;
   ctx.lineWidth = u(0.045); ctx.strokeStyle = "#000";
@@ -750,14 +854,14 @@ async function renderCover(canvas, dpi, seq, live) {
         ctx.fillStyle = T.frame; ctx.fillRect(u(bxx + bw / 2 - 0.03), u(boxTop), u(0.06), u(bh)); } else ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); } }
   } else drawFlowers(ctx, { x: bxx + 0.3, y: boxTop + 0.3, w: bw - 0.6, h: bh - 0.6 }, u, 3);
   ctx.restore();
-  const forLine = b.forName.trim() ? "For " + b.forName.trim() : "";
+  const forLine = b.forName.trim() ? tr().forPrefix + " " + b.forName.trim() : "";
   if (forLine) solidText(ctx, forLine, fcx, u(FY + FH - 0.45), u(FW), u(0.44), 600, FD, T.title);
   ctx.font = `700 ${u(0.17)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "center";
-  ctx.fillText("LARGE PRINT  ·  BIG, BOLD PAGES  ·  FAMILIAR FACES AND PLACES", fcx, u(FY + FH - 0.05), u(FW));
+  ctx.fillText(tr().tagline, fcx, u(FY + FH - 0.05), u(FW));
   // back
   const BX = bx0 + m, BW = C.tw - 2 * m, bcx = u(BX + BW / 2), barTop = top + C.th - 0.25 - 1.2, limit = barTop - 0.2;
   y = top + m + 0.45;
-  solidText(ctx, "A coloring book of memories", bcx, u(y), u(BW), u(0.4), 900, FD, T.title); y += 0.45;
+  solidText(ctx, tr().backHeading, bcx, u(y), u(BW), u(0.4), 900, FD, T.title); y += 0.45;
   ctx.font = `400 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "left";
   for (const l of wrap(ctx, state.cover.blurb.trim(), u(BW))) { if (y + 0.3 > limit) break; y += 0.3; ctx.fillText(l, u(BX), u(y)); }
   const thumbs = state.pages.slice(0, 3);
@@ -771,17 +875,17 @@ async function renderCover(canvas, dpi, seq, live) {
   }
   const names = state.pages.map(p => p.name.trim()).filter(Boolean);
   if (names.length && y + 0.7 < limit) {
-    y += 0.45; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.title; ctx.fillText("Inside this book", u(BX), u(y));
+    y += 0.45; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.title; ctx.fillText(tr().inside, u(BX), u(y));
     ctx.font = `400 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.text;
     for (const l of clampLines(ctx, wrap(ctx, names.join("  ·  "), u(BW)), 3, u(BW))) { if (y + 0.3 > limit) break; y += 0.3; ctx.fillText(l, u(BX), u(y)); }
   }
   ctx.font = `400 ${u(0.18)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "left";
-  if (b.fromName.trim()) ctx.fillText("Made with love by " + b.fromName.trim(), u(BX), u(top + C.th - m), u(BW - 2.4));
+  if (b.fromName.trim()) ctx.fillText(tr().madeBy + " " + b.fromName.trim(), u(BX), u(top + C.th - m), u(BW - 2.4));
   // spine
   if (total >= 80) {
     ctx.save(); ctx.translate(u(sx0 + C.sp / 2), u(top + C.th / 2)); ctx.rotate(Math.PI / 2);
     const sp = Math.min(C.sp - 0.125, 0.34); ctx.textBaseline = "middle";
-    solidText(ctx, b.title.trim() + (b.forName.trim() ? "  ·  For " + b.forName.trim() : ""), 0, 0, u(C.th - 1), u(sp * 0.75), 900, FD, T.title);
+    solidText(ctx, b.title.trim() + (b.forName.trim() ? "  ·  " + tr().forPrefix + " " + b.forName.trim() : ""), 0, 0, u(C.th - 1), u(sp * 0.75), 900, FD, T.title);
     ctx.restore();
   }
   if (live) {
@@ -892,6 +996,11 @@ document.addEventListener("input", onBound); document.addEventListener("change",
 function onBound(e) {
   const el = e.target; if (!el.dataset?.k) return;
   let v = el.type === "checkbox" ? el.checked : el.value; if (el.dataset.k === "book.captionPt") v = +v;
+  if (el.dataset.k === "book.lang" && v !== state.book.lang) {
+    if (Object.values(LANG).some(l => l.blurb === state.cover.blurb.trim())) state.cover.blurb = LANG[v].blurb;
+    state.pages.forEach(p => { const pr = KINDS[p.kind].prompts; if (Object.values(pr).includes(p.prompts)) p.prompts = pr[v] || pr.en; });
+    state.book.lang = v; syncBound(); renderEditor();
+  }
   setPath(state, el.dataset.k, v); persist(); schedulePreview(); if (ui.tab === "export") renderSpecs();
 }
 $("#stageChips").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; state.book.stage = b.dataset.stage; syncBound(); persist(); });
@@ -909,24 +1018,37 @@ function slider(key, label, min, max, step, val) { return `<label class="slider"
 function renderEditor() {
   const p = state.pages.find(x => x.id === ui.sel), ed = $("#editor");
   if (!p) { ed.innerHTML = state.pages.length ? `<p class="hint">Pick a page above to edit it.</p>` : ""; return; }
-  const a = p.art;
+  const a = p.art, K = KINDS[p.kind], tn = p.kind === "thennow";
+  const details = !isCard(p) ? "" : `<label class="field"><span>${p.kind === "recipe" ? "Recipe card text (ingredients and steps)" : "Song title and the words you want printed"}</span>
+      <textarea id="ed-details" data-pf="details" rows="5" placeholder="${p.kind === "recipe" ? "1 cup pecans, 3 eggs, 1 cup dark syrup…" : "“You Are My Sunshine”, the song you sang to every grandchild"}">${esc(p.details)}</textarea></label>
+      <p class="hint">${p.kind === "recipe" ? "Leave it empty to print blank lines to fill in together." : "Song lyrics are protected by copyright. In any book you sell, print only the title and your own words."}</p>`;
+  const labels = !tn ? "" : `<div class="row2">
+      <label class="field"><span>Top label</span><input type="text" id="ed-l1" data-pf="label1" value="${esc(p.label1)}" placeholder="${esc(tr().then)} · 1958"></label>
+      <label class="field"><span>Bottom label</span><input type="text" id="ed-l2" data-pf="label2" value="${esc(p.label2)}" placeholder="${esc(tr().now)}"></label></div>`;
   ed.innerHTML = `<div class="group">
     <h3>Edit this page</h3>
     <div class="chips" id="kindChips">${Object.entries(KINDS).map(([k, v]) => `<button class="chip" data-kind="${k}" aria-pressed="${p.kind === k}">${esc(v.label)}</button>`).join("")}</div>
     <div class="row2">
-      <label class="field"><span>Name</span><input type="text" id="ed-name" data-pf="name" value="${esc(p.name)}" placeholder="${p.kind === "place" ? "The house on Elm Street" : "Mary"}"></label>
-      <label class="field"><span>Who or what</span><input type="text" id="ed-rel" data-pf="relation" value="${esc(p.relation)}" placeholder="${p.kind === "person" ? "Your daughter" : "Where you grew up"}"></label>
+      <label class="field"><span>Name</span><input type="text" id="ed-name" data-pf="name" value="${esc(p.name)}" placeholder="${esc(K.ph[0])}"></label>
+      <label class="field"><span>Who or what</span><input type="text" id="ed-rel" data-pf="relation" value="${esc(p.relation)}" placeholder="${esc(K.ph[1])}"></label>
     </div>
     <label class="field"><span>Caption (large print)</span><input type="text" id="ed-cap" data-pf="caption" value="${esc(p.caption)}" placeholder="Mary loves baking your pecan pie."></label>
     <p class="hint">Write gentle statements, not questions. "This is Mary, your daughter" comforts; "Do you remember who this is?" can upset.</p>
-    <label class="field"><span>Things to talk about (photo page, one per line)</span><textarea id="ed-prompts" data-pf="prompts" rows="3" placeholder="${esc(KINDS[p.kind].prompts)}">${esc(p.prompts)}</textarea></label>
+    ${details}${labels}
+    <label class="field"><span>Things to talk about (photo page, one per line)</span><textarea id="ed-prompts" data-pf="prompts" rows="3" placeholder="${esc(promptsFor(p.kind))}">${esc(p.prompts)}</textarea></label>
     <button class="btn small" id="suggest" style="justify-self:start">Fill in suggestions</button>
   </div>
   <div class="group">
-    <h3>Photo framing</h3>
+    <h3>${tn ? "Top photo (then)" : "Photo framing"}</h3>
     ${slider("zoom", "Zoom", 1, 3, 0.05, p.zoom)}${slider("ox", "Left ↔ right", 0, 1, 0.01, p.ox)}${slider("oy", "Up ↕ down", 0, 1, 0.01, p.oy)}
     <button class="btn small" id="replace" style="justify-self:start">Replace photo</button>
   </div>
+  ${!tn ? "" : `<div class="group">
+    <h3>Bottom photo (now)</h3>
+    ${p.img2 ? slider("zoom2", "Zoom", 1, 3, 0.05, p.zoom2) + slider("ox2", "Left ↔ right", 0, 1, 0.01, p.ox2) + slider("oy2", "Up ↕ down", 0, 1, 0.01, p.oy2)
+      : `<p class="hint">Add a recent photo of the same place, or the same person today.</p>`}
+    <button class="btn small" id="replace2" style="justify-self:start">${p.img2 ? "Replace bottom photo" : "Add bottom photo"}</button>
+  </div>`}
   <div class="group">
     <h3>Coloring lines</h3>
     <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
@@ -945,7 +1067,7 @@ $("#plist").addEventListener("keydown", e => { if (e.key === "Enter" && e.target
 $("#editor").addEventListener("input", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const el = e.target;
   if (el.dataset.pf) { p[el.dataset.pf] = el.value; if (el.dataset.pf === "name") { const nm = document.querySelector(`.pitem[data-id="${p.id}"] [data-nm]`); if (nm) { nm.textContent = el.value || "Untitled page"; if (p.sample) nm.insertAdjacentHTML("beforeend", '<span class="badge">Sample</span>'); } } }
-  else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; }
+  else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy", "zoom2", "ox2", "oy2"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; }
   persist(); schedulePreview(el.dataset.pk ? 250 : 300);
 });
 let delArmed = 0;
@@ -953,8 +1075,8 @@ $("#editor").addEventListener("click", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const t = e.target;
   if (t.dataset.kind) { p.kind = t.dataset.kind; renderEditor(); renderList(); persist(); schedulePreview(); }
   else if (t.dataset.preset) { p.art = { ...STAGES[t.dataset.preset].art }; renderEditor(); persist(); schedulePreview(0); }
-  else if (t.id === "suggest") { p.prompts = KINDS[p.kind].prompts; $("#ed-prompts").value = p.prompts; persist(); schedulePreview(); }
-  else if (t.id === "replace") $("#replaceFile").click();
+  else if (t.id === "suggest") { p.prompts = promptsFor(p.kind); $("#ed-prompts").value = p.prompts; persist(); schedulePreview(); }
+  else if (t.id === "replace" || t.id === "replace2") { ui.repl = t.id === "replace2" ? 2 : 1; $("#replaceFile").click(); }
   else if (t.id === "delPage") {
     if (Date.now() - delArmed > 4000) { delArmed = Date.now(); t.textContent = "Click again to delete"; return; }
     state.pages = state.pages.filter(x => x !== p); ui.sel = state.pages[0]?.id || null; delArmed = 0; persist(); renderList(); renderEditor(); syncBound(); schedulePreview(0); toast("Page deleted");
@@ -970,7 +1092,10 @@ async function addFiles(files) {
 $("#addPhotos").onclick = () => $("#photoFile").click();
 $("#photoFile").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 $("#replaceFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; const p = state.pages.find(x => x.id === ui.sel); if (!f || !p) return;
-  try { p.img = await fileToDataURL(f); p.imgKey = uid(); p.sample = false; p.zoom = 1; p.ox = p.oy = 0.5; persist(); renderList(); renderEditor(); schedulePreview(0); } catch (err) { toast(err.message); } };
+  try { const img = await fileToDataURL(f);
+    if (ui.repl === 2) { p.img2 = img; p.imgKey2 = uid(); p.zoom2 = 1; p.ox2 = p.oy2 = 0.5; }
+    else { p.img = img; p.imgKey = uid(); p.sample = false; p.zoom = 1; p.ox = p.oy = 0.5; }
+    persist(); renderList(); renderEditor(); schedulePreview(0); } catch (err) { toast(err.message); } };
 const drop = $("#drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -1063,8 +1188,8 @@ function sampleRoses() {
   return c.toDataURL("image/jpeg", 0.9);
 }
 function addSamples() {
-  const h = newPage(sampleHouse(), "place"); Object.assign(h, { name: "Our House on Elm Street", relation: "Where you raised your family", caption: "You planted the big oak tree by the front gate.", prompts: KINDS.place.prompts, sample: true });
-  const r = newPage(sampleRoses(), "thing"); Object.assign(r, { name: "Your Roses", relation: "From your garden", caption: "Your red roses won a ribbon at the county fair.", prompts: KINDS.thing.prompts, sample: true });
+  const h = newPage(sampleHouse(), "place"); Object.assign(h, { name: "Our House on Elm Street", relation: "Where you raised your family", caption: "You planted the big oak tree by the front gate.", prompts: promptsFor("place"), sample: true });
+  const r = newPage(sampleRoses(), "thing"); Object.assign(r, { name: "Your Roses", relation: "From your garden", caption: "Your red roses won a ribbon at the county fair.", prompts: promptsFor("thing"), sample: true });
   state.pages.push(h, r);
 }
 
