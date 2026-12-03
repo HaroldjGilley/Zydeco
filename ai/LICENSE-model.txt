@@ -8,5 +8,8 @@ drawing.wasm: the "anime style" line drawing generator from
 faces.wasm: UltraFace "version-RFB-640" face detector (Linzaer, Ultra-Light-Fast-Generic-Face-Detector-1MB),
   from the ONNX Model Zoo (huggingface.co/onnxmodelzoo/version-RFB-640). Apache License 2.0.
 
+segment.wasm: MediaPipe selfie segmentation (Google), ONNX export from huggingface.co/onnx-community/mediapipe_selfie_segmentation.
+  Apache License 2.0.
+
 ort.wasm.min.js and ort-wasm-simd.wasm: onnxruntime-web 1.17.3, MIT License, Copyright (c) Microsoft Corporation.
 lib/jspdf.umd.min.js: jsPDF 2.5.1, MIT License, Copyright (c) 2010-2021 James Hall, yWorks GmbH and contributors.

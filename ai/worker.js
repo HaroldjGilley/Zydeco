@@ -6,7 +6,7 @@ const S = {}, opts = { executionProviders: ["wasm"], graphOptimizationLevel: "al
 self.onmessage = async (e) => {
   const m = e.data;
   if (m.type === "init") {
-    try { S.draw = await ort.InferenceSession.create(m.draw, opts); S.face = await ort.InferenceSession.create(m.face, opts); self.postMessage({ type: "ready" }); }
+    try { S.draw = await ort.InferenceSession.create(m.draw, opts); S.face = await ort.InferenceSession.create(m.face, opts); S.seg = await ort.InferenceSession.create(m.seg, opts); self.postMessage({ type: "ready" }); }
     catch (err) { self.postMessage({ type: "initError", error: String((err && err.message) || err) }); }
     return;
   }

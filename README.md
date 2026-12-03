@@ -19,7 +19,10 @@ Photos never leave the computer. Open the file in Chrome or Edge, or install the
 How photos become coloring pages (AI line drawing, the default):
 - The Informative Drawings "anime style" model (`ai/drawing.wasm`, MIT) draws the scene, after automatic tone correction for dark or faded prints.
 - The UltraFace face detector (`ai/faces.wasm`, Apache-2.0) finds every face; each is redrawn from a close-up and blended in, so faces stay recognizable.
-- Lines are cleaned (hysteresis, speck removal, texture thinning for fur and grass, background simplification around people),
-  reduced to centre lines and redrawn with a round pen at exact printed widths (outlines 0.22 mm per "Outline weight" step).
+- The MediaPipe selfie segmentation model (`ai/segment.wasm`, Apache-2.0) finds the people, so each person gets one clean outline and the background can be calmed.
+- The drawing is split into pen strokes. Busy texture (leaves, grass, printed shirts) is dropped, any stroke that runs alongside a kept stroke
+  closer than the chosen line spacing is removed (crossings are kept), small gaps are bridged, loose ends are closed and stray short marks are removed.
+  Every space between lines is at least the line spacing wide (3.2 / 4.5 / 6 mm for early / middle / later stage), sized for unsteady hands.
+- Strokes are redrawn with a round pen at an exact printed width (0.9 / 1.2 / 1.5 mm by stage; adjustable per page).
 - Drawing runs in background workers (`ai/worker.js`) and every finished drawing is kept in the browser's storage, so each photo is drawn once.
 - The Export tab's "Ready to publish?" checklist flags unnamed pages, blurry photos, duplicates, samples and unfinished drawings.

@@ -301,9 +301,9 @@ const PAPERS = {
   "prem-color": { f: 0.002347, label: "Premium color ink, white paper", color: true }
 };
 const STAGES = {
-  early: { label: "Early stage", hint: "More detail and thinner lines, for someone who still enjoys a challenge.", art: { detail: 42, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 50, face: 70, bg: 25, simpAI: 1.2 } },
-  middle: { label: "Middle stage", hint: "Bold outlines and fewer, larger shapes. A good default.", art: { detail: 32, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 90, face: 62, bg: 50, simpAI: 1.5 } },
-  late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 22, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 130, face: 52, bg: 60, simpAI: 1.85 } }
+  early: { label: "Early stage", hint: "More detail, lines at least 3 mm apart, for someone who still enjoys a challenge.", art: { detail: 42, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 50, sp: 3.2, det: 70, tex: 45, bgs: 20, fd: 80, wt: 0.9 } },
+  middle: { label: "Middle stage", hint: "Bold 1.2 mm outlines at least 4.5 mm apart, fewer and larger shapes. A good default.", art: { detail: 32, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 90, sp: 4.5, det: 50, tex: 60, bgs: 40, fd: 50, wt: 1.2 } },
+  late: { label: "Later stage", hint: "Very bold 1.5 mm outlines at least 6 mm apart, only the biggest shapes. Easiest for shaky hands.", art: { detail: 22, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 130, sp: 6, det: 35, tex: 70, bgs: 60, fd: 30, wt: 1.5 } }
 };
 const KINDS = {
   person: { label: "Person", ph: ["Mary", "Your daughter"], prompts: {
@@ -416,7 +416,7 @@ function setPath(obj, path, val) { const ks = path.split("."); const last = ks.p
 function newPage(img, kind = "person") {
   return { id: uid(), kind, name: "", relation: "", caption: "", prompts: "", img, imgKey: uid(), zoom: 1, ox: 0.5, oy: 0.5,
     details: "", img2: null, imgKey2: uid(), zoom2: 1, ox2: 0.5, oy2: 0.5, label1: "", label2: "",
-    art: { ...STAGES[state.book.stage].art }, artV: 3, sample: false };
+    art: { ...STAGES[state.book.stage].art }, artV: 4, sample: false };
 }
 
 /* ================= persistence ================= */
@@ -439,7 +439,7 @@ function loadInto(obj) {
   const d = defaultState();
   if (!obj || typeof obj !== "object" || !Array.isArray(obj.pages)) throw new Error("This file is not a Memory Lane project.");
   const s = { ...d, ...obj, book: { ...d.book, ...(obj.book || {}), extras: { ...d.book.extras, ...(obj.book?.extras || {}) } }, cover: { ...d.cover, ...(obj.cover || {}) } };
-  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 3 ? { ...STAGES.middle.art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 3, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
+  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 4 ? { ...STAGES.middle.art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 4, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
   return s;
 }
 
@@ -712,8 +712,8 @@ const cacheSet = (m, k, v, max) => { m.set(k, v); while (m.size > max) m.delete(
    Faces: UltraFace RFB-640 (Apache-2.0). Each face found is redrawn from a close-up so it stays recognizable.
    Everything runs on this computer with ONNX Runtime, in background workers; photos never leave the device. */
 const AI = { ready: null, failed: false, note: "", pool: [], main: null, mainBusy: false };
-const AI_MODELS = { draw: { url: "ai/drawing.wasm", input: "image" }, face: { url: "ai/faces.wasm", input: "input" } };
-const AI_MB = 9.7;
+const AI_MODELS = { draw: { url: "ai/drawing.wasm", input: "image" }, face: { url: "ai/faces.wasm", input: "input" }, seg: { url: "ai/segment.wasm", input: "pixel_values" } };
+const AI_MB = 10.2;
 function setAINote(t) { AI.note = t; const el = document.getElementById("aiStatus"); if (el) el.textContent = t; }
 async function fetchBytes(url, onBytes) {
   const r = await fetch(url); if (!r.ok) throw new Error("model file missing (" + r.status + ")");
@@ -733,7 +733,7 @@ function startWorker(bytes) {
       const j = W.job; W.job = null; W.busy = false;
       if (j) { if (m.type === "done") j.res(m.outs); else j.rej(new Error(m.error)); }
       aiPump(); };
-    w.postMessage({ type: "init", draw: bytes.draw.slice(), face: bytes.face.slice() });
+    w.postMessage({ type: "init", draw: bytes.draw.slice(), face: bytes.face.slice(), seg: bytes.seg.slice() });
   });
 }
 function loadAI() {
@@ -753,7 +753,7 @@ function loadAI() {
     if (!pool.length) {
       ort.env.logLevel = "error"; ort.env.wasm.numThreads = 1; ort.env.wasm.simd = true; ort.env.wasm.proxy = false; ort.env.wasm.wasmPaths = new URL("ai/", location.href).href;
       const o = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
-      AI.main = { draw: await ort.InferenceSession.create(bytes.draw, o), face: await ort.InferenceSession.create(bytes.face, o) };
+      AI.main = { draw: await ort.InferenceSession.create(bytes.draw, o), face: await ort.InferenceSession.create(bytes.face, o), seg: await ort.InferenceSession.create(bytes.seg, o) };
     }
     AI.pool = pool;
     setAINote("AI line drawing is ready. It runs on this computer; photos are never uploaded.");
@@ -794,13 +794,13 @@ function imgHash(s) {
   return h;
 }
 const r8 = v => Math.max(64, Math.round(v / 8) * 8);
-function aiDims(aspect, simp) {
-  const L = Math.max(512, Math.min(1536, r8(1536 / Math.max(0.8, simp || 1.5))));
+function aiDims(aspect) {
+  const L = 1024;
   return aspect >= 1 ? [L, r8(L / aspect)] : [r8(L * aspect), L];
 }
 function aiKey(page, aspect) {
-  const [w, h] = aiDims(aspect, page.art?.simpAI);
-  return "draw4|" + imgHash(page.img) + "|" + [page.zoom || 1, page.ox ?? 0.5, page.oy ?? 0.5].map(v => (+v).toFixed(3)).join(",") + "|" + w + "x" + h;
+  const [w, h] = aiDims(aspect);
+  return "draw5|" + imgHash(page.img) + "|" + [page.zoom || 1, page.ox ?? 0.5, page.oy ?? 0.5].map(v => (+v).toFixed(3)).join(",") + "|" + w + "x" + h;
 }
 function toTensor(c) {
   const w = c.width, h = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data, n = w * h, t = new Float32Array(3 * n);
@@ -830,6 +830,13 @@ async function detectFaces(src) {
     keep.push(c1); if (keep.length >= 12) break; }
   return keep.map(k => k.b);
 }
+// person-finder: where the people are (0..255), used for one clean outline per person and a calmer background
+async function findPeople(src) {
+  const c = makeCanvas(256, 256), x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, 256, 256);
+  const o = await aiRun("seg", toTensor(c), [1, 3, 256, 256]), a = Object.values(o)[0].data, m = new Uint8Array(65536);
+  for (let i = 0; i < 65536; i++) { const v = a[i]; m[i] = v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255); }
+  return m;
+}
 // Restore contrast of dark or faded photos (old prints, night shots) so the drawing model sees their detail.
 function autoTone(x, W, H, fx, fy, fw, fh) {
   const fr = x.getImageData(fx, fy, fw, fh).data, hist = new Uint32Array(256); let n = 0;
@@ -852,27 +859,27 @@ async function aiPrepare(page, aspect) {
   if (prepBusy.has(key)) return prepBusy.get(key);
   const job = (async () => {
     const saved = idb.db ? await idb.get(key) : null;
-    if (saved && saved.D) { cacheSet(prepMem, key, saved, 24); return saved; }
+    if (saved && saved.D && saved.seg) { cacheSet(prepMem, key, saved, 24); return saved; }
     await loadAI();
     const img = await getImg(page); if (!img) return null;
-    const [w, h] = aiDims(aspect, page.art?.simpAI), k = 2, mx = Math.round(w * 0.25), my = Math.round(h * 0.25);
-    const src = makeCanvas((w + 2 * mx) * k, (h + 2 * my) * k), sx = src.getContext("2d");
+    const [w, h] = aiDims(aspect), k = 2, mx = Math.round(w * 0.25), my = Math.round(h * 0.25);
+    const src = makeCanvas((w + 2 * mx) * k, (h + 2 * my) * k), sx = src.getContext("2d", { willReadFrequently: true });
     sx.fillStyle = "#fff"; sx.fillRect(0, 0, src.width, src.height); sx.imageSmoothingQuality = "high";
     drawCrop(sx, img, page, mx * k, my * k, w * k, h * k);
     autoTone(sx, src.width, src.height, mx * k, my * k, w * k, h * k);
     const frame = makeCanvas(w * k, h * k); frame.getContext("2d").drawImage(src, mx * k, my * k, w * k, h * k, 0, 0, w * k, h * k);
     const fc = makeCanvas(w, h), fx = fc.getContext("2d"); fx.imageSmoothingQuality = "high"; fx.drawImage(frame, 0, 0, w, h);
-    const [D, boxes] = await Promise.all([drawDark(fc), detectFaces(frame)]);
+    const [D, boxes, seg] = await Promise.all([drawDark(fc), detectFaces(frame), findPeople(fc)]);
     const faces = boxes.map(b => ({ cx: (b[0] + b[2]) / 2 / k, cy: (b[1] + b[3]) / 2 / k, fw: (b[2] - b[0]) / k, fh: (b[3] - b[1]) / k }));
-    const patches = await Promise.all(faces.map(async f => {
+    const patches = await Promise.all(faces.map(async (f, fi) => {
       const s = 2.2 * Math.max(f.fw, f.fh); if (s > 0.6 * Math.max(w, h) || s < 10) return null;
       const n = Math.max(256, Math.min(512, r8(s / Math.max(w, h) * 7.5 * 230)));
       const x0 = f.cx - s / 2, y0 = f.cy - 0.07 * f.fh - s / 2, pc = makeCanvas(n, n), px = pc.getContext("2d");
       px.fillStyle = "#fff"; px.fillRect(0, 0, n, n); px.imageSmoothingQuality = "high";
       px.drawImage(src, (x0 + mx) * k, (y0 + my) * k, s * k, s * k, 0, 0, n, n);
-      return { x0, y0, s, n, D: await drawDark(pc) };
+      return { x0, y0, s, n, fi, D: await drawDark(pc) };
     }));
-    const P = { w, h, D, faces, patches: patches.filter(Boolean) };
+    const P = { w, h, D, seg, faces, patches: patches.filter(Boolean) };
     cacheSet(prepMem, key, P, 24);
     if (idb.db) idb.put(key, P);
     return P;
@@ -951,37 +958,199 @@ function thin(m, w, h) {
     if (!changed) break; }
   return m;
 }
-async function aiField(page, aspect) {
+/* ===== Spaced-line coloring engine =====
+   The AI line drawing is turned into separate pen strokes. Busy texture (leaves, printed shirts, fur) is dropped,
+   strokes that run alongside an already-kept stroke closer than the chosen spacing are removed (crossings are kept),
+   small gaps are bridged, and every person gets one clean outline from the person-finder. Faces get their own
+   features from a close-up. Everything is then redrawn with a round pen of an exact printed width. */
+function compLabels(m, w, h) {
+  const out = new Int32Array(w * h).fill(-1), st = new Int32Array(w * h); let n = 0;
+  for (let s = 0; s < w * h; s++) { if (out[s] >= 0) continue; const v = m[s]; out[s] = n; let t = 0; st[t++] = s;
+    while (t) { const i = st[--t], x = i % w;
+      if (x > 0 && out[i - 1] < 0 && m[i - 1] === v) { out[i - 1] = n; st[t++] = i - 1; }
+      if (x < w - 1 && out[i + 1] < 0 && m[i + 1] === v) { out[i + 1] = n; st[t++] = i + 1; }
+      if (i >= w && out[i - w] < 0 && m[i - w] === v) { out[i - w] = n; st[t++] = i - w; }
+      if (i < w * (h - 1) && out[i + w] < 0 && m[i + w] === v) { out[i + w] = n; st[t++] = i + w; } }
+    n++; }
+  return { out, n };
+}
+function gblur(a, w, h, s) {
+  if (s < 0.3) return Float32Array.from(a);
+  const R = Math.ceil(s * 2.5), g = []; let t = 0; for (let i = -R; i <= R; i++) { g.push(Math.exp(-i * i / (2 * s * s))); t += g[g.length - 1]; }
+  for (let i = 0; i < g.length; i++) g[i] /= t;
+  const tmp = new Float32Array(w * h), o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let k = -R; k <= R; k++) v += a[y * w + Math.min(w - 1, Math.max(0, x + k))] * g[k + R]; tmp[y * w + x] = v; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let k = -R; k <= R; k++) v += tmp[Math.min(h - 1, Math.max(0, y + k)) * w + x] * g[k + R]; o[y * w + x] = v; }
+  return o;
+}
+function hystMask(D, w, h, hi, lo, ok) {
+  const m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) if (D[i] > lo && ok(i)) m[i] = 1;
+  const c = compLabels(m, w, h), good = new Uint8Array(c.n);
+  for (let i = 0; i < w * h; i++) if (m[i] && D[i] > hi) good[c.out[i]] = 1;
+  for (let i = 0; i < w * h; i++) if (m[i] && !good[c.out[i]]) m[i] = 0;
+  return m;
+}
+const NB8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+const plen = p => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
+function smoothPL(p, it) { let q = p.map(a => a.slice());
+  for (let k = 0; k < it; k++) { const r = q.map(a => a.slice()); for (let i = 1; i < q.length - 1; i++) { r[i][0] = (q[i - 1][0] + 2 * q[i][0] + q[i + 1][0]) / 4; r[i][1] = (q[i - 1][1] + 2 * q[i][1] + q[i + 1][1]) / 4; } q = r; }
+  return q; }
+// skeleton -> polylines, joined through crossings along the smoothest continuation
+function traceStrokes(sk, w, h) {
+  const n = w * h, deg = new Uint8Array(n), used = new Uint8Array(n), segs = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!sk[y * w + x]) continue; let t = 0, c = 0; const v = [];
+    for (const [dx, dy] of RING) { const xx = x + dx, yy = y + dy; v.push(xx >= 0 && yy >= 0 && xx < w && yy < h && sk[yy * w + xx] ? 1 : 0); }
+    for (let k = 0; k < 8; k++) { if (!v[k] && v[(k + 1) % 8]) t++; c += v[k]; }
+    deg[y * w + x] = c === 0 ? 0 : t >= 3 ? 3 : t === 1 && c <= 2 ? 1 : 2; }
+  const walk = s => { const pts = [s]; used[s] = 1; let cur = s;
+    for (;;) { const x = cur % w, y = (cur - x) / w; let nx = -1;
+      for (const [dx, dy] of NB8) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (sk[j] && !used[j]) { nx = j; break; } }
+      if (nx < 0) break; used[nx] = 1; pts.push(nx); cur = nx; if (deg[nx] > 2) break; }
+    return pts; };
+  for (let i = 0; i < n; i++) if (sk[i] && !used[i] && deg[i] === 1) segs.push(walk(i));
+  for (let i = 0; i < n; i++) if (sk[i] && deg[i] > 2) used[i] = 1;
+  for (let i = 0; i < n; i++) if (sk[i] && deg[i] > 2) { const x = i % w, y = (i - x) / w;
+    for (const [dx, dy] of NB8) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (sk[j] && !used[j]) { const p = walk(j); p.unshift(i); segs.push(p); } } }
+  for (let i = 0; i < n; i++) if (sk[i] && !used[i]) segs.push(walk(i));
+  const S = segs.map(p => p.map(i => [i % w, (i - i % w) / w]));
+  // link through junctions
+  const ends = new Map(), key = p => Math.round(p[0] / 3) + "," + Math.round(p[1] / 3);
+  const dir = (sg, st) => { const m = sg.length, a = st ? sg[0] : sg[m - 1], b = st ? sg[Math.min(m - 1, 7)] : sg[Math.max(0, m - 8)]; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  S.forEach((sg, i) => { if (sg.length < 2) return; for (const st of [true, false]) { const k = key(st ? sg[0] : sg[sg.length - 1]); if (!ends.has(k)) ends.set(k, []); ends.get(k).push({ i, st, d: dir(sg, st) }); } });
+  const mate = new Map(), mk = (i, st) => i * 2 + (st ? 0 : 1);
+  for (const arr of ends.values()) { if (arr.length < 2) continue; const pairs = [];
+    for (let a = 0; a < arr.length; a++) for (let b = a + 1; b < arr.length; b++) { if (arr[a].i === arr[b].i) continue; const c = -(arr[a].d[0] * arr[b].d[0] + arr[a].d[1] * arr[b].d[1]); if (c > 0.55) pairs.push([c, a, b]); }
+    pairs.sort((x, y) => y[0] - x[0]); const u = new Set();
+    for (const [, a, b] of pairs) { if (u.has(a) || u.has(b)) continue; u.add(a); u.add(b); mate.set(mk(arr[a].i, arr[a].st), arr[b]); mate.set(mk(arr[b].i, arr[b].st), arr[a]); } }
+  const done = new Uint8Array(S.length), out = [];
+  for (let i = 0; i < S.length; i++) { if (done[i] || !S[i].length) continue;
+    let ci = i, cst = true, g = 0; for (;;) { const m = mate.get(mk(ci, cst)); if (!m || m.i === i || g++ > 500) break; ci = m.i; cst = !m.st; }
+    let pts = [], cur = ci, fs = cst; g = 0;
+    while (cur >= 0 && !done[cur] && g++ < 1000) { done[cur] = 1; const sg = fs ? S[cur] : S[cur].slice().reverse(); pts = pts.concat(pts.length ? sg.slice(1) : sg);
+      const m = mate.get(mk(cur, !fs)); if (!m) break; cur = m.i; fs = m.st; }
+    out.push(pts); }
+  return out;
+}
+// join loose ends that line up across a small gap
+function bridgeStrokes(strokes, maxD) {
+  const dir = (p, st) => { const m = p.length, a = st ? p[0] : p[m - 1], b = st ? p[Math.min(m - 1, 8)] : p[Math.max(0, m - 9)]; const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  for (let pass = 0; pass < 6; pass++) { const E = [];
+    strokes.forEach((s, i) => { if (s.p.length < 4) return; E.push({ i, st: true, pt: s.p[0], d: dir(s.p, true) }); E.push({ i, st: false, pt: s.p[s.p.length - 1], d: dir(s.p, false) }); });
+    // grid lookup keeps this fast on busy photos
+    const cell = Math.max(4, maxD), G = new Map(), gk = (x, y) => Math.floor(x / cell) + "," + Math.floor(y / cell);
+    E.forEach((e, k) => { const q = gk(e.pt[0], e.pt[1]); if (!G.has(q)) G.set(q, []); G.get(q).push(k); });
+    const cand = [];
+    E.forEach((A, a) => { const cx = Math.floor(A.pt[0] / cell), cy = Math.floor(A.pt[1] / cell);
+      for (let gy = cy - 1; gy <= cy + 1; gy++) for (let gx = cx - 1; gx <= cx + 1; gx++) for (const b of G.get(gx + "," + gy) || []) { if (b <= a) continue; const B = E[b]; if (A.i === B.i) continue;
+        const vx = B.pt[0] - A.pt[0], vy = B.pt[1] - A.pt[1], L = Math.hypot(vx, vy); if (L > maxD || L < 0.5) continue;
+        const c1 = (A.d[0] * vx + A.d[1] * vy) / L, c2 = -(B.d[0] * vx + B.d[1] * vy) / L; if (c1 > 0.7 && c2 > 0.7) cand.push([L * (2.2 - c1 - c2), a, b]); } });
+    if (!cand.length) break;
+    cand.sort((x, y) => x[0] - y[0]); const u = new Set(), dead = new Set();
+    for (const [, a, b] of cand) { const A = E[a], B = E[b]; if (u.has(A.i) || u.has(B.i)) continue; u.add(A.i); u.add(B.i);
+      const SA = strokes[A.i], SB = strokes[B.i], pa = A.st ? SA.p.slice().reverse() : SA.p, pb = B.st ? SB.p : SB.p.slice().reverse();
+      SA.str = (SA.str * SA.L + SB.str * SB.L) / Math.max(1e-6, SA.L + SB.L); SA.p = pa.concat(pb); SA.L = plen(SA.p); SA.bg = SA.bg && SB.bg; dead.add(B.i); }
+    strokes = strokes.filter((s, i) => !dead.has(i)); }
+  return strokes;
+}
+// the drawing settings a person sees, turned into engine numbers (sizes in mm on paper)
+function v5Params(a) {
+  const sp = a.sp ?? 4.5, det = a.det ?? 50, tex = a.tex ?? 60, bgs = a.bgs ?? 40, fd = a.fd ?? 50, wt = a.wt ?? 1.2;
+  const hi = 0.34 - det * 0.0012;
+  return { gap: sp, minL: 1.5 * sp, isoL: 3 * sp, bridge: 0.75 * sp, close: 1.1 * sp, texL: 2.7 * sp, texR: 1.3 * sp, texKeep: 9 * sp, sm: Math.round(2 + sp / 2.5),
+    hi, lo: hi * 0.57, texMax: 3.2 - tex * 0.02, bgW: 0.9 - bgs * 0.005, bgGap: 1 + bgs * 0.007, par: 0.5,
+    outMM: wt, featMM: 0.45 + 0.35 * wt, featQ: 0.97 - fd * 0.0005 };
+}
+function spacedStrokes(P, o, longIn) {
+  const { w, h } = P, N = w * h, pxmm = Math.max(w, h) / (longIn * 25.4);
+  const D = new Float32Array(N); for (let i = 0; i < N; i++) D[i] = P.D[i] / 255;
+  // person mask (smooth upscale of the 256x256 person-finder output)
+  const Pm = new Float32Array(N), sg = P.seg;
+  if (sg) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const fx = x / w * 256 - 0.5, fy = y / h * 256 - 0.5, x0 = Math.max(0, Math.min(255, Math.floor(fx))), y0 = Math.max(0, Math.min(255, Math.floor(fy))), x1 = Math.min(255, x0 + 1), y1 = Math.min(255, y0 + 1), ax = Math.max(0, Math.min(1, fx - x0)), ay = Math.max(0, Math.min(1, fy - y0));
+    Pm[y * w + x] = ((sg[y0 * 256 + x0] * (1 - ax) + sg[y0 * 256 + x1] * ax) * (1 - ay) + (sg[y1 * 256 + x0] * (1 - ax) + sg[y1 * 256 + x1] * ax) * ay) / 255; }
+  let pa = 0; for (let i = 0; i < N; i++) pa += Pm[i] > 0.5; const usePerson = !!sg && pa / N > 0.05 && pa / N < 0.92;
+  const fe = P.faces.map((f, i) => ({ cx: f.cx, cy: f.cy + 0.04 * f.fh, rx: f.fw * 0.44, ry: f.fh * 0.5, has: P.patches.some(p => p.fi === i) }));
+  const inF = i => { const x = i % w, y = (i - x) / w; for (const f of fe) { if (!f.has) continue; const u = (x - f.cx) / f.rx, v = (y - f.cy) / f.ry; if (u * u + v * v < 1) return true; } return false; };
+  const m0 = hystMask(D, w, h, o.hi, o.lo, i => !inF(i)), m = m0.slice();
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (m0[i]) continue;
+    if ((m0[i - 1] && m0[i + 1]) || (m0[i - w] && m0[i + w]) || (m0[i - w - 1] && m0[i + w + 1]) || (m0[i - w + 1] && m0[i + w - 1])) m[i] = 1; }
+  const sk = thin(m, w, h);
+  let strokes = traceStrokes(sk, w, h).map(p => { let s = 0, b = 0; for (const [x, y] of p) { s += D[y * w + x]; b += Pm[y * w + x] < 0.35; }
+    const q = smoothPL(p, o.sm); return { p: q, str: s / p.length, bg: usePerson && b / p.length > 0.6, L: plen(q) }; });
+  // busy texture: places crowded with short strokes
+  { const sh = new Uint8Array(N); for (const st of strokes) if (st.L < o.texL * pxmm) for (const [x, y] of st.p) sh[Math.round(y) * w + Math.round(x)] = 1;
+    const W1 = w + 1, ii = new Int32Array(W1 * (h + 1)); for (let y = 0; y < h; y++) { let r = 0; for (let x = 0; x < w; x++) { r += sh[y * w + x]; ii[(y + 1) * W1 + x + 1] = ii[y * W1 + x + 1] + r; } }
+    const R = Math.max(2, Math.round(o.texR * pxmm)), box = (x, y) => { const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(w, x + R + 1), y1 = Math.min(h, y + R + 1);
+      return (ii[y1 * W1 + x1] - ii[y0 * W1 + x1] - ii[y1 * W1 + x0] + ii[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0)); };
+    strokes = strokes.filter(st => { let t = 0, c = 0; for (let k = 0; k < st.p.length; k += 3) { const [x, y] = st.p[k]; t += box(Math.round(x), Math.round(y)); c++; } return t / c * R < o.texMax || st.L > o.texKeep * pxmm; }); }
+  strokes = bridgeStrokes(strokes, o.bridge * pxmm).map(s => { const p = smoothPL(s.p, 2); return { ...s, p, L: plen(p) }; });
+  strokes = strokes.filter(s => { if (s.L < o.minL * pxmm * (s.bg ? 1.3 : 1)) return false; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y] of s.p) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return Math.hypot(x1 - x0, y1 - y0) > o.minL * pxmm * 0.9; });
+  strokes.forEach(s => s.score = s.L * s.str * (s.bg ? o.bgW : 1)); strokes.sort((a, b) => b.score - a.score);
+  // every person gets one clean outline first
+  const acc = [];
+  if (usePerson) { const Ps = gblur(Pm, w, h, 1.2 * pxmm), pm = new Uint8Array(N); for (let i = 0; i < N; i++) pm[i] = Ps[i] > 0.5 ? 1 : 0;
+    const c = compLabels(pm, w, h), sz = new Int32Array(c.n); for (let i = 0; i < N; i++) if (pm[i]) sz[c.out[i]]++; for (let i = 0; i < N; i++) if (pm[i] && sz[c.out[i]] < N * 0.01) pm[i] = 0;
+    const ed = new Uint8Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (pm[i] && (!pm[i - 1] || !pm[i + 1] || !pm[i - w] || !pm[i + w])) ed[i] = 1; }
+    for (const p of traceStrokes(thin(ed, w, h), w, h)) { const q = smoothPL(p, o.sm * 2); if (plen(q) > o.minL * pxmm) acc.push({ p: q, sil: true }); } }
+  // keep strokes strongest first; drop the parts that run alongside a kept stroke closer than the spacing
+  const gap = o.gap * pxmm, occ = new Uint8Array(N), ang = new Float32Array(N);
+  const stamp = p => { for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], a = Math.atan2(y1 - y0, x1 - x0), n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) + 1;
+    for (let t = 0; t <= n; t++) { const x = Math.round(x0 + (x1 - x0) * t / n), y = Math.round(y0 + (y1 - y0) * t / n); if (x >= 0 && y >= 0 && x < w && y < h) { occ[y * w + x] = 1; ang[y * w + x] = a; } } } };
+  for (const a of acc) stamp(a.p);
+  const tooClose = (x, y, a, g) => { const R = Math.ceil(g), ca = Math.cos(a), sa = Math.sin(a), g2 = g * g;
+    for (let dy = -R; dy <= R; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+      for (let dx = -R; dx <= R; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; const j = yy * w + xx; if (!occ[j]) continue; const d2 = dx * dx + dy * dy; if (d2 > g2) continue;
+        if (d2 < 4 || Math.abs(Math.cos(ang[j]) * ca + Math.sin(ang[j]) * sa) > o.par) return true; } }
+    return false; };
+  for (const s of strokes) { const g = gap * (s.bg ? o.bgGap : 1), P2 = s.p, runs = []; let run = [];
+    for (let k = 0; k < P2.length; k++) { const a = P2[Math.min(P2.length - 1, k + 3)], b = P2[Math.max(0, k - 3)];
+      if (!tooClose(Math.round(P2[k][0]), Math.round(P2[k][1]), Math.atan2(a[1] - b[1], a[0] - b[0]), g)) run.push(P2[k]); else { if (run.length) runs.push(run); run = []; } }
+    if (run.length) runs.push(run);
+    for (const r of runs) { if (plen(r) < o.minL * pxmm * 0.8) continue; acc.push({ p: r }); stamp(r); } }
+  // close loose ends onto the nearest line ahead, so shapes are closed and fillable
+  const reach = Math.max(o.close, o.gap * 1.15) * pxmm, ext = [];
+  for (const a of acc) { if (a.sil) continue;
+    for (const end of [0, 1]) { const p = a.p, e = end ? p[p.length - 1] : p[0], e2 = end ? p[Math.max(0, p.length - 6)] : p[Math.min(p.length - 1, 5)];
+      let dx = e[0] - e2[0], dy = e[1] - e2[1]; const nn = Math.hypot(dx, dy) || 1; dx /= nn; dy /= nn; let best = null;
+      for (let t = 3; t <= reach && !best; t++) for (const sp of [-0.5, -0.25, 0, 0.25, 0.5]) { const x = Math.round(e[0] + (dx - dy * sp) * t), y = Math.round(e[1] + (dy + dx * sp) * t);
+        if (x < 0 || y < 0 || x >= w || y >= h) { best = [Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y))]; break; }
+        if (occ[y * w + x]) { best = [x, y]; break; } }
+      if (best) { ext.push({ p: [e, best] }); a.att = (a.att || 0) + 1; } } }
+  // a short line that touches nothing reads as a stray mark: drop it
+  { const id = new Int32Array(N).fill(-1);
+    acc.forEach((a, k) => { const p = a.p; for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) + 1;
+      for (let t = 0; t <= n; t++) { const x = Math.round(x0 + (x1 - x0) * t / n), y = Math.round(y0 + (y1 - y0) * t / n); if (x >= 0 && y >= 0 && x < w && y < h) id[y * w + x] = k; } } });
+    const touches = (k, e) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = Math.round(e[0]) + dx, y = Math.round(e[1]) + dy;
+      if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) return true; const j = id[y * w + x]; if (j >= 0 && j !== k) return true; } return false; };
+    for (let k = acc.length - 1; k >= 0; k--) { const a = acc[k]; if (a.sil || a.att) continue; const L = plen(a.p);
+      if (L < o.isoL * pxmm && !touches(k, a.p[0]) && !touches(k, a.p[a.p.length - 1])) acc.splice(k, 1); } }
+  acc.push(...ext);
+  // face features from the close-ups
+  const feat = [];
+  P.patches.forEach(p => { const f = P.faces[p.fi]; if (!f) return; const n = p.n, ps = p.s / n;
+    let A = new Float32Array(n * n); for (let i = 0; i < n * n; i++) A[i] = p.D[i] / 255; A = gblur(A, n, n, 0.8 * n / 256);
+    const inE = new Uint8Array(n * n), vals = [];
+    for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) { const X = p.x0 + u * ps, Y = p.y0 + v * ps, ex = (X - f.cx) / (f.fw * 0.44), ey = (Y - (f.cy + 0.04 * f.fh)) / (f.fh * 0.5); if (ex * ex + ey * ey < 1) { inE[v * n + u] = 1; vals.push(A[v * n + u]); } }
+    if (!vals.length) return; vals.sort((a, b) => a - b); const q = t => vals[Math.min(vals.length - 1, Math.floor(vals.length * t))];
+    const fm = hystMask(A, n, n, Math.max(0.3, q(o.featQ)), Math.max(0.18, q(o.featQ - 0.05)), i => inE[i]);
+    const minL = Math.max(1.5, f.fw / pxmm * 0.07);
+    for (const pl of traceStrokes(thin(fm, n, n), n, n)) { const q2 = smoothPL(pl, 2).map(([u, v]) => [p.x0 + (u + 0.5) * ps, p.y0 + (v + 0.5) * ps]); if (plen(q2) / pxmm >= minL) feat.push(q2); } });
+  return { lines: acc.map(a => a.p), feat };
+}
+function strokeDist(lines, w, h, k) { // distance (in field pixels) to the nearest stroke centre, sampled at k x the field size
+  const W = w * k, H = h * k, m = new Uint8Array(W * H);
+  for (const p of lines) for (let i = 0; i < p.length; i++) { const [x0, y0] = p[Math.max(0, i - 1)], [x1, y1] = p[i], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * k) + 1;
+    for (let t = 0; t <= n; t++) { const x = Math.round(((x0 + (x1 - x0) * t / n) + 0.5) * k - 0.5), y = Math.round(((y0 + (y1 - y0) * t / n) + 0.5) * k - 0.5); if (x >= 0 && y >= 0 && x < W && y < H) m[y * W + x] = 1; } }
+  const d = distField(m, W, H); for (let i = 0; i < d.length; i++) d[i] /= k;
+  return d;
+}
+async function aiField(page, aspect, longIn) {
   const P = await aiPrepare(page, aspect); if (!P) return null;
-  const a = page.art, fk = aiKey(page, aspect) + "|" + [a.detail, a.face, a.bg, a.cleanup].join(",");
+  longIn = Math.max(1, longIn || 7); const o = v5Params(page.art);
+  const fk = aiKey(page, aspect) + "|" + longIn.toFixed(2) + "|" + JSON.stringify(o);
   if (fieldCache.has(fk)) return fieldCache.get(fk);
-  const { w, h } = P, n = w * h, faceW = new Float32Array(n), person = new Float32Array(n), Lw = Math.max(w, h) / 1000;
-  for (const f of P.faces) {
-    const rx = f.fw * 0.72, ry = f.fh * 0.85, cy = f.cy - f.fh * 0.08;
-    const bx0 = Math.max(0, Math.floor(f.cx - 2.4 * f.fw)), bx1 = Math.min(w - 1, Math.ceil(f.cx + 2.4 * f.fw)), by0 = Math.max(0, Math.floor(f.cy - 1.6 * f.fh));
-    for (let y = by0; y < h; y++) for (let x = bx0; x <= bx1; x++) { const i = y * w + x;
-      const e = Math.hypot((x - f.cx) / rx, (y - cy) / ry), fwt = 1 - ss(0.85, 1.25, e); if (fwt > faceW[i]) faceW[i] = fwt;
-      const ax = Math.abs(x - f.cx) / f.fw, pw = (1 - ss(1.4, 2.3, ax)) * (y < f.cy ? 1 - ss(0.9, 1.6, (f.cy - y) / f.fh) : 1);
-      if (Math.max(pw, fwt) > person[i]) person[i] = Math.max(pw, fwt); }
-  }
-  const has = P.faces.length > 0, bg = (a.bg ?? 50) / 100, hi0 = 255 * (0.62 - a.detail * 0.006), hiF = 255 * (0.5 - (a.face ?? 60) * 0.004), bgM = has ? 1 + bg * 0.45 : 1;
-  const hi = new Float32Array(n), lo = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const m = 1 + (bgM - 1) * (1 - person[i]), f = faceW[i], H0 = Math.min(250, hi0 * m);
-    hi[i] = H0 + (hiF - H0) * f; lo[i] = H0 * 0.42 + (hiF * 0.5 - H0 * 0.42) * f; }
-  let mask = hysteresis(P.D, w, h, hi, lo);
-  // texture control: where lines crowd together (fur, grass, fabric, brick), keep only the strongest strokes
-  { const R = Math.max(4, Math.round(Math.max(w, h) * 0.014)), mf = new Float32Array(n), tmp = new Float32Array(n), dens = new Float32Array(n);
-    const sk = thin(Uint8Array.from(mask), w, h); for (let i = 0; i < n; i++) mf[i] = sk[i];
-    boxBlur(mf, w, h, R, dens, tmp); const k = 2.2 * (0.45 + bg), d0 = 0.1;
-    let any = false;
-    for (let i = 0; i < n; i++) { const over = Math.min(2.5, Math.max(0, dens[i] - d0) / d0) * (1 - faceW[i]);
-      if (over > 0) { any = true; const m = 1 + k * over; hi[i] = Math.min(Math.max(hi[i], 172), hi[i] * m); lo[i] = Math.min(Math.max(lo[i], 115), lo[i] * m); } }
-    if (any) mask = hysteresis(P.D, w, h, hi, lo); }
-  cleanBits(mask, w, h, Math.round((a.cleanup + 6) * Lw * Lw * 0.45), faceW, has ? person : null, bg * 3.5);
-  const patches = P.patches.map(p => { const pm = hysteresis(p.D, p.n, p.n, hiF, hiF * 0.5), q = p.n / 256;
-    cleanBits(pm, p.n, p.n, Math.round(8 * q * q), null); return { x0: p.x0, y0: p.y0, s: p.s, n: p.n, dP: distField(pm, p.n, p.n) }; });
-  // centre lines (connectivity kept at this resolution) redrawn later with a round pen of the exact printed width
-  const F = { kind: "ai", w, h, dR: distField(thin(mask, w, h), w, h), faceW: has ? faceW : null, patches };
+  const { lines, feat } = spacedStrokes(P, o, longIn), K = 2;
+  const F = { kind: "v5", w: P.w, h: P.h, k: K, dL: strokeDist(lines, P.w, P.h, K), dF: feat.length ? strokeDist(feat, P.w, P.h, K) : null, outMM: o.outMM, featMM: o.featMM };
   cacheSet(fieldCache, fk, F, 16);
   return F;
 }
@@ -1014,10 +1183,10 @@ async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
   if (state.book.engine !== "classic" && !AI.failed) {
     if (live && !aiCachedNow(page, aspect)) {
       const key = aiKey(page, aspect), saved = idb.db && !prepBusy.has(key) ? await idb.get(key) : null;
-      if (saved && saved.D) cacheSet(prepMem, key, saved, 24);
+      if (saved && saved.D && saved.seg) cacheSet(prepMem, key, saved, 24);
       else { startSoon(page, aspect); return waitingCanvas(page, wpx, hpx); }
     }
-    try { F = await aiField(page, aspect); } catch (e) { console.warn("AI drawing failed", e); }
+    try { F = await aiField(page, aspect, Math.max(wIn || wpx / 300, hIn || hpx / 300)); } catch (e) { console.warn("AI drawing failed", e); }
   }
   if (!F) F = await classicField(page, aspect);
   if (!F) return null;
@@ -1026,6 +1195,16 @@ async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
   const bil = (A, w, h, fx, fy) => { fx = Math.min(w - 1, Math.max(0, fx)); fy = Math.min(h - 1, Math.max(0, fy));
     const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
     return (1 - ty) * ((1 - tx) * A[y0 * w + x0] + tx * A[y0 * w + x1]) + ty * ((1 - tx) * A[y1 * w + x0] + tx * A[y1 * w + x1]); };
+  if (F.kind === "v5") { // round pen of the exact printed width over the stroke centre lines
+    const inW = wIn || wpx / 300, ppi = W / inW, K = F.k, KW = W * K, KH = H * K, rO = F.outMM / 25.4 * ppi / 2, rF2 = F.featMM / 25.4 * ppi / 2;
+    for (let y = 0; y < hpx; y++) { const fy = (y + 0.5) * sy - 0.5;
+      for (let x = 0; x < wpx; x++) { const fx = (x + 0.5) * sx - 0.5;
+        let al = (rO - bil(F.dL, KW, KH, (fx + 0.5) * K - 0.5, (fy + 0.5) * K - 0.5)) / sx + 0.5;
+        if (F.dF) al = Math.max(al, (rF2 - bil(F.dF, KW, KH, (fx + 0.5) * K - 0.5, (fy + 0.5) * K - 0.5)) / sx + 0.5);
+        al = al <= 0 ? 0 : al >= 1 ? 1 : al;
+        const v = 255 - Math.round(al * 255), q = (y * wpx + x) * 4; O[q] = O[q + 1] = O[q + 2] = v; O[q + 3] = 255; } }
+    ox.putImageData(od, 0, 0); return out;
+  }
   let rG, rF, PT = []; const PEN = 12;
   if (F.kind === "ai") {
     const inW = wIn || wpx / 300, ppi = W / inW, th = page.art.thick, MW = 1.0;
@@ -1560,9 +1739,9 @@ function renderEditor() {
     ${state.book.engine === "classic"
       ? slider("detail", "Detail", 0, 100, 1, a.detail) + slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify) + slider("levels", "Shapes", 0, 6, 1, a.levels) + slider("thick", "Line weight", 1, 9, 0.5, a.thick) + slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)
         + `<p class="hint">Classic tracing. Detail keeps faces readable. Clean up removes short squiggles. Shapes adds outlines around big light and dark areas.</p>`
-      : slider("face", "Face detail", 0, 100, 1, a.face ?? 62) + slider("detail", "Scene detail", 0, 100, 1, a.detail) + slider("bg", "Simplify texture &amp; background", 0, 100, 1, a.bg ?? 50)
-        + slider("thick", "Outline weight", 1, 9, 0.5, a.thick) + slider("cleanup", "Clean up", 0, 200, 5, a.cleanup) + slider("simpAI", "Bigger shapes", 1, 2.5, 0.05, a.simpAI ?? 1.5)
-        + `<p class="hint">Faces are found automatically and drawn from a close-up with finer lines so they stay recognizable. Simplify texture &amp; background keeps only the strongest lines in fur, grass and busy backgrounds. Outlines print ${(OUTLINE_MM * a.thick).toFixed(2)} mm wide, face lines ${faceMM(a.thick).toFixed(2)} mm. Bigger shapes redraws the photo with fewer, larger shapes (takes a few seconds).</p>`}
+      : slider("sp", "Line spacing (mm)", 2.5, 9, 0.5, a.sp ?? 4.5) + slider("wt", "Outline weight (mm)", 0.6, 2.2, 0.1, a.wt ?? 1.2) + slider("det", "Detail", 0, 100, 1, a.det ?? 50)
+        + slider("fd", "Face features", 0, 100, 1, a.fd ?? 50) + slider("tex", "Remove busy texture", 0, 100, 1, a.tex ?? 60) + slider("bgs", "Calm the background", 0, 100, 1, a.bgs ?? 40)
+        + `<p class="hint">Lines run at least ${(+(a.sp ?? 4.5)).toFixed(1)} mm apart, so every space is big enough to fill with an unsteady hand. Each person gets one clean outline, and faces are drawn from a close-up so they stay recognizable. Remove busy texture drops leaves, grass and printed shirts. Outlines print ${(+(a.wt ?? 1.2)).toFixed(1)} mm wide.</p>`}
   </div>
   <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
   showEditorDpi();
@@ -1577,12 +1756,9 @@ $("#plist").addEventListener("keydown", e => { if (e.key === "Enter" && e.target
 $("#editor").addEventListener("input", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const el = e.target;
   if (el.dataset.pf) { p[el.dataset.pf] = el.value; if (el.dataset.pf === "name") { const nm = document.querySelector(`.pitem[data-id="${p.id}"] [data-nm]`); if (nm) { nm.textContent = el.value || "Untitled page"; if (p.sample) nm.insertAdjacentHTML("beforeend", '<span class="badge">Sample</span>'); } } }
-  else if (el.dataset.pk === "simpAI") { el.nextElementSibling.textContent = el.value; return; }
   else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy", "zoom2", "ox2", "oy2"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; if (el.dataset.pk.startsWith("zoom")) showEditorDpi(); }
   persist(); schedulePreview(el.dataset.pk ? 250 : 300);
 });
-$("#editor").addEventListener("change", e => { const el = e.target, p = state.pages.find(x => x.id === ui.sel);
-  if (!p || el.dataset.pk !== "simpAI") return; p.art.simpAI = +el.value; persist(); schedulePreview(0); });
 let delArmed = 0;
 $("#editor").addEventListener("click", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const t = e.target;
