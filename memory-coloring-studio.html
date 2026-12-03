@@ -280,9 +280,9 @@ const PAPERS = {
   "prem-color": { f: 0.002347, label: "Premium color ink, white paper", color: true }
 };
 const STAGES = {
-  early: { label: "Early stage", hint: "More detail and thinner lines, for someone who still enjoys a challenge.", art: { detail: 70, simplify: 1.6, levels: 5, thick: 2.5, cleanup: 25 } },
-  middle: { label: "Middle stage", hint: "Bold outlines and fewer, larger shapes. A good default.", art: { detail: 45, simplify: 2.4, levels: 4, thick: 4, cleanup: 45 } },
-  late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 20, simplify: 3.6, levels: 3, thick: 6, cleanup: 85 } }
+  early: { label: "Early stage", hint: "More detail and thinner lines, for someone who still enjoys a challenge.", art: { detail: 40, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 60 } },
+  middle: { label: "Middle stage", hint: "Bold outlines and fewer, larger shapes. A good default.", art: { detail: 30, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 110 } },
+  late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 20, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 140 } }
 };
 const KINDS = {
   person: { label: "Person", ph: ["Mary", "Your daughter"], prompts: {
@@ -395,7 +395,7 @@ function setPath(obj, path, val) { const ks = path.split("."); const last = ks.p
 function newPage(img, kind = "person") {
   return { id: uid(), kind, name: "", relation: "", caption: "", prompts: "", img, imgKey: uid(), zoom: 1, ox: 0.5, oy: 0.5,
     details: "", img2: null, imgKey2: uid(), zoom2: 1, ox2: 0.5, oy2: 0.5, label1: "", label2: "",
-    art: { ...STAGES[state.book.stage].art }, sample: false };
+    art: { ...STAGES[state.book.stage].art }, artV: 2, sample: false };
 }
 
 /* ================= persistence ================= */
@@ -412,7 +412,7 @@ function loadInto(obj) {
   const d = defaultState();
   if (!obj || typeof obj !== "object" || !Array.isArray(obj.pages)) throw new Error("This file is not a Memory Lane project.");
   const s = { ...d, ...obj, book: { ...d.book, ...(obj.book || {}), extras: { ...d.book.extras, ...(obj.book?.extras || {}) } }, cover: { ...d.cover, ...(obj.cover || {}) } };
-  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: { ...STAGES.middle.art, ...(p.art || {}) }, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
+  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 2 ? { ...STAGES.middle.art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 2, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
   return s;
 }
 
@@ -520,52 +520,192 @@ function edt1d(f, n, d, v, z) {
   k = 0;
   for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
 }
-// round, anti-aliased thickening via exact Euclidean distance transform
-function thicken(m, w, h, radius) {
+// Exact Euclidean distance (in pixels) from every pixel to the nearest marked pixel.
+function distField(m, w, h) {
   const n = w * h, g = new Float32Array(n), BIG = 1e20;
   for (let i = 0; i < n; i++) g[i] = m[i] ? 0 : BIG;
   const N = Math.max(w, h), f = new Float64Array(N), d = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1);
   for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1d(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
-  for (let y = 0; y < h; y++) { const row = y * w; for (let x = 0; x < w; x++) f[x] = g[row + x]; edt1d(f, w, d, v, z); for (let x = 0; x < w; x++) g[row + x] = d[x]; }
-  for (let i = 0; i < n; i++) { const a = radius + 0.5 - Math.sqrt(g[i]); g[i] = a <= 0 ? 0 : a >= 1 ? 1 : a; }
+  for (let y = 0; y < h; y++) { const row = y * w; for (let x = 0; x < w; x++) f[x] = g[row + x]; edt1d(f, w, d, v, z); for (let x = 0; x < w; x++) g[row + x] = Math.sqrt(d[x]); }
   return g;
 }
-// Turns photo pixels into bold, closed coloring outlines. All sizes scale with the image, so preview and 300 DPI print match.
-function lineArt(id, w, h, p) {
-  const n = w * h, d = id.data, L = Math.max(w, h) / 1000;
-  const g = new Float32Array(n), hist = new Uint32Array(256);
-  for (let i = 0; i < n; i++) { const v = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; g[i] = v; hist[v | 0]++; }
+// Kuwahara filter: flattens texture (fabric, skin, grain) into flat areas while keeping edges crisp.
+function kuwahara(R, G, B, w, h, rad) {
+  const W = w + 1, sz = W * (h + 1), sR = new Float64Array(sz), sG = new Float64Array(sz), sB = new Float64Array(sz), sL = new Float64Array(sz), sQ = new Float64Array(sz);
+  for (let y = 0; y < h; y++) { let aR = 0, aG = 0, aB = 0, aL = 0, aQ = 0;
+    for (let x = 0; x < w; x++) { const i = y * w + x, l = 0.299 * R[i] + 0.587 * G[i] + 0.114 * B[i];
+      aR += R[i]; aG += G[i]; aB += B[i]; aL += l; aQ += l * l; const o = (y + 1) * W + x + 1, u = y * W + x + 1;
+      sR[o] = sR[u] + aR; sG[o] = sG[u] + aG; sB[o] = sB[u] + aB; sL[o] = sL[u] + aL; sQ[o] = sQ[u] + aQ; } }
+  const oR = new Float32Array(w * h), oG = new Float32Array(w * h), oB = new Float32Array(w * h);
+  const rs = (A, x0, y0, x1, y1) => A[(y1 + 1) * W + x1 + 1] - A[y0 * W + x1 + 1] - A[(y1 + 1) * W + x0] + A[y0 * W + x0];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let best = Infinity, bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
+    for (let q = 0; q < 4; q++) {
+      const x0 = q & 1 ? x : Math.max(0, x - rad), x1 = q & 1 ? Math.min(w - 1, x + rad) : x;
+      const y0 = q & 2 ? y : Math.max(0, y - rad), y1 = q & 2 ? Math.min(h - 1, y + rad) : y;
+      const c = (x1 - x0 + 1) * (y1 - y0 + 1), mL = rs(sL, x0, y0, x1, y1) / c, vr = rs(sQ, x0, y0, x1, y1) / c - mL * mL;
+      if (vr < best) { best = vr; bx0 = x0; by0 = y0; bx1 = x1; by1 = y1; }
+    }
+    const c = (bx1 - bx0 + 1) * (by1 - by0 + 1), i = y * w + x;
+    oR[i] = rs(sR, bx0, by0, bx1, by1) / c; oG[i] = rs(sG, bx0, by0, bx1, by1) / c; oB[i] = rs(sB, bx0, by0, bx1, by1) / c;
+  }
+  return [oR, oG, oB];
+}
+// Groups pixels into k tones/colors (brightness weighted most, so old black-and-white photos work).
+function kmeansLabels(R, G, B, n, k) {
+  const Y = new Float32Array(n), U = new Float32Array(n), V = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const y = 0.299 * R[i] + 0.587 * G[i] + 0.114 * B[i]; Y[i] = y; U[i] = (B[i] - y) * 0.45; V[i] = (R[i] - y) * 0.55; }
+  const step = Math.max(1, Math.floor(n / 24000)), idx = []; for (let i = 0; i < n; i += step) idx.push(i);
+  const rnd = mulberry(42), cy = [], cu = [], cv = [];
+  const d2 = (i, c) => { const a = Y[i] - cy[c], b = U[i] - cu[c], e = V[i] - cv[c]; return a * a + b * b + e * e; };
+  // deterministic k-means++ start
+  const sorted = idx.slice().sort((a, b) => Y[a] - Y[b]), first = sorted[sorted.length >> 1];
+  cy.push(Y[first]); cu.push(U[first]); cv.push(V[first]);
+  const dist = new Float64Array(idx.length).fill(Infinity);
+  while (cy.length < k) {
+    let tot = 0; for (let j = 0; j < idx.length; j++) { dist[j] = Math.min(dist[j], d2(idx[j], cy.length - 1)); tot += dist[j]; }
+    if (tot <= 0) break; let t = rnd() * tot, j = 0; while (j < idx.length - 1 && (t -= dist[j]) > 0) j++;
+    cy.push(Y[idx[j]]); cu.push(U[idx[j]]); cv.push(V[idx[j]]);
+  }
+  const K = cy.length;
+  for (let it = 0; it < 12; it++) {
+    const sy = new Float64Array(K), su = new Float64Array(K), sv = new Float64Array(K), sc = new Float64Array(K);
+    for (const i of idx) { let bc = 0, bd = Infinity; for (let c = 0; c < K; c++) { const dd = d2(i, c); if (dd < bd) { bd = dd; bc = c; } } sy[bc] += Y[i]; su[bc] += U[i]; sv[bc] += V[i]; sc[bc]++; }
+    for (let c = 0; c < K; c++) if (sc[c]) { cy[c] = sy[c] / sc[c]; cu[c] = su[c] / sc[c]; cv[c] = sv[c] / sc[c]; }
+  }
+  const lab = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { let bc = 0, bd = Infinity; for (let c = 0; c < K; c++) { const dd = d2(i, c); if (dd < bd) { bd = dd; bc = c; } } lab[i] = bc; }
+  return { lab, K, Y };
+}
+// Majority vote in a round neighborhood: rounds off jagged region edges into smooth, drawable curves.
+function modeFilter(lab, w, h, K, rad) {
+  const n = w * h, best = new Float32Array(n).fill(-1), out = new Uint8Array(n), ind = new Float32Array(n), a = new Float32Array(n), tmp = new Float32Array(n);
+  for (let c = 0; c < K; c++) {
+    let any = false; for (let i = 0; i < n; i++) { const v = lab[i] === c ? 1 : 0; ind[i] = v; if (v) any = true; }
+    if (!any) continue;
+    boxBlur(ind, w, h, rad, a, tmp); boxBlur(a, w, h, rad, ind, tmp);
+    for (let i = 0; i < n; i++) if (ind[i] > best[i]) { best[i] = ind[i]; out[i] = c; }
+  }
+  return out;
+}
+// Folds regions smaller than minA into the neighbor they share the most border with.
+function mergeSmall(lab, w, h, K, minA) {
+  const n = w * h, seen = new Uint8Array(n), q = new Int32Array(n), cnt = new Int32Array(K);
+  for (let s = 0; s < n; s++) {
+    if (seen[s]) continue; const c0 = lab[s]; let head = 0, tail = 0; q[tail++] = s; seen[s] = 1; cnt.fill(0);
+    while (head < tail) { const i = q[head++], x = i % w;
+      const nb = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w];
+      for (const j of nb) { if (j < 0 || j >= n) continue; if (lab[j] === c0) { if (!seen[j]) { seen[j] = 1; q[tail++] = j; } } else cnt[lab[j]]++; } }
+    if (tail < minA) { let bc = -1, bv = 0; for (let c = 0; c < K; c++) if (cnt[c] > bv) { bv = cnt[c]; bc = c; }
+      if (bc >= 0) for (let t = 0; t < tail; t++) lab[q[t]] = bc; }
+  }
+}
+// Canny edges on the flattened photo: thin, connected lines only where real edges are (outlines, eyes, mouth).
+function cannyNms(R, G, B, w, h, sigma) {
+  const n = w * h, Y = new Float32Array(n), U = new Float32Array(n), V = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const y = 0.299 * R[i] + 0.587 * G[i] + 0.114 * B[i]; Y[i] = y; U[i] = (B[i] - y) * 0.5; V[i] = (R[i] - y) * 0.6; }
+  const ch = [gaussBlur(Y, w, h, sigma), gaussBlur(U, w, h, sigma), gaussBlur(V, w, h, sigma)];
+  const mag = new Float32Array(n), gxs = new Float32Array(n), gys = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x; let best = -1, bx = 0, by = 0;
+    for (const g of ch) {
+      const gx = g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1];
+      const gy = g[i + w - 1] + 2 * g[i + w] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - w] - g[i - w + 1];
+      const m = gx * gx + gy * gy; if (m > best) { best = m; bx = gx; by = gy; }
+    }
+    mag[i] = Math.sqrt(best); gxs[i] = bx; gys[i] = by;
+  }
+  const nms = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, m = mag[i]; if (m < 1) continue;
+    const ax = Math.abs(gxs[i]), ay = Math.abs(gys[i]); let a, b;
+    if (ay <= ax * 0.4142) { a = mag[i - 1]; b = mag[i + 1]; }
+    else if (ax <= ay * 0.4142) { a = mag[i - w]; b = mag[i + w]; }
+    else if ((gxs[i] > 0) === (gys[i] > 0)) { a = mag[i - w - 1]; b = mag[i + w + 1]; }
+    else { a = mag[i - w + 1]; b = mag[i + w - 1]; }
+    if (m >= a && m >= b) nms[i] = m;
+  }
+  return nms;
+}
+function hysteresis(nms, w, h, hi, lo) {
+  const n = w * h, m = new Uint8Array(n), q = new Int32Array(n); let tail = 0;
+  for (let i = 0; i < n; i++) if (nms[i] >= hi) { m[i] = 1; q[tail++] = i; }
+  let head = 0;
+  while (head < tail) { const i = q[head++], x = i % w;
+    for (let dy = -w; dy <= w; dy += w) for (let dx = -1; dx <= 1; dx++) {
+      if ((dx < 0 && x === 0) || (dx > 0 && x === w - 1)) continue; const j = i + dy + dx;
+      if (j < 0 || j >= n || m[j] || nms[j] < lo) continue; m[j] = 1; q[tail++] = j; } }
+  return m;
+}
+function nmsThreshold(nms, frac) {
+  const vals = []; for (let i = 0; i < nms.length; i += 3) if (nms[i] > 0) vals.push(nms[i]);
+  if (!vals.length) return Infinity; vals.sort((a, b) => b - a);
+  return vals[Math.min(vals.length - 1, Math.floor(vals.length * frac))];
+}
+// The whole photo -> coloring-page pipeline, at a fixed working size so preview and 300 DPI print match.
+function lineFields(id, w, h, p) {
+  const n = w * h, d = id.data, Lw = Math.max(w, h) / 1000;
+  let R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n);
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) { R[i] = d[i * 4]; G[i] = d[i * 4 + 1]; B[i] = d[i * 4 + 2]; hist[(0.299 * R[i] + 0.587 * G[i] + 0.114 * B[i]) | 0]++; }
   let lo = 0, hi = 255, acc = 0;
   for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.01) { lo = i; break; } }
   acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.01) { hi = i; break; } }
-  if (hi - lo > 12) { const s = 255 / (hi - lo); for (let i = 0; i < n; i++) g[i] = Math.min(255, Math.max(0, (g[i] - lo) * s)); }
-  const sig = Math.max(0.7, p.simplify * L);
-  const b1 = gaussBlur(g, w, h, sig), b2 = gaussBlur(g, w, h, sig * 1.6);
-  const thr = 2 + (100 - p.detail) / 100 * 14;
-  const m = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (b1[i] - b2[i] < -thr) m[i] = 1;
-  if (p.levels >= 2) {
-    const b3 = gaussBlur(g, w, h, sig * 2.2), lv = p.levels, q = new Uint8Array(n);
-    for (let i = 0; i < n; i++) q[i] = Math.min(lv - 1, (b3[i] * lv / 256) | 0);
+  if (hi - lo > 12) { const s = 255 / (hi - lo); for (let i = 0; i < n; i++) { R[i] = Math.min(255, Math.max(0, (R[i] - lo) * s)); G[i] = Math.min(255, Math.max(0, (G[i] - lo) * s)); B[i] = Math.min(255, Math.max(0, (B[i] - lo) * s)); } }
+  const kr = Math.max(2, Math.round(p.simplify * 2 * Lw));
+  [R, G, B] = kuwahara(R, G, B, w, h, kr);
+  [R, G, B] = kuwahara(R, G, B, w, h, Math.max(2, Math.round(kr * 0.6)));
+  const minLen = Math.max(15, Math.round((p.cleanup + 20) * Lw * 0.9));
+  const nms = cannyNms(R, G, B, w, h, Math.max(1, p.simplify * 1.1 * Lw));
+  const dt = p.detail / 100;
+  const tMain = nmsThreshold(nms, 0.05 + dt * 0.12), tFine = nmsThreshold(nms, 0.12 + dt * 0.33);
+  const main = hysteresis(nms, w, h, tMain, tMain * 0.45);
+  removeSmall(main, w, h, minLen);
+  const fine = hysteresis(nms, w, h, tFine, tFine * 0.6);
+  for (let i = 0; i < n; i++) if (main[i]) fine[i] = 0;
+  removeSmall(fine, w, h, Math.round(minLen * 0.6));
+  // optional big tone areas (Shapes): extra closed outlines around large light and dark areas
+  if (p.levels > 0) {
+    let { lab, K } = kmeansLabels(R, G, B, n, Math.min(7, p.levels + 1));
+    lab = modeFilter(lab, w, h, K, Math.max(3, Math.round(p.simplify * 4 * Lw)));
+    const minA = Math.max(200, Math.round((p.cleanup + 40) * Lw * Lw * 30));
+    mergeSmall(lab, w, h, K, minA); mergeSmall(lab, w, h, K, minA);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x;
-      if ((x < w - 1 && q[i] !== q[i + 1]) || (y < h - 1 && q[i] !== q[i + w])) m[i] = 1; }
+      if ((x < w - 1 && lab[i] !== lab[i + 1]) || (y < h - 1 && lab[i] !== lab[i + w])) main[i] = 1; }
   }
-  const minA = Math.round(p.cleanup * L * L * 4);
-  if (minA > 1) removeSmall(m, w, h, minA);
-  const a = thicken(m, w, h, Math.max(0.8, p.thick * L));
-  for (let i = 0; i < n; i++) { const v = 255 - Math.round(a[i] * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  const rR = Math.max(0.8, p.thick * Lw), rD = Math.max(0.6, rR * 0.5);
+  return { w, h, dR: distField(main, w, h), dD: distField(fine, w, h), rR, rD };
 }
-const artCache = new Map();
+const WORK = 1100;
+const fieldCache = new Map();
 async function lineArtCanvas(page, wpx, hpx, useCache) {
-  wpx = Math.round(wpx); hpx = Math.round(hpx);
-  const key = [page.imgKey, JSON.stringify(page.art), page.zoom, page.ox, page.oy, wpx, hpx].join("|");
-  if (useCache && artCache.has(key)) return artCache.get(key);
-  const img = await getImg(page); if (!img) return null;
-  const c = makeCanvas(wpx, hpx), x = c.getContext("2d", { willReadFrequently: true });
-  x.fillStyle = "#fff"; x.fillRect(0, 0, wpx, hpx); drawCrop(x, img, page, 0, 0, wpx, hpx);
-  const id = x.getImageData(0, 0, wpx, hpx); lineArt(id, wpx, hpx, page.art); x.putImageData(id, 0, 0);
-  if (useCache) { artCache.set(key, c); if (artCache.size > 30) artCache.delete(artCache.keys().next().value); }
-  return c;
+  wpx = Math.max(8, Math.round(wpx)); hpx = Math.max(8, Math.round(hpx));
+  const aspect = wpx / hpx, ww = aspect >= 1 ? WORK : Math.round(WORK * aspect), wh = aspect >= 1 ? Math.round(WORK / aspect) : WORK;
+  const key = [page.imgKey, JSON.stringify(page.art), page.zoom, page.ox, page.oy, ww, wh].join("|");
+  let F = fieldCache.get(key);
+  if (!F) {
+    const img = await getImg(page); if (!img) return null;
+    const c = makeCanvas(ww, wh), x = c.getContext("2d", { willReadFrequently: true });
+    x.fillStyle = "#fff"; x.fillRect(0, 0, ww, wh); drawCrop(x, img, page, 0, 0, ww, wh);
+    F = lineFields(x.getImageData(0, 0, ww, wh), ww, wh, page.art);
+    fieldCache.set(key, F); if (fieldCache.size > 8) fieldCache.delete(fieldCache.keys().next().value);
+  }
+  // sample the distance fields at the output size: smooth, anti-aliased lines at any resolution
+  const out = makeCanvas(wpx, hpx), ox = out.getContext("2d"), od = ox.createImageData(wpx, hpx), D = od.data;
+  const sx = F.w / wpx, sy = F.h / hpx, rR = F.rR / sx, rD = F.rD / sx, W = F.w, H = F.h;
+  for (let y = 0; y < hpx; y++) {
+    const fy = Math.min(H - 1, Math.max(0, (y + 0.5) * sy - 0.5)), y0 = fy | 0, y1 = Math.min(H - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < wpx; x++) {
+      const fx = Math.min(W - 1, Math.max(0, (x + 0.5) * sx - 0.5)), x0 = fx | 0, x1 = Math.min(W - 1, x0 + 1), tx = fx - x0;
+      const i00 = y0 * W + x0, i01 = y0 * W + x1, i10 = y1 * W + x0, i11 = y1 * W + x1;
+      const a = (1 - ty) * ((1 - tx) * F.dR[i00] + tx * F.dR[i01]) + ty * ((1 - tx) * F.dR[i10] + tx * F.dR[i11]);
+      const b = (1 - ty) * ((1 - tx) * F.dD[i00] + tx * F.dD[i01]) + ty * ((1 - tx) * F.dD[i10] + tx * F.dD[i11]);
+      let al = Math.max(rR + 0.5 - a / sx, rD + 0.5 - b / sx); al = al <= 0 ? 0 : al >= 1 ? 1 : al;
+      const v = 255 - Math.round(al * 255), o = (y * wpx + x) * 4; D[o] = D[o + 1] = D[o + 2] = v; D[o + 3] = 255;
+    }
+  }
+  ox.putImageData(od, 0, 0);
+  return out;
 }
 async function photoCanvas(page, wpx, hpx, gray) {
   const img = await getImg(page); if (!img) return null;
@@ -1064,8 +1204,8 @@ function renderEditor() {
   <div class="group">
     <h3>Coloring lines</h3>
     <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
-    ${slider("detail", "Detail", 0, 100, 1, a.detail)}${slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify)}${slider("levels", "Shapes", 0, 6, 1, a.levels)}${slider("thick", "Line weight", 1, 9, 0.5, a.thick)}${slider("cleanup", "Clean up", 0, 150, 5, a.cleanup)}
-    <p class="hint">Shapes adds outlines around big areas of light and dark, giving closed spaces to fill. Clean up removes tiny specks.</p>
+    ${slider("detail", "Detail", 0, 100, 1, a.detail)}${slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify)}${slider("levels", "Shapes", 0, 6, 1, a.levels)}${slider("thick", "Line weight", 1, 9, 0.5, a.thick)}${slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)}
+    <p class="hint">Detail keeps faces readable (eyes, mouth). Clean up removes short squiggles from grass, fur and fabric. Shapes adds outlines around big light and dark areas; leave it at 0 for portraits.</p>
   </div>
   <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
   showEditorDpi();
