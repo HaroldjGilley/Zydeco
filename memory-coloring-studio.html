@@ -155,6 +155,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
         <label class="field"><span>Trim size</span><select id="b-trim" data-k="book.trim"></select></label>
         <label class="field"><span>Interior ink and paper</span><select id="b-paper" data-k="book.paper"></select></label>
         <label class="check"><input type="checkbox" id="b-bleed" data-k="book.bleed"> <span>Interior bleed (adds 0.125 in). Leave off unless art runs to the page edge.</span></label>
+        <label class="check"><input type="checkbox" id="b-sharpen" data-k="book.sharpen"> <span>Sharpen photos to 300 DPI (recommended). Any photo too small for a sharp print is enlarged on this computer before it goes in the book. The coloring pages stay as they are.</span></label>
         <label class="field"><span>Page arrangement</span>
           <select id="b-layout" data-k="book.layout">
             <option value="spread">Photo on the left, coloring page on the right</option>
@@ -406,7 +407,7 @@ function defaultState() {
   return {
     v: 1,
     book: { title: "Memories of Home", subtitle: "A gentle coloring book of the people and places I love", forName: "Grandma Rose", fromName: "your loving family",
-      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en", engine: "redraw", engineV: 2,
+      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en", engine: "redraw", engineV: 2, sharpen: true,
       extras: { title: true, guide: true, family: true, colortest: true } },
     cover: { theme: "sage", photoId: "", style: "split", blurb: LANG.en.blurb },
     pages: []
@@ -489,7 +490,7 @@ function getImg(page) {
   const p = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = page.img; });
   imgCache.set(page.imgKey, p); return p;
 }
-function fileToDataURL(file, maxSide = 3200) {
+function fileToDataURL(file, maxSide = 7000) {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onerror = () => rej(new Error("Could not read " + file.name));
@@ -498,7 +499,7 @@ function fileToDataURL(file, maxSide = 3200) {
       im.onload = () => { const s = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight));
         const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
         const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-        res(c.toDataURL("image/jpeg", 0.9)); };
+        res(c.toDataURL("image/jpeg", 0.92)); };
       im.src = r.result; };
     r.readAsDataURL(file);
   });
@@ -729,7 +730,7 @@ async function fetchBytes(url, onBytes) {
   const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
   return all;
 }
-function startWorker(bytes) {
+function startWorker(bytes, pump = aiPump) {
   return new Promise((ok, no) => {
     let w; try { w = new Worker(new URL("ai/worker.js", location.href).href); } catch (e) { return no(e); }
     const W = { w, busy: false, job: null, seq: 0 }, t = setTimeout(() => { w.terminate(); no(new Error("worker did not start")); }, 90000);
@@ -739,8 +740,8 @@ function startWorker(bytes) {
       if (m.type === "initError") { clearTimeout(t); w.terminate(); no(new Error(m.error)); return; }
       const j = W.job; W.job = null; W.busy = false;
       if (j) { if (m.type === "done") j.res(m.outs); else j.rej(new Error(m.error)); }
-      aiPump(); };
-    w.postMessage({ type: "init", draw: bytes.draw.slice(), face: bytes.face.slice(), seg: bytes.seg.slice() });
+      pump(); };
+    w.postMessage({ type: "init", models: Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, v.slice()])) });
   });
 }
 function loadAI() {
@@ -772,6 +773,98 @@ function loadAI() {
 }
 const aiJobs = [];
 function aiRun(model, data, dims) { return new Promise((res, rej) => { aiJobs.push({ model, data, dims, res, rej }); aiPump(); }); }
+/* ---------- photo sharpener ----------
+   Real-ESRGAN general x4v3 (Wang et al., BSD-3-Clause), run on this computer in background workers.
+   A photo that would print under 300 DPI is enlarged once, kept in the project, and never redrawn:
+   its coloring page stays the one already made from the same picture. */
+const SR = { ready: null, pool: [], jobs: [], running: null, state: "" };
+const SR_TARGET = 300, SR_TILE = 128, SR_PAD = 10, SR_MAX = 4;
+function srLoad() {
+  if (SR.ready) return SR.ready;
+  SR.ready = (async () => {
+    if (location.protocol === "file:") throw new Error("the sharpener needs the installed or published app, not a file opened from disk");
+    const bytes = { sr: await fetchBytes("ai/sharpen.wasm", () => {}) };
+    const n = Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+    SR.pool = await Promise.all(Array.from({ length: n }, () => startWorker(bytes, srPump)));
+    return true;
+  })();
+  SR.ready.catch(() => { SR.ready = null; });
+  return SR.ready;
+}
+function srRun(data, dims) { return new Promise((res, rej) => { SR.jobs.push({ data, dims, res, rej }); srPump(); }); }
+function srPump() {
+  for (const W of SR.pool) {
+    if (W.busy || W.dead) continue; const j = SR.jobs.shift(); if (!j) return;
+    W.busy = true; W.job = j; W.w.postMessage({ type: "run", model: "sr", input: "input", data: j.data, dims: j.dims }, [j.data.buffer]);
+  }
+  if (SR.jobs.length && SR.pool.length && SR.pool.every(W => W.dead)) while (SR.jobs.length) SR.jobs.shift().rej(new Error("the sharpener stopped"));
+}
+// enlarge img by f (1 < f <= 4): the model makes 4x tiles, each is scaled into place; a quarter of the plain enlargement is mixed back so skin keeps its texture
+async function srUpscale(img, f, onTile) {
+  const W = img.naturalWidth, H = img.naturalHeight, OW = Math.round(W * f), OH = Math.round(H * f);
+  const src = makeCanvas(W, H), sx = src.getContext("2d", { willReadFrequently: true }); sx.drawImage(img, 0, 0);
+  const out = makeCanvas(OW, OH), ox = out.getContext("2d"); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = "high";
+  const tiles = []; for (let y = 0; y < H; y += SR_TILE) for (let x = 0; x < W; x += SR_TILE) tiles.push([x, y]);
+  let done = 0;
+  const one = async ([x, y]) => {
+    const x0 = Math.max(0, x - SR_PAD), y0 = Math.max(0, y - SR_PAD), x1 = Math.min(W, x + SR_TILE + SR_PAD), y1 = Math.min(H, y + SR_TILE + SR_PAD), tw = x1 - x0, th = y1 - y0;
+    const d = sx.getImageData(x0, y0, tw, th).data, n = tw * th, t = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) { t[i] = d[4 * i] / 255; t[n + i] = d[4 * i + 1] / 255; t[2 * n + i] = d[4 * i + 2] / 255; }
+    const R = (await srRun(t, [1, 3, th, tw])).output.data, TW = tw * 4, TH = th * 4, N = TW * TH;
+    const tc = makeCanvas(TW, TH), tx = tc.getContext("2d"), id = tx.createImageData(TW, TH), o = id.data;
+    for (let i = 0; i < N; i++) { o[4 * i] = R[i] * 255; o[4 * i + 1] = R[N + i] * 255; o[4 * i + 2] = R[2 * N + i] * 255; o[4 * i + 3] = 255; }
+    tx.putImageData(id, 0, 0);
+    const dx0 = Math.round(x * f), dy0 = Math.round(y * f), dx1 = Math.round(Math.min(W, x + SR_TILE) * f), dy1 = Math.round(Math.min(H, y + SR_TILE) * f);
+    ox.save(); ox.beginPath(); ox.rect(dx0, dy0, dx1 - dx0, dy1 - dy0); ox.clip(); ox.drawImage(tc, x0 * f, y0 * f, tw * f, th * f); ox.restore();
+    onTile?.(++done, tiles.length);
+  };
+  const lanes = Math.max(2, SR.pool.length * 2); let next = 0;
+  await Promise.all(Array.from({ length: lanes }, async () => { while (next < tiles.length) await one(tiles[next++]); }));
+  ox.globalAlpha = 0.25; ox.drawImage(img, 0, 0, OW, OH); ox.globalAlpha = 1;
+  return out;
+}
+// photos in the book that print under 300 DPI and can still be enlarged
+async function srTodo() {
+  const todo = [];
+  for (const p of state.pages) { if (p.sample) continue;
+    for (const { which, dpi } of await photoDpis(p)) { const x = (which === 2 ? p.sharp2 : p.sharp)?.x || 1;
+      if (dpi < SR_TARGET && x < SR_MAX - 0.01) todo.push({ p, which, dpi, x }); } }
+  return todo;
+}
+async function srSharpen(job, onTile) {
+  const { p, which, dpi, x } = job, src = which === 2 ? second(p) : p, img = await getImg(src); if (!img) return false;
+  const f = Math.min(SR_MAX / x, Math.ceil(SR_TARGET * 1.06 / dpi * 16) / 16); if (f <= 1.01) return false;
+  const url = (await srUpscale(img, f, onTile)).toDataURL("image/jpeg", 0.92);
+  const k = which === 2 ? "2" : "", before = src.sharp?.from || dpi;
+  if (p["img" + k] !== src.img) return false; // the photo was replaced meanwhile
+  p["artSrc" + k] = artHash(src); p["img" + k] = url; p["imgKey" + k] = uid(); p["sharp" + k] = { x: x * f, from: before };
+  return true;
+}
+// run every pending enlargement once; onStep(text) reports progress
+function srSharpenAll(onStep) {
+  if (SR.running) return SR.running;
+  SR.running = (async () => {
+    let todo = await srTodo(); if (!todo.length || !state.book.sharpen) return 0;
+    onStep?.("Loading the photo sharpener…"); await srLoad();
+    let n = 0;
+    for (const [i, j] of todo.entries()) {
+      const label = `Sharpening photo ${i + 1} of ${todo.length} to 300 DPI`;
+      onStep?.(label + "…");
+      if (await srSharpen(j, (d, t) => onStep?.(`${label}… ${Math.round(d / t * 100)}%`))) { n++; persist(); }
+    }
+    return n;
+  })().finally(() => { SR.running = null; });
+  return SR.running;
+}
+let srTimer = null;
+function scheduleSharpen(delay = 1500) {
+  clearTimeout(srTimer); if (!state.book.sharpen) return;
+  srTimer = setTimeout(async () => {
+    try { SR.state = "busy"; const n = await srSharpenAll(t => { SR.state = t; const el = document.getElementById("dpiNote"); if (el && el.dataset.busy) el.textContent = t; });
+      SR.state = ""; if (n) { toast(`Sharpened ${n} photo${n > 1 ? "s" : ""} to 300 DPI on this computer.`); renderList(); renderEditor(); schedulePreview(0); } }
+    catch (e) { SR.state = "failed: " + (e?.message || e); console.warn("Photo sharpener:", e); showEditorDpi(); }
+  }, delay);
+}
 function aiPump() {
   if (AI.main) {
     if (AI.mainBusy || !aiJobs.length) return;
@@ -807,7 +900,7 @@ function aiDims(aspect) {
 }
 function aiKey(page, aspect) {
   const [w, h] = aiDims(aspect);
-  return "draw5|" + imgHash(page.img) + "|" + [page.zoom || 1, page.ox ?? 0.5, page.oy ?? 0.5].map(v => (+v).toFixed(3)).join(",") + "|" + w + "x" + h;
+  return "draw5|" + artHash(page) + "|" + [page.zoom || 1, page.ox ?? 0.5, page.oy ?? 0.5].map(v => (+v).toFixed(3)).join(",") + "|" + w + "x" + h;
 }
 function toTensor(c) {
   const w = c.width, h = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data, n = w * h, t = new Float32Array(3 * n);
@@ -1198,7 +1291,7 @@ function rdShape(page) {
 }
 const rdFrameOf = page => page.rdFrames?.[page.rdv || 0] || null; // framing the person had set when they pressed Redraw, if any
 function rdKey(page) { const f = rdFrameOf(page);
-  return "rd3|" + imgHash(page.img) + "|" + rdShape(page) + "|" + rdLevel(page) + "|" + (page.rdv || 0) + (f ? "|" + [f.zoom, f.ox, f.oy].map(v => (+v).toFixed(2)).join(",") : ""); }
+  return "rd3|" + artHash(page) + "|" + rdShape(page) + "|" + rdLevel(page) + "|" + (page.rdv || 0) + (f ? "|" + [f.zoom, f.ox, f.oy].map(v => (+v).toFixed(2)).join(",") : ""); }
 // can this window call OpenAI? "nodesk" (browser), "denied", "prompt" (will ask), "granted"
 async function rdAccess() {
   const d = await getDesk(); if (!d?.fs || !d?.childProcess) return "nodesk";
@@ -1588,7 +1681,9 @@ function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0
 const fillName = (txt, page) => String(txt || "").replaceAll("{name}", page.name.trim() || tr().them);
 
 /* ================= page layouts ================= */
-const second = p => ({ ...p, img: p.img2, imgKey: p.imgKey2, zoom: p.zoom2 || 1, ox: p.ox2 ?? 0.5, oy: p.oy2 ?? 0.5, rdFrames: null });
+const second = p => ({ ...p, img: p.img2, imgKey: p.imgKey2, zoom: p.zoom2 || 1, ox: p.ox2 ?? 0.5, oy: p.oy2 ?? 0.5, rdFrames: null, artSrc: p.artSrc2, sharp: p.sharp2 });
+// the picture a page's drawing is made from: stays the same when the photo is only sharpened or swapped for a sharper copy
+const artHash = page => page.artSrc || imgHash(page.img);
 const isCard = p => p.kind === "recipe" || p.kind === "song";
 function colorLayout(S, page) {
   const b = state.book, nm = !!page.name.trim(), rl = !!page.relation.trim(), cp = !!page.caption.trim();
@@ -1882,19 +1977,25 @@ async function makeCoverPdf() {
 }
 const slug = () => (state.book.title || "memory-book").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "memory-book";
 function showProgress(title) { cancelExport = false; $("#progTitle").textContent = title; $("#progBar").style.width = "0%"; $("#progText").textContent = "Starting…"; $("#progress").hidden = false; }
+async function srBeforeExport() {
+  if (!state.book.sharpen) return;
+  try { await srSharpenAll(t => { $("#progText").textContent = t; }); }
+  catch (e) { toast("The photo sharpener could not run here, so photos print as they are (" + (e?.message || e) + ")."); }
+}
 async function exportInterior() {
   if (!window.jspdf) return toast("The PDF tool did not load. Check the internet connection and reopen the page.");
   showProgress("Building the interior PDF");
   try {
+    await srBeforeExport();
     const blob = await makeInteriorPdf((i, n) => { $("#progBar").style.width = (i / n * 100) + "%"; $("#progText").textContent = `Drawing page ${i + 1} of ${n} at 300 DPI…`; });
     $("#progress").hidden = true; if (blob) await saveFile(slug() + "-interior.pdf", blob); else toast("Export cancelled");
   } catch (e) { $("#progress").hidden = true; toast("Export failed: " + e.message); console.error(e); }
 }
 async function exportCover() {
   if (!window.jspdf) return toast("The PDF tool did not load. Check the internet connection and reopen the page.");
-  showProgress("Building the cover PDF"); $("#progText").textContent = "Drawing the full wrap at 300 DPI…"; $("#progBar").style.width = "40%";
-  await new Promise(r => setTimeout(r, 30));
-  try { const blob = await makeCoverPdf(); $("#progress").hidden = true; await saveFile(slug() + "-cover.pdf", blob); }
+  showProgress("Building the cover PDF");
+  try { await srBeforeExport(); $("#progText").textContent = "Drawing the full wrap at 300 DPI…"; $("#progBar").style.width = "40%"; await new Promise(r => setTimeout(r, 30));
+    const blob = await makeCoverPdf(); $("#progress").hidden = true; await saveFile(slug() + "-cover.pdf", blob); }
   catch (e) { $("#progress").hidden = true; toast("Export failed: " + e.message); console.error(e); }
 }
 
@@ -2061,14 +2162,27 @@ async function addFiles(files) {
   for (const f of files) { try { const img = await fileToDataURL(f); const p = newPage(img); state.pages.push(p); added.push(p); } catch (e) { toast(e.message); } }
   if (!added.length) return;
   ui.sel = added[0].id; persist(); renderList(); renderEditor(); syncBound(); showPageInPreview(added[0].id);
+  scheduleSharpen(3000);
   toast(`Added ${added.length} photo${added.length > 1 ? "s" : ""}. Give each one a name and caption.`);
+}
+// is b the same picture as a (for example the full-size original of a smaller copy)? same shape and a close match at 24 x 24
+async function samePicture(a, b) {
+  const load = u => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = u; });
+  const [A, B] = await Promise.all([load(a), load(b)]); if (!A || !B) return false;
+  if (Math.abs(A.naturalWidth / A.naturalHeight - B.naturalWidth / B.naturalHeight) > 0.015 * (A.naturalWidth / A.naturalHeight)) return false;
+  const g = im => { const c = makeCanvas(24, 24), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data, o = [];
+    for (let i = 0; i < d.length; i += 4) o.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); return o; };
+  const ga = g(A), gb = g(B), m = v => v.reduce((s, x) => s + x, 0) / v.length, ma = m(ga), mb = m(gb);
+  let diff = 0; for (let i = 0; i < ga.length; i++) diff += Math.abs(ga[i] - ma - (gb[i] - mb)); return diff / ga.length < 9;
 }
 $("#addPhotos").onclick = () => $("#photoFile").click();
 $("#photoFile").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 $("#replaceFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; const p = state.pages.find(x => x.id === ui.sel); if (!f || !p) return;
-  try { const img = await fileToDataURL(f);
-    if (ui.repl === 2) { p.img2 = img; p.imgKey2 = uid(); p.zoom2 = 1; p.ox2 = p.oy2 = 0.5; }
-    else { p.img = img; p.imgKey = uid(); p.sample = false; p.zoom = 1; p.ox = p.oy = 0.5; }
+  try { const img = await fileToDataURL(f), k = ui.repl === 2 ? "2" : "", old = ui.repl === 2 ? second(p) : p;
+    const same = !p.sample && old.img && await samePicture(old.img, img);
+    if (same) { p["artSrc" + k] = artHash(old); p["sharp" + k] = undefined; p["img" + k] = img; p["imgKey" + k] = uid(); toast("Same picture, sharper copy: the coloring page is kept."); }
+    else if (ui.repl === 2) { p.img2 = img; p.imgKey2 = uid(); p.zoom2 = 1; p.ox2 = p.oy2 = 0.5; p.artSrc2 = p.sharp2 = undefined; }
+    else { p.img = img; p.imgKey = uid(); p.sample = false; p.zoom = 1; p.ox = p.oy = 0.5; p.artSrc = p.sharp = undefined; }
     persist(); showEditorDpi(); renderList(); renderEditor(); schedulePreview(0); } catch (err) { toast(err.message); } };
 const drop = $("#drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
@@ -2127,22 +2241,26 @@ async function renderChecks() {
     else if (warmState.total) add(warmState.done >= warmState.total, warmState.done >= warmState.total ? `All ${warmState.total} AI drawings are finished.` : `${warmState.done} of ${warmState.total} AI drawings are finished. You can export now; it waits for the rest.`, null, true);
   }
   el.innerHTML = `<h3>Ready to publish?</h3><ul class="checks">${items.join("")}</ul>`;
-  const low = []; for (const p of P) { const d = await photoDpi(p); if (d != null && d < 150) low.push(p); }
+  const low = []; let lowest = 999; for (const p of P) { if (p.sample) continue; const d = await photoDpi(p); if (d != null && d < SR_TARGET) { low.push(p); lowest = Math.min(lowest, d); } }
   if (!el.isConnected) return;
-  el.querySelector(".checks").insertAdjacentHTML("beforeend", `<li class="${low.length ? "warn" : "ok"}"><span class="ic" aria-hidden="true">${low.length ? "!" : "✓"}</span><span>${low.length ? `${low.length} photo${low.length > 1 ? "s are" : " is"} too small to print sharply. Use a larger original or rescan at 600 DPI.${go(low[0])}` : "Every photo is large enough to print sharply."}</span></li>`);
+  const lowText = !low.length ? "Every photo prints at 300 DPI or better." : state.book.sharpen
+    ? `${low.length} photo${low.length > 1 ? "s print" : " prints"} under 300 DPI (lowest about ${lowest}). The app sharpens ${low.length > 1 ? "them" : "it"} to 300 DPI on this computer before export; the coloring pages stay as they are.`
+    : `${low.length} photo${low.length > 1 ? "s print" : " prints"} under 300 DPI (lowest about ${lowest}). Turn on "Sharpen photos to 300 DPI" in Book settings, or use the full-size originals.`;
+  el.querySelector(".checks").insertAdjacentHTML("beforeend", `<li class="${!low.length ? "ok" : state.book.sharpen ? "info" : "warn"}"><span class="ic" aria-hidden="true">${!low.length ? "✓" : state.book.sharpen ? "i" : "!"}</span><span>${lowText}${low.length ? ` <button class="btn small" data-goto="${esc(low[0].id)}">Show</button>` : ""}</span></li>`);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (!b) return; ui.sel = b.dataset.goto; setTab("pages"); renderList(); renderEditor(); syncBound(); showPageInPreview(ui.sel); });
 // Effective print resolution of a photo in its largest box (the coloring frame).
-async function photoDpi(page) {
+async function photoDpis(page) {
   const out = [];
   const D = pageDims(), S = safeRect(1, buildSeq().length, D), L = colorLayout(S, page);
-  for (const B of L.boxes) {
+  for (const [i, B] of L.boxes.entries()) {
     const img = await getImg(B.src); if (!img) continue;
     const w = B.w - 0.2, h = B.h - 0.2, s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (B.src.zoom || 1);
-    out.push(Math.round(1 / s));
+    out.push({ which: B.src === page ? 1 : 2, dpi: Math.round(1 / s) });
   }
-  return out.length ? Math.min(...out) : null;
+  return out;
 }
+async function photoDpi(page) { const o = await photoDpis(page); return o.length ? Math.min(...o.map(v => v.dpi)) : null; }
 const dpiNote = d => d == null ? "" : d >= 220 ? `Photo prints at about ${d} DPI. Sharp.` : d >= 150 ? `Photo prints at about ${d} DPI. The coloring lines will be fine; the photo page may look a little soft.` : `Photo prints at only about ${d} DPI and will look blurry. Rescan the original at 600 DPI, or zoom back to 1 if you zoomed in.`;
 async function checkPhotos() {
   const low = [];
@@ -2152,7 +2270,11 @@ async function checkPhotos() {
 async function showEditorDpi() {
   const p = state.pages.find(x => x.id === ui.sel), el = $("#dpiNote"); if (!p || !el) return;
   const d = await photoDpi(p); if (!el.isConnected) return;
-  el.textContent = dpiNote(d); el.className = "hint " + (d != null && d < 150 ? "res-warn" : "res-ok");
+  const sh = p.sharp || p.sharp2, can = d != null && d < SR_TARGET && (p.sharp?.x || 1) < SR_MAX - 0.01;
+  delete el.dataset.busy;
+  if (d != null && d >= SR_TARGET) { el.textContent = `Photo prints at about ${d} DPI. Sharp.` + (sh ? ` Sharpened on this computer from ${sh.from} DPI; the coloring page is unchanged.` : ""); el.className = "hint res-ok"; return; }
+  if (can && state.book.sharpen && !String(SR.state).startsWith("failed")) { el.dataset.busy = 1; el.textContent = SR.state && SR.state !== "busy" ? SR.state : `Photo is about ${d} DPI. The app is sharpening it to 300 DPI on this computer (about a minute). The coloring page stays as it is.`; el.className = "hint res-ok"; scheduleSharpen(300); return; }
+  el.textContent = dpiNote(d) + (String(SR.state).startsWith("failed") ? ` The sharpener could not run here (${SR.state.slice(8)}).` : ""); el.className = "hint " + (d != null && d < 150 ? "res-warn" : "res-ok");
 }
 function listingKit() {
   const b = state.book, kinds = new Set(state.pages.map(p => p.kind));
@@ -2220,7 +2342,7 @@ async function importDrawings(obj) { const dr = obj?.drawings; if (!dr || typeof
   return n; }
 $("#openProj").onclick = () => $("#projFile").click();
 $("#projFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try { const obj = JSON.parse(await f.text()); state = loadInto(obj); delete state.drawings; await importDrawings(obj); ui.sel = state.pages[0]?.id || null; ui.spread = 0; persist(); refreshAll(); toast("Opened " + f.name); }
+  try { const obj = JSON.parse(await f.text()); state = loadInto(obj); delete state.drawings; await importDrawings(obj); ui.sel = state.pages[0]?.id || null; ui.spread = 0; persist(); refreshAll(); scheduleSharpen(3000); toast("Opened " + f.name); }
   catch (err) { toast(err.message || "That file could not be opened."); } };
 let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3200); }
 function refreshAll() { syncBound(); renderList(); renderEditor(); if (ui.tab === "export") renderSpecs(); schedulePreview(0); }
@@ -2278,6 +2400,6 @@ function addSamples() {
   try { await Promise.race([Promise.all(["900 40px Fraunces", "600 40px Fraunces", "700 20px \"Atkinson Hyperlegible\"", "400 20px \"Atkinson Hyperlegible\""].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
   await rdRefresh().catch(() => {});
-  scheduleWarm(1200);
+  scheduleWarm(1200); scheduleSharpen(5000);
 })();
 </script>

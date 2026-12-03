@@ -1,4 +1,4 @@
-/* Memory Lane Coloring Studio drawing worker: runs the ONNX models off the main thread so the app stays responsive. */
+/* Memory Lane Coloring Studio worker: runs the ONNX models (line drawing, faces, photo sharpening) off the main thread so the app stays responsive. */
 self.importScripts("ort.wasm.min.js");
 ort.env.logLevel = "error"; ort.env.wasm.numThreads = 1; ort.env.wasm.simd = true; ort.env.wasm.proxy = false;
 ort.env.wasm.wasmPaths = new URL("./", self.location.href).href;
@@ -6,7 +6,7 @@ const S = {}, opts = { executionProviders: ["wasm"], graphOptimizationLevel: "al
 self.onmessage = async (e) => {
   const m = e.data;
   if (m.type === "init") {
-    try { S.draw = await ort.InferenceSession.create(m.draw, opts); S.face = await ort.InferenceSession.create(m.face, opts); S.seg = await ort.InferenceSession.create(m.seg, opts); self.postMessage({ type: "ready" }); }
+    try { for (const [k, bytes] of Object.entries(m.models || {})) S[k] = await ort.InferenceSession.create(bytes, opts); self.postMessage({ type: "ready" }); }
     catch (err) { self.postMessage({ type: "initError", error: String((err && err.message) || err) }); }
     return;
   }
