@@ -155,6 +155,13 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
         <p class="hint">Changes the words the book prints for you: title page, caregiver guide, labels and suggested conversation starters. Names and captions you type stay as written.</p>
       </div>
       <div class="group">
+        <h3>Drawing style</h3>
+        <label class="field"><span>How photos become coloring pages</span><select id="b-engine" data-k="book.engine">
+          <option value="ai">AI line drawing (recommended, best for faces)</option>
+          <option value="classic">Classic edge tracing</option></select></label>
+        <p class="hint" id="aiStatus">The AI drawing model loads the first time a page is drawn.</p>
+      </div>
+      <div class="group">
         <h3>Made for their stage</h3>
         <div class="chips" id="stageChips"></div>
         <p class="hint" id="stageHint"></p>
@@ -257,6 +264,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js"></script>
 <script>
 "use strict";
 /* ================= constants ================= */
@@ -381,7 +389,7 @@ function defaultState() {
   return {
     v: 1,
     book: { title: "Memories of Home", subtitle: "A gentle coloring book of the people and places I love", forName: "Grandma Rose", fromName: "your loving family",
-      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en",
+      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en", engine: "ai",
       extras: { title: true, guide: true, family: true, colortest: true } },
     cover: { theme: "sage", photoId: "", style: "split", blurb: LANG.en.blurb },
     pages: []
@@ -678,29 +686,101 @@ function lineFields(id, w, h, p) {
 }
 const WORK = 1100;
 const fieldCache = new Map();
-async function lineArtCanvas(page, wpx, hpx, useCache) {
-  wpx = Math.max(8, Math.round(wpx)); hpx = Math.max(8, Math.round(hpx));
-  const aspect = wpx / hpx, ww = aspect >= 1 ? WORK : Math.round(WORK * aspect), wh = aspect >= 1 ? Math.round(WORK / aspect) : WORK;
-  const key = [page.imgKey, JSON.stringify(page.art), page.zoom, page.ox, page.oy, ww, wh].join("|");
-  let F = fieldCache.get(key);
-  if (!F) {
+const cacheSet = (m, k, v, max) => { m.set(k, v); while (m.size > max) m.delete(m.keys().next().value); };
+
+/* ---------- AI line drawing (Informative Drawings "contour" model, MIT license) ----------
+   Runs on this computer with ONNX Runtime; the photo never leaves the device. */
+const AI = { session: null, promise: null, failed: false, note: "" };
+const AI_PARTS = ["ai/contour-1.bin", "ai/contour-2.bin"];
+function setAINote(t) { AI.note = t; const el = document.getElementById("aiStatus"); if (el) el.textContent = t; }
+function loadAI() {
+  if (AI.session) return Promise.resolve(AI.session);
+  if (AI.promise) return AI.promise;
+  AI.promise = (async () => {
+    if (!window.ort) throw new Error("the AI runtime did not load");
+    if (location.protocol === "file:") throw new Error("AI drawing needs the published app, not a file opened from disk");
+    ort.env.wasm.numThreads = 1; ort.env.wasm.simd = true; ort.env.wasm.proxy = false;
+    ort.env.wasm.wasmPaths = new URL("ai/", location.href).href;
+    const bufs = []; let got = 0;
+    for (const p of AI_PARTS) {
+      const r = await fetch(p); if (!r.ok) throw new Error("model file missing (" + r.status + ")");
+      const reader = r.body.getReader();
+      for (;;) { const { done, value } = await reader.read(); if (done) break; bufs.push(value); got += value.length; setAINote(`Loading the drawing model… ${(got / 1048576).toFixed(1)} of 16.4 MB`); }
+    }
+    const all = new Uint8Array(got); let o = 0; for (const b of bufs) { all.set(b, o); o += b.length; }
+    setAINote("Starting the drawing model…");
+    const s = await ort.InferenceSession.create(all, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    AI.session = s; setAINote("AI line drawing is ready. It runs on this computer; photos are never uploaded.");
+    return s;
+  })().catch(e => { AI.failed = true; AI.promise = null;
+    setAINote("AI drawing is unavailable here (" + (e?.message || e) + "). Pages use classic tracing instead.");
+    throw e; });
+  return AI.promise;
+}
+let aiQueue = Promise.resolve();
+function aiRun(session, tensor) {
+  const p = aiQueue.then(() => session.run({ [session.inputNames[0]]: tensor }));
+  aiQueue = p.catch(() => {});
+  return p.then(r => r[session.outputNames[0]]);
+}
+const aiRawCache = new Map();
+// Simplify sets the size the model draws at: smaller drawing = fewer, bolder lines.
+function aiDims(aspect, simplify) {
+  const long = Math.max(320, Math.min(1024, Math.round(1500 / Math.max(1, simplify) / 8) * 8));
+  return aspect >= 1 ? [long, Math.max(64, Math.round(long / aspect / 8) * 8)] : [Math.max(64, Math.round(long * aspect / 8) * 8), long];
+}
+async function aiField(page, aspect) {
+  const p = page.art, [iw, ih] = aiDims(aspect, p.simplify);
+  const rk = [page.imgKey, page.zoom, page.ox, page.oy, iw, ih].join("|"), fk = "ai|" + rk + "|" + p.detail + "|" + p.thick + "|" + p.cleanup;
+  if (fieldCache.has(fk)) return fieldCache.get(fk);
+  let raw = aiRawCache.get(rk);
+  if (!raw) {
     const img = await getImg(page); if (!img) return null;
-    const c = makeCanvas(ww, wh), x = c.getContext("2d", { willReadFrequently: true });
-    x.fillStyle = "#fff"; x.fillRect(0, 0, ww, wh); drawCrop(x, img, page, 0, 0, ww, wh);
-    F = lineFields(x.getImageData(0, 0, ww, wh), ww, wh, page.art);
-    fieldCache.set(key, F); if (fieldCache.size > 8) fieldCache.delete(fieldCache.keys().next().value);
+    const session = await loadAI();
+    const c = makeCanvas(iw, ih), x = c.getContext("2d", { willReadFrequently: true });
+    x.fillStyle = "#fff"; x.fillRect(0, 0, iw, ih); drawCrop(x, img, page, 0, 0, iw, ih);
+    const d = x.getImageData(0, 0, iw, ih).data, n = iw * ih, inp = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) { inp[i] = d[i * 4] / 255; inp[n + i] = d[i * 4 + 1] / 255; inp[2 * n + i] = d[i * 4 + 2] / 255; }
+    const note = document.getElementById("stageNote"); if (note && $("#progress").hidden) note.textContent = `Drawing ${page.name || "this photo"} with AI… the first time takes a few seconds, then it is saved.`;
+    const out = await aiRun(session, new ort.Tensor("float32", inp, [1, 3, ih, iw]));
+    raw = new Float32Array(out.data); cacheSet(aiRawCache, rk, raw, 40);
   }
+  const n = iw * ih, Lw = Math.max(iw, ih) / 1000, thr = 0.3 + p.detail / 100 * 0.45, m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) m[i] = raw[i] < thr ? 1 : 0;
+  removeSmall(m, iw, ih, Math.round(p.cleanup * Lw * Lw * 0.6) + 4);
+  const F = { w: iw, h: ih, dR: distField(m, iw, ih), dD: null, rR: Math.max(0.5, p.thick * Lw * 0.6), rD: 0 };
+  cacheSet(fieldCache, fk, F, 12);
+  return F;
+}
+async function classicField(page, aspect) {
+  const ww = aspect >= 1 ? WORK : Math.round(WORK * aspect), wh = aspect >= 1 ? Math.round(WORK / aspect) : WORK;
+  const key = ["cl", page.imgKey, JSON.stringify(page.art), page.zoom, page.ox, page.oy, ww, wh].join("|");
+  if (fieldCache.has(key)) return fieldCache.get(key);
+  const img = await getImg(page); if (!img) return null;
+  const c = makeCanvas(ww, wh), x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = "#fff"; x.fillRect(0, 0, ww, wh); drawCrop(x, img, page, 0, 0, ww, wh);
+  const F = lineFields(x.getImageData(0, 0, ww, wh), ww, wh, page.art);
+  cacheSet(fieldCache, key, F, 12);
+  return F;
+}
+async function lineArtCanvas(page, wpx, hpx) {
+  wpx = Math.max(8, Math.round(wpx)); hpx = Math.max(8, Math.round(hpx));
+  const aspect = wpx / hpx; let F = null;
+  if (state.book.engine !== "classic" && !AI.failed) { try { F = await aiField(page, aspect); } catch (e) { console.warn("AI drawing failed", e); } }
+  if (!F) F = await classicField(page, aspect);
+  if (!F) return null;
   // sample the distance fields at the output size: smooth, anti-aliased lines at any resolution
   const out = makeCanvas(wpx, hpx), ox = out.getContext("2d"), od = ox.createImageData(wpx, hpx), D = od.data;
-  const sx = F.w / wpx, sy = F.h / hpx, rR = F.rR / sx, rD = F.rD / sx, W = F.w, H = F.h;
+  const sx = F.w / wpx, sy = F.h / hpx, rR = F.rR / sx, rD = F.rD / sx, W = F.w, H = F.h, dD = F.dD;
   for (let y = 0; y < hpx; y++) {
     const fy = Math.min(H - 1, Math.max(0, (y + 0.5) * sy - 0.5)), y0 = fy | 0, y1 = Math.min(H - 1, y0 + 1), ty = fy - y0;
     for (let x = 0; x < wpx; x++) {
       const fx = Math.min(W - 1, Math.max(0, (x + 0.5) * sx - 0.5)), x0 = fx | 0, x1 = Math.min(W - 1, x0 + 1), tx = fx - x0;
       const i00 = y0 * W + x0, i01 = y0 * W + x1, i10 = y1 * W + x0, i11 = y1 * W + x1;
       const a = (1 - ty) * ((1 - tx) * F.dR[i00] + tx * F.dR[i01]) + ty * ((1 - tx) * F.dR[i10] + tx * F.dR[i11]);
-      const b = (1 - ty) * ((1 - tx) * F.dD[i00] + tx * F.dD[i01]) + ty * ((1 - tx) * F.dD[i10] + tx * F.dD[i11]);
-      let al = Math.max(rR + 0.5 - a / sx, rD + 0.5 - b / sx); al = al <= 0 ? 0 : al >= 1 ? 1 : al;
+      let al = rR + 0.5 - a / sx;
+      if (dD) { const b = (1 - ty) * ((1 - tx) * dD[i00] + tx * dD[i01]) + ty * ((1 - tx) * dD[i10] + tx * dD[i11]); al = Math.max(al, rD + 0.5 - b / sx); }
+      al = al <= 0 ? 0 : al >= 1 ? 1 : al;
       const v = 255 - Math.round(al * 255), o = (y * wpx + x) * 4; D[o] = D[o + 1] = D[o + 2] = v; D[o + 3] = 255;
     }
   }
@@ -1205,7 +1285,7 @@ function renderEditor() {
     <h3>Coloring lines</h3>
     <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
     ${slider("detail", "Detail", 0, 100, 1, a.detail)}${slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify)}${slider("levels", "Shapes", 0, 6, 1, a.levels)}${slider("thick", "Line weight", 1, 9, 0.5, a.thick)}${slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)}
-    <p class="hint">Detail keeps faces readable (eyes, mouth). Clean up removes short squiggles from grass, fur and fabric. Shapes adds outlines around big light and dark areas; leave it at 0 for portraits.</p>
+    <p class="hint">Detail keeps faces readable (eyes, mouth). Clean up removes short squiggles from grass, fur and fabric. Shapes (classic tracing only) adds outlines around big light and dark areas.</p>
   </div>
   <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
   showEditorDpi();
@@ -1412,7 +1492,7 @@ function addSamples() {
   if (idb.db) { const raw = await idb.get("project"); if (raw) { try { state = loadInto(JSON.parse(raw)); restored = true; } catch (e) { } } }
   if (!restored) addSamples();
   ui.sel = state.pages[0]?.id || null;
-  syncBound(); renderList(); renderEditor();
+  syncBound(); renderList(); renderEditor(); if (AI.note) setAINote(AI.note);
   try { await Promise.race([Promise.all(["900 40px Fraunces", "600 40px Fraunces", "700 20px \"Atkinson Hyperlegible\"", "400 20px \"Atkinson Hyperlegible\""].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
 })();

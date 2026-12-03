@@ -1,0 +1,6 @@
+contour-1.bin + contour-2.bin, joined in order, form the "contour style" generator from
+"Learning to generate line drawings that convey geometry and semantics" (Chan, Durand, Isola, CVPR 2022),
+https://github.com/carolineec/informative-drawings, exported to ONNX (huggingface.co/ipsilondev/informative-drawings-onnx).
+Released under the MIT License, Copyright (c) 2022 Caroline Chan.
+
+ort-wasm-simd.wasm is from onnxruntime-web 1.17.3, MIT License, Copyright (c) Microsoft Corporation.
