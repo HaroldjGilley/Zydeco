@@ -1,4 +1,4 @@
-contour-1.bin + contour-2.bin, joined in order, form the "contour style" generator from
+contour-1.wasm + contour-2.wasm (raw ONNX bytes, not WebAssembly; named .wasm so the artifact host serves them), joined in order, form the "contour style" generator from
 "Learning to generate line drawings that convey geometry and semantics" (Chan, Durand, Isola, CVPR 2022),
 https://github.com/carolineec/informative-drawings, exported to ONNX (huggingface.co/ipsilondev/informative-drawings-onnx).
 Released under the MIT License, Copyright (c) 2022 Caroline Chan.

@@ -263,8 +263,9 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>if(!window.jspdf)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
+<script src="ai/ort.wasm.min.js"></script>
 <script>
 "use strict";
 /* ================= constants ================= */
@@ -691,12 +692,14 @@ const cacheSet = (m, k, v, max) => { m.set(k, v); while (m.size > max) m.delete(
 /* ---------- AI line drawing (Informative Drawings "contour" model, MIT license) ----------
    Runs on this computer with ONNX Runtime; the photo never leaves the device. */
 const AI = { session: null, promise: null, failed: false, note: "" };
-const AI_PARTS = ["ai/contour-1.bin", "ai/contour-2.bin"];
+const AI_PARTS = ["ai/contour-1.wasm", "ai/contour-2.wasm"];
 function setAINote(t) { AI.note = t; const el = document.getElementById("aiStatus"); if (el) el.textContent = t; }
 function loadAI() {
   if (AI.session) return Promise.resolve(AI.session);
   if (AI.promise) return AI.promise;
   AI.promise = (async () => {
+    if (!window.ort) await new Promise((ok, no) => { const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
     if (!window.ort) throw new Error("the AI runtime did not load");
     if (location.protocol === "file:") throw new Error("AI drawing needs the published app, not a file opened from disk");
     ort.env.wasm.numThreads = 1; ort.env.wasm.simd = true; ort.env.wasm.proxy = false;
