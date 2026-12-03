@@ -40,3 +40,11 @@ Built-in line drawing (free; photos never leave the computer):
 - Strokes are redrawn with a round pen at an exact printed width (0.9 / 1.2 / 1.5 mm by stage; adjustable per page).
 - Drawing runs in background workers (`ai/worker.js`) and every finished drawing is kept in the browser's storage, so each photo is drawn once.
 - The Export tab's "Ready to publish?" checklist flags unnamed pages, blurry photos, duplicates, samples and unfinished drawings.
+
+Photo sharpener (every photo prints at 300 DPI or better):
+- Any photo that would print under 300 DPI is enlarged once on the person's computer with Real-ESRGAN general x4v3
+  (`ai/sharpen.wasm`, BSD-3-Clause, converted to ONNX), up to 4x, with a quarter of the plain enlargement mixed back so skin keeps its texture.
+  The enlarged photo is kept in the project, so it is never redone. It runs in the background after photos are added, and export finishes any still pending.
+- Each page remembers the picture its coloring page was drawn from (`artSrc`), so sharpening a photo, or replacing it with a sharper copy
+  of the same picture, keeps the drawing: nothing is redrawn and nothing is charged again.
+- Added photos keep up to 7000 px on the long side. The setting is "Sharpen photos to 300 DPI" under Print setup (on by default).

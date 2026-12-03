@@ -2273,7 +2273,7 @@ async function showEditorDpi() {
   const sh = p.sharp || p.sharp2, can = d != null && d < SR_TARGET && (p.sharp?.x || 1) < SR_MAX - 0.01;
   delete el.dataset.busy;
   if (d != null && d >= SR_TARGET) { el.textContent = `Photo prints at about ${d} DPI. Sharp.` + (sh ? ` Sharpened on this computer from ${sh.from} DPI; the coloring page is unchanged.` : ""); el.className = "hint res-ok"; return; }
-  if (can && state.book.sharpen && !String(SR.state).startsWith("failed")) { el.dataset.busy = 1; el.textContent = SR.state && SR.state !== "busy" ? SR.state : `Photo is about ${d} DPI. The app is sharpening it to 300 DPI on this computer (about a minute). The coloring page stays as it is.`; el.className = "hint res-ok"; scheduleSharpen(300); return; }
+  if (can && state.book.sharpen && !String(SR.state).startsWith("failed")) { el.dataset.busy = 1; el.textContent = SR.state && SR.state !== "busy" ? SR.state : `Photo is about ${d} DPI. The app is sharpening it to 300 DPI on this computer (a few minutes, once). You can keep working. The coloring page stays as it is.`; el.className = "hint res-ok"; scheduleSharpen(300); return; }
   el.textContent = dpiNote(d) + (String(SR.state).startsWith("failed") ? ` The sharpener could not run here (${SR.state.slice(8)}).` : ""); el.className = "hint " + (d != null && d < 150 ? "res-warn" : "res-ok");
 }
 function listingKit() {
