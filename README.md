@@ -15,3 +15,11 @@ Matching channels are listed with their thumbnail, name, and description — cli
 `memory-coloring-studio.html` builds personal memory coloring books for people living with dementia or Alzheimer's,
 from family photos of people, homes, pets and places. It outputs a KDP-ready interior PDF and full-wrap cover PDF at 300 DPI.
 Photos never leave the computer. Open the file in Chrome or Edge, or install the published artifact as a desktop app.
+
+How photos become coloring pages (AI line drawing, the default):
+- The Informative Drawings "anime style" model (`ai/drawing.wasm`, MIT) draws the scene, after automatic tone correction for dark or faded prints.
+- The UltraFace face detector (`ai/faces.wasm`, Apache-2.0) finds every face; each is redrawn from a close-up and blended in, so faces stay recognizable.
+- Lines are cleaned (hysteresis, speck removal, texture thinning for fur and grass, background simplification around people),
+  reduced to centre lines and redrawn with a round pen at exact printed widths (outlines 0.22 mm per "Outline weight" step).
+- Drawing runs in background workers (`ai/worker.js`) and every finished drawing is kept in the browser's storage, so each photo is drawn once.
+- The Export tab's "Ready to publish?" checklist flags unnamed pages, blurry photos, duplicates, samples and unfinished drawings.

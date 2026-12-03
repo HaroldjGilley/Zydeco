@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Memory Lane Coloring Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,6 +75,15 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 .pitem .kd { font-size: 12.5px; color: var(--muted) }
 .pitem .ops { display: flex; gap: 3px }
 .pitem .ops button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; padding: 0 }
+.drawstat { font-size: 12px; font-weight: 600; color: var(--muted, #666); padding: 3px 9px; border-radius: 999px; background: rgba(91,63,140,.09) }
+.drawstat.busy::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #5b3f8c; animation: pulse 1.2s ease-in-out infinite }
+@keyframes pulse { 50% { opacity: .25 } }
+@media (prefers-reduced-motion: reduce) { .drawstat.busy::before { animation: none } }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 14px; line-height: 1.4 }
+.checks .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700 }
+.checks .ok .ic { background: #dff3e6; color: #1d6b3a } .checks .warn .ic { background: var(--warn-bg); color: var(--warn) } .checks .info .ic { background: var(--sunk); color: var(--muted) }
+.checks .btn.small { margin-left: 6px; padding: 2px 10px }
 .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); margin-left: 6px; vertical-align: 1px }
 .note { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; margin: 0 }
 .note.ok { background: var(--accent-soft); color: var(--ink) }
@@ -209,6 +219,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
     </section>
 
     <section class="tab" id="tab-export" hidden>
+      <div class="group" id="checks"></div>
       <div id="specs"></div>
       <div style="display:grid;gap:8px">
         <button class="btn primary" id="exportInterior">Export interior PDF</button>
@@ -240,6 +251,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
       </div>
       <div class="pager" id="pager">
         <button class="btn small" id="prev" aria-label="Previous pages">‹ Prev</button>
+        <span class="drawstat" id="drawStatus" hidden></span>
         <span id="pageLabel">Pages</span>
         <button class="btn small" id="next" aria-label="Next pages">Next ›</button>
         <button class="btn small" id="testPrint" title="Save the pages shown as 300 DPI PNG files to print at home">Test print (PNG)</button>
@@ -289,9 +301,9 @@ const PAPERS = {
   "prem-color": { f: 0.002347, label: "Premium color ink, white paper", color: true }
 };
 const STAGES = {
-  early: { label: "Early stage", hint: "More detail and thinner lines, for someone who still enjoys a challenge.", art: { detail: 40, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 60 } },
-  middle: { label: "Middle stage", hint: "Bold outlines and fewer, larger shapes. A good default.", art: { detail: 30, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 110 } },
-  late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 20, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 140 } }
+  early: { label: "Early stage", hint: "More detail and thinner lines, for someone who still enjoys a challenge.", art: { detail: 42, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 50, face: 70, bg: 25, simpAI: 1.2 } },
+  middle: { label: "Middle stage", hint: "Bold outlines and fewer, larger shapes. A good default.", art: { detail: 32, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 90, face: 62, bg: 50, simpAI: 1.5 } },
+  late: { label: "Later stage", hint: "Very thick lines and only the biggest shapes, easy to see and easy to fill.", art: { detail: 22, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 130, face: 52, bg: 60, simpAI: 1.85 } }
 };
 const KINDS = {
   person: { label: "Person", ph: ["Mary", "Your daughter"], prompts: {
@@ -404,7 +416,7 @@ function setPath(obj, path, val) { const ks = path.split("."); const last = ks.p
 function newPage(img, kind = "person") {
   return { id: uid(), kind, name: "", relation: "", caption: "", prompts: "", img, imgKey: uid(), zoom: 1, ox: 0.5, oy: 0.5,
     details: "", img2: null, imgKey2: uid(), zoom2: 1, ox2: 0.5, oy2: 0.5, label1: "", label2: "",
-    art: { ...STAGES[state.book.stage].art }, artV: 2, sample: false };
+    art: { ...STAGES[state.book.stage].art }, artV: 3, sample: false };
 }
 
 /* ================= persistence ================= */
@@ -413,15 +425,21 @@ const idb = {
   open() { return new Promise(res => { try { const r = indexedDB.open("memory-lane-studio", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(this.db = r.result); r.onerror = () => res(null); } catch (e) { res(null); } }); },
   get(k) { return new Promise(res => { try { const t = this.db.transaction("kv").objectStore("kv").get(k); t.onsuccess = () => res(t.result); t.onerror = () => res(null); } catch (e) { res(null); } }); },
-  set(k, v) { return new Promise(res => { try { const t = this.db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } }); }
+  set(k, v) { return new Promise(res => { try { const t = this.db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } }); },
+  del(k) { return new Promise(res => { try { const t = this.db.transaction("kv", "readwrite"); t.objectStore("kv").delete(k); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } }); },
+  // finished AI drawings are kept so a photo is only ever drawn once; the oldest are dropped past 300
+  _q: Promise.resolve(),
+  put(k, v) { this._q = this._q.then(() => this._put(k, v)).catch(() => {}); return this._q; },
+  async _put(k, v) { if (!this.db) return; const idx = (await this.get("drawIndex")) || []; const i = idx.indexOf(k); if (i >= 0) idx.splice(i, 1); idx.push(k);
+    while (idx.length > 300) await this.del(idx.shift()); await this.set(k, v); await this.set("drawIndex", idx); }
 };
 let saveTimer;
-function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (idb.db) idb.set("project", JSON.stringify(state)); }, 900); }
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (idb.db) idb.set("project", JSON.stringify(state)); }, 900); if (typeof scheduleWarm === "function") scheduleWarm(); }
 function loadInto(obj) {
   const d = defaultState();
   if (!obj || typeof obj !== "object" || !Array.isArray(obj.pages)) throw new Error("This file is not a Memory Lane project.");
   const s = { ...d, ...obj, book: { ...d.book, ...(obj.book || {}), extras: { ...d.book.extras, ...(obj.book?.extras || {}) } }, cover: { ...d.cover, ...(obj.cover || {}) } };
-  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 2 ? { ...STAGES.middle.art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 2, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
+  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 3 ? { ...STAGES.middle.art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 3, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
   return s;
 }
 
@@ -689,70 +707,282 @@ const WORK = 1100;
 const fieldCache = new Map();
 const cacheSet = (m, k, v, max) => { m.set(k, v); while (m.size > max) m.delete(m.keys().next().value); };
 
-/* ---------- AI line drawing (Informative Drawings "contour" model, MIT license) ----------
-   Runs on this computer with ONNX Runtime; the photo never leaves the device. */
-const AI = { session: null, promise: null, failed: false, note: "" };
-const AI_PARTS = ["ai/contour-1.wasm", "ai/contour-2.wasm"];
+/* ---------- AI line drawing ----------
+   Lines: Informative Drawings, anime style (Chan et al., CVPR 2022, MIT license).
+   Faces: UltraFace RFB-640 (Apache-2.0). Each face found is redrawn from a close-up so it stays recognizable.
+   Everything runs on this computer with ONNX Runtime, in background workers; photos never leave the device. */
+const AI = { ready: null, failed: false, note: "", pool: [], main: null, mainBusy: false };
+const AI_MODELS = { draw: { url: "ai/drawing.wasm", input: "image" }, face: { url: "ai/faces.wasm", input: "input" } };
+const AI_MB = 9.7;
 function setAINote(t) { AI.note = t; const el = document.getElementById("aiStatus"); if (el) el.textContent = t; }
+async function fetchBytes(url, onBytes) {
+  const r = await fetch(url); if (!r.ok) throw new Error("model file missing (" + r.status + ")");
+  const reader = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; onBytes(value.length); }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  return all;
+}
+function startWorker(bytes) {
+  return new Promise((ok, no) => {
+    let w; try { w = new Worker(new URL("ai/worker.js", location.href).href); } catch (e) { return no(e); }
+    const W = { w, busy: false, job: null, seq: 0 }, t = setTimeout(() => { w.terminate(); no(new Error("worker did not start")); }, 90000);
+    w.onerror = e => { clearTimeout(t); e.preventDefault?.(); if (W.job) { W.job.rej(new Error("drawing worker stopped")); W.job = null; } W.dead = true; no(new Error(e.message || "worker error")); };
+    w.onmessage = e => { const m = e.data;
+      if (m.type === "ready") { clearTimeout(t); ok(W); return; }
+      if (m.type === "initError") { clearTimeout(t); w.terminate(); no(new Error(m.error)); return; }
+      const j = W.job; W.job = null; W.busy = false;
+      if (j) { if (m.type === "done") j.res(m.outs); else j.rej(new Error(m.error)); }
+      aiPump(); };
+    w.postMessage({ type: "init", draw: bytes.draw.slice(), face: bytes.face.slice() });
+  });
+}
 function loadAI() {
-  if (AI.session) return Promise.resolve(AI.session);
-  if (AI.promise) return AI.promise;
-  AI.promise = (async () => {
+  if (AI.ready) return AI.ready;
+  AI.ready = (async () => {
+    if (location.protocol === "file:") throw new Error("AI drawing needs the installed or published app, not a file opened from disk");
     if (!window.ort) await new Promise((ok, no) => { const sc = document.createElement("script");
       sc.src = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
     if (!window.ort) throw new Error("the AI runtime did not load");
-    if (location.protocol === "file:") throw new Error("AI drawing needs the published app, not a file opened from disk");
-    ort.env.wasm.numThreads = 1; ort.env.wasm.simd = true; ort.env.wasm.proxy = false;
-    ort.env.wasm.wasmPaths = new URL("ai/", location.href).href;
-    const bufs = []; let got = 0;
-    for (const p of AI_PARTS) {
-      const r = await fetch(p); if (!r.ok) throw new Error("model file missing (" + r.status + ")");
-      const reader = r.body.getReader();
-      for (;;) { const { done, value } = await reader.read(); if (done) break; bufs.push(value); got += value.length; setAINote(`Loading the drawing model… ${(got / 1048576).toFixed(1)} of 16.4 MB`); }
+    let got = 0; const bytes = {};
+    for (const [k, m] of Object.entries(AI_MODELS)) bytes[k] = await fetchBytes(m.url, n => { got += n; setAINote(`Loading the drawing tools… ${(got / 1048576).toFixed(1)} of ${AI_MB} MB (first time only)`); });
+    setAINote("Starting the drawing tools…");
+    const n = Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+    let pool = [];
+    try { pool = await Promise.all(Array.from({ length: n }, () => startWorker(bytes))); }
+    catch (e) { console.warn("Background drawing unavailable, drawing on the main thread:", e); pool.forEach(W => W.w.terminate()); pool = []; }
+    if (!pool.length) {
+      ort.env.logLevel = "error"; ort.env.wasm.numThreads = 1; ort.env.wasm.simd = true; ort.env.wasm.proxy = false; ort.env.wasm.wasmPaths = new URL("ai/", location.href).href;
+      const o = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+      AI.main = { draw: await ort.InferenceSession.create(bytes.draw, o), face: await ort.InferenceSession.create(bytes.face, o) };
     }
-    const all = new Uint8Array(got); let o = 0; for (const b of bufs) { all.set(b, o); o += b.length; }
-    setAINote("Starting the drawing model…");
-    const s = await ort.InferenceSession.create(all, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
-    AI.session = s; setAINote("AI line drawing is ready. It runs on this computer; photos are never uploaded.");
-    return s;
-  })().catch(e => { AI.failed = true; AI.promise = null;
+    AI.pool = pool;
+    setAINote("AI line drawing is ready. It runs on this computer; photos are never uploaded.");
+    return true;
+  })().catch(e => { AI.failed = true;
     setAINote("AI drawing is unavailable here (" + (e?.message || e) + "). Pages use classic tracing instead.");
     throw e; });
-  return AI.promise;
+  return AI.ready;
 }
-let aiQueue = Promise.resolve();
-function aiRun(session, tensor) {
-  const p = aiQueue.then(() => session.run({ [session.inputNames[0]]: tensor }));
-  aiQueue = p.catch(() => {});
-  return p.then(r => r[session.outputNames[0]]);
+const aiJobs = [];
+function aiRun(model, data, dims) { return new Promise((res, rej) => { aiJobs.push({ model, data, dims, res, rej }); aiPump(); }); }
+function aiPump() {
+  if (AI.main) {
+    if (AI.mainBusy || !aiJobs.length) return;
+    const j = aiJobs.shift(), s = AI.main[j.model]; AI.mainBusy = true;
+    s.run({ [AI_MODELS[j.model].input]: new ort.Tensor("float32", j.data, j.dims) })
+      .then(r => { const o = {}; for (const k of s.outputNames) o[k] = { data: r[k].data, dims: r[k].dims }; j.res(o); }, j.rej)
+      .finally(() => { AI.mainBusy = false; setTimeout(aiPump, 0); });
+    return;
+  }
+  for (const W of AI.pool) {
+    if (W.busy || W.dead) continue; const j = aiJobs.shift(); if (!j) return;
+    W.busy = true; W.job = j;
+    W.w.postMessage({ type: "run", model: j.model, input: AI_MODELS[j.model].input, data: j.data, dims: j.dims }, [j.data.buffer]);
+  }
+  if (aiJobs.length && AI.pool.length && AI.pool.every(W => W.dead)) while (aiJobs.length) aiJobs.shift().rej(new Error("drawing workers stopped"));
 }
-const aiRawCache = new Map();
-// Simplify sets the size the model draws at: smaller drawing = fewer, bolder lines.
-function aiDims(aspect, simplify) {
-  const long = Math.max(320, Math.min(1024, Math.round(1500 / Math.max(1, simplify) / 8) * 8));
-  return aspect >= 1 ? [long, Math.max(64, Math.round(long / aspect / 8) * 8)] : [Math.max(64, Math.round(long * aspect / 8) * 8), long];
+const AI_PAR = () => Math.max(1, AI.pool.length || 1);
+
+// fingerprint of the photo itself, so saved drawings survive reopening the project
+const hashMemo = new Map();
+function imgHash(s) {
+  if (hashMemo.has(s)) return hashMemo.get(s);
+  let a = 0x811c9dc5, b = 0x9747b28c;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) ^ (b >>> 13); }
+  const h = (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36);
+  hashMemo.set(s, h); if (hashMemo.size > 400) hashMemo.delete(hashMemo.keys().next().value);
+  return h;
+}
+const r8 = v => Math.max(64, Math.round(v / 8) * 8);
+function aiDims(aspect, simp) {
+  const L = Math.max(512, Math.min(1536, r8(1536 / Math.max(0.8, simp || 1.5))));
+  return aspect >= 1 ? [L, r8(L / aspect)] : [r8(L * aspect), L];
+}
+function aiKey(page, aspect) {
+  const [w, h] = aiDims(aspect, page.art?.simpAI);
+  return "draw4|" + imgHash(page.img) + "|" + [page.zoom || 1, page.ox ?? 0.5, page.oy ?? 0.5].map(v => (+v).toFixed(3)).join(",") + "|" + w + "x" + h;
+}
+function toTensor(c) {
+  const w = c.width, h = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data, n = w * h, t = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) { t[i] = d[i * 4] / 255; t[n + i] = d[i * 4 + 1] / 255; t[2 * n + i] = d[i * 4 + 2] / 255; }
+  return t;
+}
+async function drawDark(c) { // run the drawing model; returns darkness 0..255 (255 = full black line)
+  const o = await aiRun("draw", toTensor(c), [1, 3, c.height, c.width]), L = Object.values(o)[0].data, D = new Uint8Array(L.length);
+  for (let i = 0; i < L.length; i++) { const v = 1 - L[i]; D[i] = v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255); }
+  return D;
+}
+async function detectFaces(src) {
+  const W = 640, H = 480, s = Math.min(W / src.width, H / src.height), c = makeCanvas(W, H), x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = "rgb(127,127,127)"; x.fillRect(0, 0, W, H); x.drawImage(src, 0, 0, src.width * s, src.height * s);
+  const d = x.getImageData(0, 0, W, H).data, n = W * H, t = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) { t[i] = (d[i * 4] - 127) / 128; t[n + i] = (d[i * 4 + 1] - 127) / 128; t[2 * n + i] = (d[i * 4 + 2] - 127) / 128; }
+  const o = await aiRun("face", t, [1, 3, H, W]), sc = o.scores.data, bx = o.boxes.data, cand = [];
+  for (let k = 0; k < sc.length / 2; k++) { const p = sc[2 * k + 1]; if (p < 0.8) continue;
+    const b = [bx[4 * k] * W / s, bx[4 * k + 1] * H / s, bx[4 * k + 2] * W / s, bx[4 * k + 3] * H / s];
+    if (b[2] - b[0] < 6 || b[3] - b[1] < 6) continue; cand.push({ p, b }); }
+  cand.sort((a, b) => b.p - a.p);
+  const keep = [];
+  for (const c1 of cand) { const a = c1.b;
+    if (keep.some(k => { const b = k.b, iw = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])), ih = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), I = iw * ih;
+      return I / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - I) > 0.3; })) continue;
+    const cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2; if (cx < 0 || cy < 0 || cx > src.width || cy > src.height) continue;
+    keep.push(c1); if (keep.length >= 12) break; }
+  return keep.map(k => k.b);
+}
+// Restore contrast of dark or faded photos (old prints, night shots) so the drawing model sees their detail.
+function autoTone(x, W, H, fx, fy, fw, fh) {
+  const fr = x.getImageData(fx, fy, fw, fh).data, hist = new Uint32Array(256); let n = 0;
+  for (let i = 0; i < fr.length; i += 16) { hist[(fr[i] * 77 + fr[i + 1] * 150 + fr[i + 2] * 29) >> 8]++; n++; }
+  const pct = q => { let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= q * n) return v; } return 255; };
+  const lo = pct(0.01), hi = pct(0.99), med = pct(0.5);
+  if (hi - lo < 24) return;
+  const sc = 255 / (hi - lo), m = Math.min(0.9, Math.max(0.1, (med - lo) * sc / 255)), g = Math.min(1.4, Math.max(0.72, Math.log(0.47) / Math.log(m)));
+  if (sc < 1.08 && Math.abs(g - 1) < 0.08) return;
+  const lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) * sc / 255)), g);
+  const id = x.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+  x.putImageData(id, 0, 0);
+}
+// Draw one photo: the whole frame, then every face again from a close-up.
+const prepMem = new Map(), prepBusy = new Map();
+async function aiPrepare(page, aspect) {
+  const key = aiKey(page, aspect);
+  if (prepMem.has(key)) return prepMem.get(key);
+  if (prepBusy.has(key)) return prepBusy.get(key);
+  const job = (async () => {
+    const saved = idb.db ? await idb.get(key) : null;
+    if (saved && saved.D) { cacheSet(prepMem, key, saved, 24); return saved; }
+    await loadAI();
+    const img = await getImg(page); if (!img) return null;
+    const [w, h] = aiDims(aspect, page.art?.simpAI), k = 2, mx = Math.round(w * 0.25), my = Math.round(h * 0.25);
+    const src = makeCanvas((w + 2 * mx) * k, (h + 2 * my) * k), sx = src.getContext("2d");
+    sx.fillStyle = "#fff"; sx.fillRect(0, 0, src.width, src.height); sx.imageSmoothingQuality = "high";
+    drawCrop(sx, img, page, mx * k, my * k, w * k, h * k);
+    autoTone(sx, src.width, src.height, mx * k, my * k, w * k, h * k);
+    const frame = makeCanvas(w * k, h * k); frame.getContext("2d").drawImage(src, mx * k, my * k, w * k, h * k, 0, 0, w * k, h * k);
+    const fc = makeCanvas(w, h), fx = fc.getContext("2d"); fx.imageSmoothingQuality = "high"; fx.drawImage(frame, 0, 0, w, h);
+    const [D, boxes] = await Promise.all([drawDark(fc), detectFaces(frame)]);
+    const faces = boxes.map(b => ({ cx: (b[0] + b[2]) / 2 / k, cy: (b[1] + b[3]) / 2 / k, fw: (b[2] - b[0]) / k, fh: (b[3] - b[1]) / k }));
+    const patches = await Promise.all(faces.map(async f => {
+      const s = 2.2 * Math.max(f.fw, f.fh); if (s > 0.6 * Math.max(w, h) || s < 10) return null;
+      const n = Math.max(256, Math.min(512, r8(s / Math.max(w, h) * 7.5 * 230)));
+      const x0 = f.cx - s / 2, y0 = f.cy - 0.07 * f.fh - s / 2, pc = makeCanvas(n, n), px = pc.getContext("2d");
+      px.fillStyle = "#fff"; px.fillRect(0, 0, n, n); px.imageSmoothingQuality = "high";
+      px.drawImage(src, (x0 + mx) * k, (y0 + my) * k, s * k, s * k, 0, 0, n, n);
+      return { x0, y0, s, n, D: await drawDark(pc) };
+    }));
+    const P = { w, h, D, faces, patches: patches.filter(Boolean) };
+    cacheSet(prepMem, key, P, 24);
+    if (idb.db) idb.put(key, P);
+    return P;
+  })();
+  prepBusy.set(key, job);
+  try { return await job; } finally { prepBusy.delete(key); }
+}
+// in the preview, wait until the person stops dragging a slider before drawing that framing
+const soon = new Map();
+function startSoon(page, aspect) {
+  const slot = page.imgKey + "|" + aspect.toFixed(3), key = aiKey(page, aspect), cur = soon.get(slot);
+  if (cur && cur.key === key) return; if (cur) clearTimeout(cur.t);
+  soon.set(slot, { key, t: setTimeout(() => aiPrepare(page, aspect).then(() => schedulePreview(60), e => { console.warn("AI drawing failed", e); schedulePreview(60); }), prepBusy.size ? 300 : 700) });
+}
+// draw every photo in the book in the background, so pages are ready before export
+let warmT, warmTok = 0; const warmState = { done: 0, total: 0 };
+function scheduleWarm(delay = 2500) { clearTimeout(warmT); warmT = setTimeout(warmAll, delay); }
+function setDrawStatus(t, busy) { const el = document.getElementById("drawStatus"); if (!el) return; el.hidden = !t; el.textContent = t; el.classList.toggle("busy", !!busy); }
+async function warmAll() {
+  if (state.book.engine === "classic" || AI.failed) { setDrawStatus(""); return; }
+  const tok = ++warmTok, seq = buildSeq(), D = pageDims(), jobs = [];
+  seq.forEach((sp, i) => { if (sp.kind !== "color") return; const page = state.pages.find(p => p.id === sp.id); if (!page) return;
+    for (const B of colorLayout(safeRect(i + 1, seq.length, D), page).boxes) if (B.src?.img) jobs.push({ src: B.src, aspect: (B.w - 0.2) / (B.h - 0.2) }); });
+  const todo = jobs.filter(j => !aiCachedNow(j.src, j.aspect)); warmState.total = jobs.length; warmState.done = jobs.length - todo.length;
+  if (!todo.length) { setDrawStatus(jobs.length ? `All ${jobs.length} drawings ready` : ""); return; }
+  let done = jobs.length - todo.length;
+  const show = () => setDrawStatus(done < jobs.length ? `AI drawing ${done} of ${jobs.length} photos…` : `All ${jobs.length} drawings ready`, done < jobs.length);
+  show();
+  try { await loadAI(); } catch (e) { setDrawStatus(""); return; }
+  const run = async () => { while (todo.length && tok === warmTok) { const j = todo.shift();
+    try { await aiPrepare(j.src, j.aspect); } catch (e) { console.warn("AI drawing failed", e); } done++; if (tok === warmTok) { warmState.done = done; show(); if (ui.tab === "export") renderChecks(); } } };
+  await Promise.all(Array.from({ length: AI_PAR() + 1 }, run));
+  if (tok === warmTok) schedulePreview(30);
+}
+window.__mlPrep = { mem: prepMem, key: aiKey };
+function aiCachedNow(page, aspect) { return prepMem.has(aiKey(page, aspect)); }
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// keep faint pixels only where they join a strong line (removes texture, keeps lines whole)
+function hysteresis(D, w, h, hi, lo) {
+  const n = w * h, m = new Uint8Array(n), q = new Int32Array(n); let t = 0;
+  const H = i => typeof hi === "number" ? hi : hi[i], Lo = i => typeof lo === "number" ? lo : lo[i];
+  for (let i = 0; i < n; i++) if (D[i] >= H(i)) { m[i] = 1; q[t++] = i; }
+  for (let hd = 0; hd < t; hd++) { const i = q[hd], x = i % w, y = (i - x) / w;
+    for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+      for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; const j = yy * w + xx;
+        if (!m[j] && D[j] >= Lo(j)) { m[j] = 1; q[t++] = j; } } } }
+  return m;
+}
+// remove specks and short dashes, but never anything touching a face
+function cleanBits(m, w, h, minA, protect, person, bgBoost) {
+  const seen = new Uint8Array(w * h), q = new Int32Array(w * h);
+  for (let s0 = 0; s0 < m.length; s0++) {
+    if (!m[s0] || seen[s0]) continue;
+    let hd = 0, tl = 0, prot = false, ps = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; q[tl++] = s0; seen[s0] = 1;
+    while (hd < tl) { const i = q[hd++], x = i % w, y = (i - x) / w; if (protect && protect[i] > 0.35) prot = true; if (person) ps += person[i];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; const j = yy * w + xx;
+          if (m[j] && !seen[j]) { seen[j] = 1; q[tl++] = j; } } } }
+    const span = Math.max(x1 - x0, y1 - y0) + 1, mA = person ? minA * (1 + bgBoost * (1 - ps / tl)) : minA * (1 + bgBoost * 0.3);
+    if (!prot && (tl < mA || span * span < mA * 1.6)) for (let t = 0; t < tl; t++) m[q[t]] = 0;
+  }
+}
+// Zhang-Suen thinning: reduce every stroke to its one-pixel centre line, so lines can be redrawn at an exact printed width
+function thin(m, w, h) {
+  const del = new Int32Array(w * h);
+  for (let it = 0; it < 40; it++) { let changed = 0;
+    for (let pass = 0; pass < 2; pass++) { let nd = 0;
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!m[i]) continue;
+        const p2 = m[i - w], p3 = m[i - w + 1], p4 = m[i + 1], p5 = m[i + w + 1], p6 = m[i + w], p7 = m[i + w - 1], p8 = m[i - 1], p9 = m[i - w - 1];
+        const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9; if (B < 2 || B > 6) continue;
+        const A = (!p2 && p3) + (!p3 && p4) + (!p4 && p5) + (!p5 && p6) + (!p6 && p7) + (!p7 && p8) + (!p8 && p9) + (!p9 && p2); if (A !== 1) continue;
+        if (pass === 0 ? (p2 && p4 && p6) || (p4 && p6 && p8) : (p2 && p4 && p8) || (p2 && p6 && p8)) continue;
+        del[nd++] = i; }
+      for (let k = 0; k < nd; k++) m[del[k]] = 0; changed += nd; }
+    if (!changed) break; }
+  return m;
 }
 async function aiField(page, aspect) {
-  const p = page.art, [iw, ih] = aiDims(aspect, p.simplify);
-  const rk = [page.imgKey, page.zoom, page.ox, page.oy, iw, ih].join("|"), fk = "ai|" + rk + "|" + p.detail + "|" + p.thick + "|" + p.cleanup;
+  const P = await aiPrepare(page, aspect); if (!P) return null;
+  const a = page.art, fk = aiKey(page, aspect) + "|" + [a.detail, a.face, a.bg, a.cleanup].join(",");
   if (fieldCache.has(fk)) return fieldCache.get(fk);
-  let raw = aiRawCache.get(rk);
-  if (!raw) {
-    const img = await getImg(page); if (!img) return null;
-    const session = await loadAI();
-    const c = makeCanvas(iw, ih), x = c.getContext("2d", { willReadFrequently: true });
-    x.fillStyle = "#fff"; x.fillRect(0, 0, iw, ih); drawCrop(x, img, page, 0, 0, iw, ih);
-    const d = x.getImageData(0, 0, iw, ih).data, n = iw * ih, inp = new Float32Array(3 * n);
-    for (let i = 0; i < n; i++) { inp[i] = d[i * 4] / 255; inp[n + i] = d[i * 4 + 1] / 255; inp[2 * n + i] = d[i * 4 + 2] / 255; }
-    const note = document.getElementById("stageNote"); if (note && $("#progress").hidden) note.textContent = `Drawing ${page.name || "this photo"} with AI… the first time takes a few seconds, then it is saved.`;
-    const out = await aiRun(session, new ort.Tensor("float32", inp, [1, 3, ih, iw]));
-    raw = new Float32Array(out.data); cacheSet(aiRawCache, rk, raw, 40);
+  const { w, h } = P, n = w * h, faceW = new Float32Array(n), person = new Float32Array(n), Lw = Math.max(w, h) / 1000;
+  for (const f of P.faces) {
+    const rx = f.fw * 0.72, ry = f.fh * 0.85, cy = f.cy - f.fh * 0.08;
+    const bx0 = Math.max(0, Math.floor(f.cx - 2.4 * f.fw)), bx1 = Math.min(w - 1, Math.ceil(f.cx + 2.4 * f.fw)), by0 = Math.max(0, Math.floor(f.cy - 1.6 * f.fh));
+    for (let y = by0; y < h; y++) for (let x = bx0; x <= bx1; x++) { const i = y * w + x;
+      const e = Math.hypot((x - f.cx) / rx, (y - cy) / ry), fwt = 1 - ss(0.85, 1.25, e); if (fwt > faceW[i]) faceW[i] = fwt;
+      const ax = Math.abs(x - f.cx) / f.fw, pw = (1 - ss(1.4, 2.3, ax)) * (y < f.cy ? 1 - ss(0.9, 1.6, (f.cy - y) / f.fh) : 1);
+      if (Math.max(pw, fwt) > person[i]) person[i] = Math.max(pw, fwt); }
   }
-  const n = iw * ih, Lw = Math.max(iw, ih) / 1000, thr = 0.3 + p.detail / 100 * 0.45, m = new Uint8Array(n);
-  for (let i = 0; i < n; i++) m[i] = raw[i] < thr ? 1 : 0;
-  removeSmall(m, iw, ih, Math.round(p.cleanup * Lw * Lw * 0.6) + 4);
-  const F = { w: iw, h: ih, dR: distField(m, iw, ih), dD: null, rR: Math.max(0.5, p.thick * Lw * 0.6), rD: 0 };
-  cacheSet(fieldCache, fk, F, 12);
+  const has = P.faces.length > 0, bg = (a.bg ?? 50) / 100, hi0 = 255 * (0.62 - a.detail * 0.006), hiF = 255 * (0.5 - (a.face ?? 60) * 0.004), bgM = has ? 1 + bg * 0.45 : 1;
+  const hi = new Float32Array(n), lo = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const m = 1 + (bgM - 1) * (1 - person[i]), f = faceW[i], H0 = Math.min(250, hi0 * m);
+    hi[i] = H0 + (hiF - H0) * f; lo[i] = H0 * 0.42 + (hiF * 0.5 - H0 * 0.42) * f; }
+  let mask = hysteresis(P.D, w, h, hi, lo);
+  // texture control: where lines crowd together (fur, grass, fabric, brick), keep only the strongest strokes
+  { const R = Math.max(4, Math.round(Math.max(w, h) * 0.014)), mf = new Float32Array(n), tmp = new Float32Array(n), dens = new Float32Array(n);
+    const sk = thin(Uint8Array.from(mask), w, h); for (let i = 0; i < n; i++) mf[i] = sk[i];
+    boxBlur(mf, w, h, R, dens, tmp); const k = 2.2 * (0.45 + bg), d0 = 0.1;
+    let any = false;
+    for (let i = 0; i < n; i++) { const over = Math.min(2.5, Math.max(0, dens[i] - d0) / d0) * (1 - faceW[i]);
+      if (over > 0) { any = true; const m = 1 + k * over; hi[i] = Math.min(Math.max(hi[i], 172), hi[i] * m); lo[i] = Math.min(Math.max(lo[i], 115), lo[i] * m); } }
+    if (any) mask = hysteresis(P.D, w, h, hi, lo); }
+  cleanBits(mask, w, h, Math.round((a.cleanup + 6) * Lw * Lw * 0.45), faceW, has ? person : null, bg * 3.5);
+  const patches = P.patches.map(p => { const pm = hysteresis(p.D, p.n, p.n, hiF, hiF * 0.5), q = p.n / 256;
+    cleanBits(pm, p.n, p.n, Math.round(8 * q * q), null); return { x0: p.x0, y0: p.y0, s: p.s, n: p.n, dP: distField(pm, p.n, p.n) }; });
+  // centre lines (connectivity kept at this resolution) redrawn later with a round pen of the exact printed width
+  const F = { kind: "ai", w, h, dR: distField(thin(mask, w, h), w, h), faceW: has ? faceW : null, patches };
+  cacheSet(fieldCache, fk, F, 16);
   return F;
 }
 async function classicField(page, aspect) {
@@ -766,25 +996,64 @@ async function classicField(page, aspect) {
   cacheSet(fieldCache, key, F, 12);
   return F;
 }
-async function lineArtCanvas(page, wpx, hpx) {
+async function waitingCanvas(page, wpx, hpx) { // shown in the preview while the AI is still drawing this photo
+  const c = makeCanvas(wpx, hpx), x = c.getContext("2d"), img = await getImg(page);
+  x.fillStyle = "#fff"; x.fillRect(0, 0, wpx, hpx);
+  if (img) { x.globalAlpha = 0.18; x.filter = "grayscale(1)"; drawCrop(x, img, page, 0, 0, wpx, hpx); x.globalAlpha = 1; x.filter = "none"; }
+  const fs = Math.max(10, Math.round(Math.min(wpx, hpx) / 16));
+  x.fillStyle = "#5b3f8c"; x.font = `700 ${fs}px ${FB}`; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(AI.failed ? "Drawing…" : "Drawing with AI…", wpx / 2, hpx / 2);
+  return c;
+}
+// printed line widths: outlines 0.22 mm per step of Outline weight; face lines finer so features stay distinct
+const OUTLINE_MM = 0.22, faceMM = th => 0.3 + 0.045 * th;
+// wIn/hIn: the printed size of this picture in inches (sets line widths in real millimetres)
+async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
   wpx = Math.max(8, Math.round(wpx)); hpx = Math.max(8, Math.round(hpx));
-  const aspect = wpx / hpx; let F = null;
-  if (state.book.engine !== "classic" && !AI.failed) { try { F = await aiField(page, aspect); } catch (e) { console.warn("AI drawing failed", e); } }
+  const aspect = wIn && hIn ? wIn / hIn : wpx / hpx; let F = null;
+  if (state.book.engine !== "classic" && !AI.failed) {
+    if (live && !aiCachedNow(page, aspect)) {
+      const key = aiKey(page, aspect), saved = idb.db && !prepBusy.has(key) ? await idb.get(key) : null;
+      if (saved && saved.D) cacheSet(prepMem, key, saved, 24);
+      else { startSoon(page, aspect); return waitingCanvas(page, wpx, hpx); }
+    }
+    try { F = await aiField(page, aspect); } catch (e) { console.warn("AI drawing failed", e); }
+  }
   if (!F) F = await classicField(page, aspect);
   if (!F) return null;
-  // sample the distance fields at the output size: smooth, anti-aliased lines at any resolution
-  const out = makeCanvas(wpx, hpx), ox = out.getContext("2d"), od = ox.createImageData(wpx, hpx), D = od.data;
-  const sx = F.w / wpx, sy = F.h / hpx, rR = F.rR / sx, rD = F.rD / sx, W = F.w, H = F.h, dD = F.dD;
+  const out = makeCanvas(wpx, hpx), ox = out.getContext("2d"), od = ox.createImageData(wpx, hpx), O = od.data;
+  const W = F.w, H = F.h, sx = W / wpx, sy = H / hpx, dR = F.dR, dD = F.dD;
+  const bil = (A, w, h, fx, fy) => { fx = Math.min(w - 1, Math.max(0, fx)); fy = Math.min(h - 1, Math.max(0, fy));
+    const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+    return (1 - ty) * ((1 - tx) * A[y0 * w + x0] + tx * A[y0 * w + x1]) + ty * ((1 - tx) * A[y1 * w + x0] + tx * A[y1 * w + x1]); };
+  let rG, rF, PT = []; const PEN = 12;
+  if (F.kind === "ai") {
+    const inW = wIn || wpx / 300, ppi = W / inW, th = page.art.thick, MW = 1.0;
+    rG = Math.max(0.25, ((OUTLINE_MM * th) / 25.4 * ppi - MW) / 2); rF = Math.max(0.2, (faceMM(th) / 25.4 * ppi - MW) / 2);
+    PT = F.patches.map(p => { const pppi = p.n / (p.s / ppi), sxp = p.n * sx / p.s;
+      return { ...p, sxp, r: Math.max(0.15, (faceMM(th) / 25.4 * pppi - 1.6) / 2),
+        ox0: Math.floor(p.x0 / sx), oy0: Math.floor(p.y0 / sy), ox1: Math.ceil((p.x0 + p.s) / sx), oy1: Math.ceil((p.y0 + p.s) / sy) }; });
+  }
   for (let y = 0; y < hpx; y++) {
-    const fy = Math.min(H - 1, Math.max(0, (y + 0.5) * sy - 0.5)), y0 = fy | 0, y1 = Math.min(H - 1, y0 + 1), ty = fy - y0;
+    const fy = (y + 0.5) * sy - 0.5;
     for (let x = 0; x < wpx; x++) {
-      const fx = Math.min(W - 1, Math.max(0, (x + 0.5) * sx - 0.5)), x0 = fx | 0, x1 = Math.min(W - 1, x0 + 1), tx = fx - x0;
-      const i00 = y0 * W + x0, i01 = y0 * W + x1, i10 = y1 * W + x0, i11 = y1 * W + x1;
-      const a = (1 - ty) * ((1 - tx) * F.dR[i00] + tx * F.dR[i01]) + ty * ((1 - tx) * F.dR[i10] + tx * F.dR[i11]);
-      let al = rR + 0.5 - a / sx;
-      if (dD) { const b = (1 - ty) * ((1 - tx) * dD[i00] + tx * dD[i01]) + ty * ((1 - tx) * dD[i10] + tx * dD[i11]); al = Math.max(al, rD + 0.5 - b / sx); }
-      al = al <= 0 ? 0 : al >= 1 ? 1 : al;
-      const v = 255 - Math.round(al * 255), o = (y * wpx + x) * 4; D[o] = D[o + 1] = D[o + 2] = v; D[o + 3] = 255;
+      const fx = (x + 0.5) * sx - 0.5, a = F.dw ? bil(dR, F.dw, F.dh, (fx + 0.5) * 2 - 0.5, (fy + 0.5) * 2 - 0.5) : bil(dR, W, H, fx, fy); let al;
+      if (F.kind === "ai") {
+        const r = F.faceW ? rG + (rF - rG) * bil(F.faceW, W, H, fx, fy) : rG;
+        al = (r - a) / sx + 0.5; al = al <= 0 ? 0 : al >= 1 ? 1 : al;
+        // inside a face close-up, each drawing is pushed out of the other's zone, so the two meet without grey fringes
+        let wMax = 0, best = 0;
+        for (const p of PT) { if (x < p.ox0 || x > p.ox1 || y < p.oy0 || y > p.oy1) continue;
+          const u = (fx + 0.5 - p.x0) / p.s, v = (fy + 0.5 - p.y0) / p.s, wt = 1 - ss(0.6, 0.95, Math.hypot(u - 0.5, v - 0.5) * 2); if (wt <= 0) continue;
+          const b = bil(p.dP, p.n, p.n, u * p.n - 0.5, v * p.n - 0.5); let ap = (p.r - b) / p.sxp + 0.5 - PEN * (1 - wt); ap = ap <= 0 ? 0 : ap >= 1 ? 1 : ap;
+          if (ap > best) best = ap; if (wt > wMax) wMax = wt; }
+        if (wMax > 0) { let ag = (r - a) / sx + 0.5 - PEN * wMax; ag = ag <= 0 ? 0 : ag >= 1 ? 1 : ag; al = Math.max(ag, best); }
+      } else {
+        al = F.rR / sx + 0.5 - a / sx;
+        if (dD) al = Math.max(al, F.rD / sx + 0.5 - bil(dD, W, H, fx, fy) / sx);
+        al = al <= 0 ? 0 : al >= 1 ? 1 : al;
+      }
+      const v = 255 - Math.round(al * 255), o = (y * wpx + x) * 4; O[o] = O[o + 1] = O[o + 2] = v; O[o + 3] = 255;
     }
   }
   ox.putImageData(od, 0, 0);
@@ -899,7 +1168,7 @@ async function drawColorPage(ctx, page, S, u, live) {
   const pad = 0.1, r = u(0.18);
   for (const B of L.boxes) {
     if (B.label) solidText(ctx, B.label, cx, u(B.y - 0.12), u(B.w), u(0.3), 700, FB);
-    const art = await lineArtCanvas(B.src, u(B.w - 2 * pad), u(B.h - 2 * pad), live);
+    const art = await lineArtCanvas(B.src, u(B.w - 2 * pad), u(B.h - 2 * pad), live, B.w - 2 * pad, B.h - 2 * pad);
     ctx.save(); roundRect(ctx, u(B.x), u(B.y), u(B.w), u(B.h), r); ctx.clip();
     if (art) ctx.drawImage(art, u(B.x + pad), u(B.y + pad), u(B.w - 2 * pad), u(B.h - 2 * pad));
     else if (live) solidText(ctx, "Add a photo", cx, u(B.y + B.h / 2), u(B.w), u(0.4), 700, FB, "#999");
@@ -1083,7 +1352,7 @@ async function renderCover(canvas, dpi, seq, live) {
   if (cp) {
     const style = state.cover.style;
     if (style === "photo" || style === "split") { const pc = await photoCanvas(cp, u(bw), u(bh), false); if (pc) ctx.drawImage(pc, u(bxx), u(boxTop), u(bw), u(bh)); }
-    if (style === "art" || style === "split") { const ac = await lineArtCanvas(cp, u(bw), u(bh), live);
+    if (style === "art" || style === "split") { const ac = await lineArtCanvas(cp, u(bw), u(bh), live, bw, bh);
       if (ac) { if (style === "split") { ctx.save(); ctx.beginPath(); ctx.rect(u(bxx + bw / 2), u(boxTop), u(bw / 2), u(bh)); ctx.clip(); ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); ctx.restore();
         ctx.fillStyle = T.frame; ctx.fillRect(u(bxx + bw / 2 - 0.03), u(boxTop), u(0.06), u(bh)); } else ctx.drawImage(ac, u(bxx), u(boxTop), u(bw), u(bh)); } }
   } else drawFlowers(ctx, { x: bxx + 0.3, y: boxTop + 0.3, w: bw - 0.6, h: bh - 0.6 }, u, 3);
@@ -1236,6 +1505,7 @@ function onBound(e) {
     state.book.lang = v; syncBound(); renderEditor();
   }
   setPath(state, el.dataset.k, v); persist(); schedulePreview(); if (ui.tab === "export") renderSpecs();
+  if (el.dataset.k === "book.engine") renderEditor();
 }
 $("#stageChips").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; state.book.stage = b.dataset.stage; syncBound(); persist(); });
 $("#applyStage").onclick = () => { const a = STAGES[state.book.stage].art; state.pages.forEach(p => p.art = { ...a }); persist(); renderEditor(); schedulePreview(0); toast(STAGES[state.book.stage].label + " settings applied to every page"); };
@@ -1287,8 +1557,12 @@ function renderEditor() {
   <div class="group">
     <h3>Coloring lines</h3>
     <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
-    ${slider("detail", "Detail", 0, 100, 1, a.detail)}${slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify)}${slider("levels", "Shapes", 0, 6, 1, a.levels)}${slider("thick", "Line weight", 1, 9, 0.5, a.thick)}${slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)}
-    <p class="hint">Detail keeps faces readable (eyes, mouth). Clean up removes short squiggles from grass, fur and fabric. Shapes (classic tracing only) adds outlines around big light and dark areas.</p>
+    ${state.book.engine === "classic"
+      ? slider("detail", "Detail", 0, 100, 1, a.detail) + slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify) + slider("levels", "Shapes", 0, 6, 1, a.levels) + slider("thick", "Line weight", 1, 9, 0.5, a.thick) + slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)
+        + `<p class="hint">Classic tracing. Detail keeps faces readable. Clean up removes short squiggles. Shapes adds outlines around big light and dark areas.</p>`
+      : slider("face", "Face detail", 0, 100, 1, a.face ?? 62) + slider("detail", "Scene detail", 0, 100, 1, a.detail) + slider("bg", "Simplify texture &amp; background", 0, 100, 1, a.bg ?? 50)
+        + slider("thick", "Outline weight", 1, 9, 0.5, a.thick) + slider("cleanup", "Clean up", 0, 200, 5, a.cleanup) + slider("simpAI", "Bigger shapes", 1, 2.5, 0.05, a.simpAI ?? 1.5)
+        + `<p class="hint">Faces are found automatically and drawn from a close-up with finer lines so they stay recognizable. Simplify texture &amp; background keeps only the strongest lines in fur, grass and busy backgrounds. Outlines print ${(OUTLINE_MM * a.thick).toFixed(2)} mm wide, face lines ${faceMM(a.thick).toFixed(2)} mm. Bigger shapes redraws the photo with fewer, larger shapes (takes a few seconds).</p>`}
   </div>
   <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
   showEditorDpi();
@@ -1303,9 +1577,12 @@ $("#plist").addEventListener("keydown", e => { if (e.key === "Enter" && e.target
 $("#editor").addEventListener("input", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const el = e.target;
   if (el.dataset.pf) { p[el.dataset.pf] = el.value; if (el.dataset.pf === "name") { const nm = document.querySelector(`.pitem[data-id="${p.id}"] [data-nm]`); if (nm) { nm.textContent = el.value || "Untitled page"; if (p.sample) nm.insertAdjacentHTML("beforeend", '<span class="badge">Sample</span>'); } } }
+  else if (el.dataset.pk === "simpAI") { el.nextElementSibling.textContent = el.value; return; }
   else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy", "zoom2", "ox2", "oy2"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; if (el.dataset.pk.startsWith("zoom")) showEditorDpi(); }
   persist(); schedulePreview(el.dataset.pk ? 250 : 300);
 });
+$("#editor").addEventListener("change", e => { const el = e.target, p = state.pages.find(x => x.id === ui.sel);
+  if (!p || el.dataset.pk !== "simpAI") return; p.art.simpAI = +el.value; persist(); schedulePreview(0); });
 let delArmed = 0;
 $("#editor").addEventListener("click", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const t = e.target;
@@ -1356,13 +1633,36 @@ function renderSpecs() {
   const warns = [];
   if (P.min && n < P.min) warns.push(`Standard color needs at least ${P.min} pages on KDP. Add pages or choose Premium color.`);
   if (state.book.paper === "bw-cream") warns.push("Cream paper slightly yellows colors. White paper is the usual choice for coloring books.");
-  if (state.pages.some(p => p.sample)) warns.push("The sample pages are still in the book.");
   if (!photos) warns.push("Add at least one photo before exporting.");
   renderKit();
-  checkPhotos().then(low => { const el = $("#lowres"); if (!el) return; el.hidden = !low.length; el.textContent = "These photos are too small to print sharply: " + low.join(", ") + ". Rescan those originals at 600 DPI."; });
-  $("#specs").innerHTML = `<p class="note" id="lowres" hidden></p><table class="specs">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` +
+  renderChecks();
+  $("#specs").innerHTML = `<table class="specs">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` +
     warns.map(w => `<p class="note">${esc(w)}</p>`).join("");
 }
+// "Ready to publish?" checklist: everything a buyer or a family member would notice in the printed book.
+async function renderChecks() {
+  const el = $("#checks"); if (!el) return;
+  const b = state.book, P = state.pages, items = [], named = { person: 1, pet: 1, place: 1, event: 1, thing: 1, thennow: 1, recipe: 1, song: 1 };
+  const go = p => p ? ` <button class="btn small" data-goto="${esc(p.id)}">Show</button>` : "";
+  const add = (ok, text, p, info) => items.push(`<li class="${ok ? "ok" : info ? "info" : "warn"}"><span class="ic" aria-hidden="true">${ok ? "✓" : info ? "i" : "!"}</span><span>${text}${ok ? "" : go(p)}</span></li>`);
+  add(!!b.title.trim(), b.title.trim() ? "Book title is set." : "The book has no title.");
+  const noName = P.filter(p => named[p.kind] && !p.name.trim());
+  add(!noName.length, noName.length ? `${noName.length} page${noName.length > 1 ? "s have" : " has"} no name. The name prints large at the top and is the main memory cue.` : "Every page has a name.", noName[0]);
+  const noCap = P.filter(p => !p.caption.trim());
+  add(!noCap.length, noCap.length ? `${noCap.length} page${noCap.length > 1 ? "s have" : " has"} no caption. A short, gentle sentence helps start a conversation.` : "Every page has a caption.", noCap[0], true);
+  const seen = new Map(), dup = []; P.forEach(p => { const h = imgHash(p.img); if (seen.has(h)) dup.push(p); else seen.set(h, p); });
+  add(!dup.length, dup.length ? `${dup.length} photo${dup.length > 1 ? "s are" : " is"} used twice.` : "No photo is used twice.", dup[0], true);
+  if (P.some(p => p.sample)) add(false, "The sample pages are still in the book.", P.find(p => p.sample));
+  if (b.engine !== "classic") {
+    if (AI.failed) add(false, "AI drawing is unavailable on this computer, so pages use classic tracing.", null, true);
+    else if (warmState.total) add(warmState.done >= warmState.total, warmState.done >= warmState.total ? `All ${warmState.total} AI drawings are finished.` : `${warmState.done} of ${warmState.total} AI drawings are finished. You can export now; it waits for the rest.`, null, true);
+  }
+  el.innerHTML = `<h3>Ready to publish?</h3><ul class="checks">${items.join("")}</ul>`;
+  const low = []; for (const p of P) { const d = await photoDpi(p); if (d != null && d < 150) low.push(p); }
+  if (!el.isConnected) return;
+  el.querySelector(".checks").insertAdjacentHTML("beforeend", `<li class="${low.length ? "warn" : "ok"}"><span class="ic" aria-hidden="true">${low.length ? "!" : "✓"}</span><span>${low.length ? `${low.length} photo${low.length > 1 ? "s are" : " is"} too small to print sharply. Use a larger original or rescan at 600 DPI.${go(low[0])}` : "Every photo is large enough to print sharply."}</span></li>`);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (!b) return; ui.sel = b.dataset.goto; setTab("pages"); renderList(); renderEditor(); syncBound(); showPageInPreview(ui.sel); });
 // Effective print resolution of a photo in its largest box (the coloring frame).
 async function photoDpi(page) {
   const out = [];
@@ -1498,5 +1798,6 @@ function addSamples() {
   syncBound(); renderList(); renderEditor(); if (AI.note) setAINote(AI.note);
   try { await Promise.race([Promise.all(["900 40px Fraunces", "600 40px Fraunces", "700 20px \"Atkinson Hyperlegible\"", "400 20px \"Atkinson Hyperlegible\""].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
+  scheduleWarm(1200);
 })();
 </script>
