@@ -59,6 +59,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px }
 .check input { margin-top: 3px }
 .hint { color: var(--muted); font-size: 13px; margin: 0 }
+.hint.warn { color: var(--warn) } .hint.ok { color: var(--ink) }
 .group { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px }
 .group h3 { font-size: 16px; font-weight: 900 }
 .slider { display: grid; grid-template-columns: 92px 1fr 34px; gap: 8px; align-items: center; font-size: 13.5px }
@@ -167,8 +168,10 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
       <div class="group">
         <h3>Drawing style</h3>
         <label class="field"><span>How photos become coloring pages</span><select id="b-engine" data-k="book.engine">
-          <option value="ai">AI line drawing (recommended, best for faces)</option>
+          <option value="redraw">AI artist redraw (recommended, professional look)</option>
+          <option value="ai">Built-in line drawing (free, stays on this computer)</option>
           <option value="classic">Classic edge tracing</option></select></label>
+        <div id="rdPanel" class="group" hidden></div>
         <p class="hint" id="aiStatus">The AI drawing model loads the first time a page is drawn.</p>
       </div>
       <div class="group">
@@ -197,7 +200,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
     <section class="tab" id="tab-pages" hidden>
       <div class="drop" id="drop">
         <strong>Add family photos</strong>
-        <span class="hint">JPG or PNG of people, homes, pets, churches, cars, gardens. Photos stay on this computer.</span>
+        <span class="hint">JPG or PNG of people, homes, pets, churches, cars, gardens. Photos stay on this computer, except that the AI artist sends each one to OpenAI to be redrawn.</span>
         <button class="btn primary" id="addPhotos">Choose photos</button>
         <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
       </div>
@@ -275,6 +278,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script>if(!window.jspdf)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script src="ai/ort.wasm.min.js"></script>
@@ -301,9 +305,9 @@ const PAPERS = {
   "prem-color": { f: 0.002347, label: "Premium color ink, white paper", color: true }
 };
 const STAGES = {
-  early: { label: "Early stage", hint: "More detail, lines at least 3 mm apart, for someone who still enjoys a challenge.", art: { detail: 42, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 50, sp: 3.2, det: 70, tex: 45, bgs: 20, fd: 80, wt: 0.9 } },
-  middle: { label: "Middle stage", hint: "Bold 1.2 mm outlines at least 4.5 mm apart, fewer and larger shapes. A good default.", art: { detail: 32, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 90, sp: 4.5, det: 50, tex: 60, bgs: 40, fd: 50, wt: 1.2 } },
-  late: { label: "Later stage", hint: "Very bold 1.5 mm outlines at least 6 mm apart, only the biggest shapes. Easiest for shaky hands.", art: { detail: 22, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 130, sp: 6, det: 35, tex: 70, bgs: 60, fd: 30, wt: 1.5 } }
+  early: { label: "Early stage", hint: "More detail, lines at least 3 mm apart, for someone who still enjoys a challenge.", art: { detail: 42, simplify: 2.0, levels: 0, thick: 2.5, cleanup: 50, sp: 3.2, det: 70, tex: 45, bgs: 20, fd: 80, wt: 0.9, rl: "early", rw: 1.3 } },
+  middle: { label: "Middle stage", hint: "Bold 1.2 mm outlines at least 4.5 mm apart, fewer and larger shapes. A good default.", art: { detail: 32, simplify: 2.4, levels: 0, thick: 3.5, cleanup: 90, sp: 4.5, det: 50, tex: 60, bgs: 40, fd: 50, wt: 1.2, rl: "middle", rw: 1.6 } },
+  late: { label: "Later stage", hint: "Very bold 1.5 mm outlines at least 6 mm apart, only the biggest shapes. Easiest for shaky hands.", art: { detail: 22, simplify: 3.0, levels: 0, thick: 4.5, cleanup: 130, sp: 6, det: 35, tex: 70, bgs: 60, fd: 30, wt: 1.5, rl: "late", rw: 1.8 } }
 };
 const KINDS = {
   person: { label: "Person", ph: ["Mary", "Your daughter"], prompts: {
@@ -402,7 +406,7 @@ function defaultState() {
   return {
     v: 1,
     book: { title: "Memories of Home", subtitle: "A gentle coloring book of the people and places I love", forName: "Grandma Rose", fromName: "your loving family",
-      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en", engine: "ai",
+      trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en", engine: "redraw", engineV: 2,
       extras: { title: true, guide: true, family: true, colortest: true } },
     cover: { theme: "sage", photoId: "", style: "split", blurb: LANG.en.blurb },
     pages: []
@@ -439,11 +443,14 @@ function loadInto(obj) {
   const d = defaultState();
   if (!obj || typeof obj !== "object" || !Array.isArray(obj.pages)) throw new Error("This file is not a Memory Lane project.");
   const s = { ...d, ...obj, book: { ...d.book, ...(obj.book || {}), extras: { ...d.book.extras, ...(obj.book?.extras || {}) } }, cover: { ...d.cover, ...(obj.cover || {}) } };
-  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 4 ? { ...STAGES.middle.art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 4, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
+  s.pages = obj.pages.filter(p => p && typeof p.img === "string").map(p => ({ ...newPage(p.img), ...p, art: p.artV === 4 ? { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art, ...(p.art || {}) } : { ...STAGES[obj.book?.stage in STAGES ? obj.book.stage : "middle"].art }, artV: 4, kind: KINDS[p.kind] ? p.kind : "person", imgKey: uid(), imgKey2: uid() }));
+  if (s.book.engineV !== 2) { s.book.engine = "redraw"; s.book.engineV = 2; }
   return s;
 }
 
 /* ================= downloads / desktop ================= */
+let deskP = null;
+const getDesk = () => deskP || (deskP = window.claude?.use ? window.claude.use("desktop").catch(() => null) : Promise.resolve(null));
 const capDownloads = window.claude?.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
 async function saveFile(filename, blob) {
   const dl = await capDownloads;
@@ -465,7 +472,7 @@ function drawIcon() {
 }
 (async () => {
   if (!window.claude?.use) return;
-  const desktop = await window.claude.use("desktop").catch(() => null);
+  const desktop = await getDesk();
   if (desktop?.app?.dock) desktop.app.dock.setIcon(drawIcon()).catch(() => {});
   const st = await desktop?.install?.state?.().catch(() => "unavailable");
   if (st === "available") {
@@ -899,6 +906,7 @@ let warmT, warmTok = 0; const warmState = { done: 0, total: 0 };
 function scheduleWarm(delay = 2500) { clearTimeout(warmT); warmT = setTimeout(warmAll, delay); }
 function setDrawStatus(t, busy) { const el = document.getElementById("drawStatus"); if (!el) return; el.hidden = !t; el.textContent = t; el.classList.toggle("busy", !!busy); }
 async function warmAll() {
+  if (state.book.engine === "redraw") { const tk = ++warmTok; if (await rdWarm(tk)) return; if (tk !== warmTok) return; }
   if (state.book.engine === "classic" || AI.failed) { setDrawStatus(""); return; }
   const tok = ++warmTok, seq = buildSeq(), D = pageDims(), jobs = [];
   seq.forEach((sp, i) => { if (sp.kind !== "color") return; const page = state.pages.find(p => p.id === sp.id); if (!page) return;
@@ -1154,6 +1162,238 @@ async function aiField(page, aspect, longIn) {
   cacheSet(fieldCache, fk, F, 16);
   return F;
 }
+/* ---------- AI artist redraw (OpenAI image model, through the desktop app) ----------
+   The person's photo is sent to OpenAI's image model, which redraws it as bold, closed-line coloring art
+   that keeps the people recognizable. The app then redraws every line with one round pen of an exact
+   printed width, fills slivers too small to color, and keeps the result so each photo is paid for once.
+   The browser page cannot reach OpenAI itself, so the calls run through curl in the installed desktop app.
+   The person's key stays in a file in their home folder, never in the page or the project file. */
+const RD = { mem: new Map(), busy: new Map(), fail: new Map(), note: "", keyState: "unknown", fieldMem: new Map() };
+const RD_DIR = ".memory-lane-studio", RD_MODEL = "gpt-image-2", RD_PAR = 3;
+const RD_LEVEL = {
+  early: "Simplify a little: keep a few helpful details such as glasses, a collar, buttons or one simple pattern, but nothing tiny or fiddly.",
+  middle: "Simplify a lot: draw only big, easy-to-color shapes with wide white space between lines.",
+  late: "Simplify as much as possible: only the very largest shapes, with wide white space everywhere. Faces have just simple eyes, a nose and a smile. The background is mostly plain white."
+};
+function rdPrompt(level) {
+  return ["Turn this photo into a page from a large-print coloring book for seniors with dementia and shaky hands.",
+    "Look: bold, simple cartoon line art like a children's coloring book. Pure white background. Black outlines only: no shading, no gray, no hatching, no texture lines, no solid black areas.",
+    "Lines: very thick, uniform marker outlines (the same heavy weight everywhere), smooth rounded curves. Every shape fully closed, no gaps or sketchy strokes.",
+    RD_LEVEL[level] || RD_LEVEL.middle,
+    "No wrinkles, no fabric folds, no individual hair strands (hair is one or two simple shapes), no fingernails or knuckle lines, no small patterns. Remove all logos, brand names, writing and printed graphics on clothing; clothing is plain.",
+    "Background: replace clutter with one or two simple, large shapes that hint at the setting, or leave it white.",
+    "Keep the people recognizable: same poses, composition, hairstyles, glasses, hats and expressions as the photo. Faces are simple and friendly: clear eyes, simple nose, smile.",
+    "The photo may have plain white margins at its sides or top and bottom: continue the scene simply into them so the drawing fills the whole picture, and keep every person whole, including the tops of their heads.",
+    "The main subject fills the picture. Do not draw any border or frame around the picture."].join("\n");
+}
+const rdLevel = page => (page.art?.rl in RD_LEVEL ? page.art.rl : "middle");
+const RD_SIZES = { tall: [1024, 1536], square: [1024, 1024], wide: [1536, 1024] };
+// the drawing is made in the shape of the picture box it prints in, so nobody is cropped out
+function rdShape(page) {
+  const owner = state.pages.find(p => p.img === page.img || p.img2 === page.img) || page, second = owner.img2 === page.img && owner.img !== page.img;
+  let a = 0.75; try { const D = pageDims(), bx = colorLayout(safeRect(1, buildSeq().length, D), owner).boxes; const B = bx[second ? 1 : 0] || bx[0]; a = (B.w - 0.2) / (B.h - 0.2); } catch (e) {}
+  return a < 0.8 ? "tall" : a > 1.25 ? "wide" : "square";
+}
+function rdKey(page) { return "rd2|" + imgHash(page.img) + "|" + rdShape(page) + "|" + rdLevel(page) + "|" + (page.rdv || 0); }
+// can this window call OpenAI? "nodesk" (browser), "denied", "prompt" (will ask), "granted"
+async function rdAccess() {
+  const d = await getDesk(); if (!d?.fs || !d?.childProcess) return "nodesk";
+  const s = await d.permissions?.state?.("full-access").catch(() => "unavailable");
+  return s === "granted" ? "granted" : s === "prompt" ? "prompt" : s === "denied" ? "denied" : "unavailable";
+}
+async function rdEnv() {
+  const d = await getDesk(); if (!d?.fs || !d?.childProcess || !d?.os) throw new Error("NODESK: install the app to draw with the AI artist");
+  const win = (await d.os.platform()) === "win32", sep = win ? "\\" : "/", home = await d.os.homedir(), dir = home + sep + RD_DIR;
+  return { d, sep, dir, key: dir + sep + "openai-auth.txt", curl: win ? "curl.exe" : "curl" };
+}
+function rdRun(E, args, input) { // run curl; resolves its whole standard output
+  return new Promise((res, rej) => {
+    const p = E.d.childProcess.spawn(E.curl, args); const out = [], err = [];
+    p.stdout.on("data", c => out.push(c)); p.stderr.on("data", c => err.push(c)); p.on("error", rej);
+    p.on("close", code => code === 0 ? res(out.join("")) : rej(new Error((err.join("").trim() || "curl stopped with code " + code).slice(0, 300))));
+    if (input != null) p.stdin.write(input).then(() => p.stdin.end());
+  });
+}
+async function rdHasKey() { try { const E = await rdEnv(); return await E.d.fs.exists(E.key); } catch (e) { return false; } }
+async function rdSaveKey(k) {
+  k = String(k || "").trim(); if (!/^sk-[A-Za-z0-9_\-]{20,}$/.test(k)) throw new Error("That doesn't look like an OpenAI key. It starts with sk- and is about 50 or more characters long.");
+  const E = await rdEnv(); await E.d.fs.mkdir(E.dir, { recursive: true });
+  await E.d.fs.writeFile(E.key, "Authorization: Bearer " + k + "\n", "utf8");
+  return rdTestKey();
+}
+async function rdForgetKey() { const E = await rdEnv(); if (await E.d.fs.exists(E.key)) await E.d.fs.rm(E.key); RD.keyState = "none"; }
+async function rdTestKey() {
+  const E = await rdEnv(); if (!(await E.d.fs.exists(E.key))) { RD.keyState = "none"; return "none"; }
+  const out = await rdRun(E, ["-sS", "--max-time", "30", "-H", "@" + E.key, "-w", "\n%{http_code}", "https://api.openai.com/v1/models/" + RD_MODEL]);
+  const code = +out.slice(out.lastIndexOf("\n") + 1);
+  RD.keyState = code === 200 ? "ok" : code === 401 ? "bad" : code === 403 || code === 404 ? "noaccess" : "error";
+  return RD.keyState;
+}
+function rdErrorText(j, code) {
+  const m = j?.error?.message || "", c = j?.error?.code || "";
+  if (code === 401) return "OpenAI did not accept the key. Paste a new key in Book settings.";
+  if (c === "billing_hard_limit_reached" || /billing|quota|credit/i.test(m)) return "Your OpenAI account is out of credit or hit its spending limit. Add credit at platform.openai.com, then press Try again.";
+  if (/verif/i.test(m)) return "OpenAI asks you to verify your organization before using its image model. Do that at platform.openai.com (Settings, General), then press Try again.";
+  if (c === "moderation_blocked" || /safety|moderation/i.test(m)) return "OpenAI declined to redraw this photo. Try a different photo, or crop it differently.";
+  if (code === 429) return "OpenAI is busy or your account's rate limit was reached. Wait a minute, then press Try again.";
+  return "OpenAI could not redraw this photo" + (m ? ": " + m.slice(0, 160) : ".");
+}
+// the photo, cropped to the nearest drawing shape OpenAI makes, as a JPEG
+async function rdInput(page) {
+  const img = await getImg(page); if (!img) return null;
+  const size = RD_SIZES[rdShape(page)];
+  const c = makeCanvas(size[0], size[1]), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high";
+  // the whole photo, fitted inside the drawing's shape; a little cropping (up to 12% each way) is fine, more becomes white margin
+  const fit = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight), cov = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), s = Math.min(cov, fit * 1.12);
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  x.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), size: size.join("x") };
+}
+const b64ToBytes = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+const bytesToB64 = u => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+// ask OpenAI for the drawing; resolves { png: Uint8Array, at, usage }
+async function rdRequest(page) {
+  const E = await rdEnv(); if (!(await E.d.fs.exists(E.key))) { RD.keyState = "none"; throw new Error("NOKEY: add your OpenAI key in Book settings"); }
+  const inp = await rdInput(page); if (!inp) throw new Error("This photo could not be read.");
+  await E.d.fs.mkdir(E.dir, { recursive: true });
+  const id = uid(), ip = E.dir + E.sep + "job-" + id + ".jpg", pp = E.dir + E.sep + "job-" + id + ".txt";
+  await E.d.fs.writeFile(ip, inp.bytes); await E.d.fs.writeFile(pp, rdPrompt(rdLevel(page)), "utf8");
+  let out;
+  try {
+    out = await rdRun(E, ["-sS", "--max-time", "400", "-H", "@" + E.key, "-F", "model=" + RD_MODEL, "-F", "image[]=@" + ip + ";type=image/jpeg",
+      "-F", "prompt=<" + pp, "-F", "size=" + inp.size, "-F", "quality=high", "-w", "\n%{http_code}", "https://api.openai.com/v1/images/edits"]);
+  } finally { E.d.fs.rm(ip).catch(() => {}); E.d.fs.rm(pp).catch(() => {}); }
+  const nl = out.lastIndexOf("\n"), code = +out.slice(nl + 1); let j = null; try { j = JSON.parse(out.slice(0, nl)); } catch (e) {}
+  if (code !== 200 || !j?.data?.[0]?.b64_json) { if (code === 401) RD.keyState = "bad"; throw new Error(rdErrorText(j, code)); }
+  RD.keyState = "ok";
+  return { png: b64ToBytes(j.data[0].b64_json), at: Date.now(), usage: j.usage || null };
+}
+// a finished drawing for this page, from memory or storage; null if none yet
+async function rdStored(page) {
+  const k = rdKey(page); if (RD.mem.has(k)) return RD.mem.get(k);
+  const v = idb.db ? await idb.get(k) : null; if (v?.png) { cacheSet(RD.mem, k, v, 40); return v; } return null;
+}
+const rdReadyNow = page => RD.mem.has(rdKey(page));
+async function rdPrepare(page) { // stored drawing, or ask OpenAI for one (once per photo, level and version)
+  const k = rdKey(page), have = await rdStored(page); if (have) return have;
+  if (RD.busy.has(k)) return RD.busy.get(k);
+  if (RD.fail.has(k)) throw new Error(RD.fail.get(k));
+  const job = (async () => { const v = await rdRequest(page); cacheSet(RD.mem, k, v, 40); if (idb.db) await idb.put(k, v); return v; })();
+  RD.busy.set(k, job);
+  try { return await job; } catch (e) { if (!/^NO(DESK|KEY)/.test(e.message)) RD.fail.set(k, e.message); throw e; } finally { RD.busy.delete(k); }
+}
+// Uniform line weight: the drawing's lines are thinned to their centre and later redrawn with one round pen.
+// Spaces too small to color (under about 2 mm across) are filled in so no fiddly pockets remain.
+async function rdField(page) {
+  const v = await rdStored(page); if (!v) return null;
+  const fk = rdKey(page); if (RD.fieldMem.has(fk)) return RD.fieldMem.get(fk);
+  const bmp = await createImageBitmap(new Blob([v.png], { type: "image/png" }));
+  const L = 2048, s = L / Math.max(bmp.width, bmp.height), w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+  const c = makeCanvas(w, h), x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = "high"; x.drawImage(bmp, 0, 0, w, h); bmp.close?.();
+  const d = x.getImageData(0, 0, w, h).data, n = w * h, ink = new Uint8Array(n);
+  for (let i = 0; i < n; i++) ink[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8 < 140 ? 1 : 0;
+  // a frame the model drew itself: clear the outer edge, then any long straight line hugging it
+  const eb = Math.round(0.012 * Math.max(w, h)); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < eb || y < eb || x >= w - eb || y >= h - eb) ink[y * w + x] = 0;
+  removeSmall(ink, w, h, 160);
+  const sk = thin(ink, w, h); removeSmall(sk, w, h, 50);
+  { const band = 0.06, seen = new Uint8Array(n), qq = new Int32Array(n);
+    for (let s0 = 0; s0 < n; s0++) { if (!sk[s0] || seen[s0]) continue; let hd = 0, tl = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; qq[tl++] = s0; seen[s0] = 1;
+      while (hd < tl) { const i = qq[hd++], xx = i % w, yy = (i - xx) / w; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = xx + dx, Y = yy + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (sk[j] && !seen[j]) { seen[j] = 1; qq[tl++] = j; } } }
+      const vert = x1 - x0 < 0.02 * w && y1 - y0 > 0.25 * h && (x1 < band * w || x0 > (1 - band) * w), hor = y1 - y0 < 0.02 * h && x1 - x0 > 0.25 * w && (y1 < band * h || y0 > (1 - band) * h);
+      if (vert || hor) for (let t = 0; t < tl; t++) sk[qq[t]] = 0; } }
+  // nominal print scale: the drawing's long side over about 9.5 inches of paper
+  const ppmm = Math.max(w, h) / (9.5 * 25.4), rPen = 0.8 * ppmm, dS = distField(sk, w, h);
+  const white = new Uint8Array(n); for (let i = 0; i < n; i++) white[i] = dS[i] > rPen ? 1 : 0;
+  const dW = distField(white.map(v => 1 - v), w, h), lab = new Int32Array(n), q = new Int32Array(n), mark = sk; let narrow = 0, filled = 0, nl = 0;
+  for (let s0 = 0; s0 < n; s0++) { if (!white[s0] || lab[s0]) continue; nl++;
+    let hd = 0, tl = 0, mx = 0, edge = false; q[tl++] = s0; lab[s0] = nl;
+    while (hd < tl) { const i = q[hd++], xx = i % w, yy = (i - xx) / w; if (dW[i] > mx) mx = dW[i]; if (xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1) edge = true;
+      if (xx > 0 && white[i - 1] && !lab[i - 1]) { lab[i - 1] = nl; q[tl++] = i - 1; } if (xx < w - 1 && white[i + 1] && !lab[i + 1]) { lab[i + 1] = nl; q[tl++] = i + 1; }
+      if (yy > 0 && white[i - w] && !lab[i - w]) { lab[i - w] = nl; q[tl++] = i - w; } if (yy < h - 1 && white[i + w] && !lab[i + w]) { lab[i + w] = nl; q[tl++] = i + w; } }
+    if (edge) continue;
+    const across = 2 * mx / ppmm;
+    if (across < 1.2 && tl < (1.6 * ppmm) ** 2) { for (let t = 0; t < tl; t++) mark[q[t]] = 1; filled++; }
+    else if (across < 3.5) narrow++; }
+  const F = { kind: "rd", w, h, d: distField(mark, w, h), narrow, filled };
+  cacheSet(RD.fieldMem, fk, F, 8);
+  return F;
+}
+// can pages be sent to OpenAI right now? (desktop app, full access already allowed, a key saved)
+RD.canCall = false; RD.access = "nodesk"; RD.hasKey = false;
+async function rdRefresh() {
+  RD.access = await rdAccess();
+  RD.hasKey = RD.access === "granted" ? await rdHasKey() : false;
+  if (!RD.hasKey) RD.keyState = RD.access === "granted" ? "none" : RD.keyState; else if (RD.keyState === "none") RD.keyState = "unknown";
+  RD.canCall = RD.access === "granted" && RD.hasKey && RD.keyState !== "bad";
+  renderRdPanel(); return RD.canCall;
+}
+// the AI artist's book settings panel
+function renderRdPanel() {
+  const el = document.getElementById("rdPanel"); if (!el) return;
+  el.hidden = state.book.engine !== "redraw"; const ai = document.getElementById("aiStatus"); if (ai) ai.hidden = !el.hidden; if (el.hidden) return;
+  const A = RD.access; let h = RD.note ? `<p class="hint warn">${esc(RD.note)}</p>` : "";
+  if (A === "nodesk") h = `<p class="hint"><b>The AI artist works in the desktop app.</b> Click <b>Install as app</b> at the top of this page (in the Claude desktop app), then open Memory Lane Coloring Studio from your apps. Until then, pages use the built-in drawing, which is rougher.</p>`;
+  else if (A === "denied") h = `<p class="hint">The app was not allowed to run programs, which the AI artist needs to reach OpenAI.</p><button class="btn small" id="rdPerm" style="justify-self:start">Change permissions</button>`;
+  else if (A === "unavailable") h = `<p class="hint">This copy of the Claude app does not allow the AI artist to run (full access is switched off or not known yet). Pages use the built-in drawing for now. Try again after reopening the app.</p><button class="btn small" id="rdRecheck" style="justify-self:start">Check again</button>`;
+  else if (!RD.hasKey || RD.keyState === "bad") h = `${RD.keyState === "bad" ? `<p class="hint warn">OpenAI did not accept the saved key. Paste a new one.</p>` : ""}
+    <label class="field"><span>Your OpenAI API key</span><input type="password" id="rdKey" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
+    <button class="btn small primary" id="rdSave" style="justify-self:start">Save key and start drawing</button>
+    <p class="hint">Make a key at platform.openai.com under API keys. It is saved only in a file on this computer, never in the book or project file.${A === "prompt" ? " The first time, the app asks to run programs and change files: allow it so it can reach OpenAI." : ""}</p>`;
+  else h = `<p class="hint ok">✓ OpenAI key saved on this computer${RD.keyState === "ok" ? " and working" : RD.keyState === "noaccess" ? ", but it can't use the image model yet (OpenAI may ask you to verify your organization)" : RD.keyState === "error" ? ", but OpenAI could not be reached just now" : ""}.</p>
+    <div class="row2"><button class="btn small" id="rdTest">Check key</button><button class="btn small" id="rdForget">Remove key</button></div>`;
+  h += `<p class="hint">Each photo is sent to OpenAI and redrawn once as bold, closed-line coloring art that keeps the people recognizable. Each drawing takes about a minute and is charged to your OpenAI account; see Usage at platform.openai.com. Finished drawings are kept on this computer and in saved project files, so you only pay again if you press Redraw.</p>`;
+  el.innerHTML = h;
+}
+document.addEventListener("click", async e => {
+  const t = e.target; if (!t.closest?.("#rdPanel")) return;
+  try {
+    if (t.id === "rdSave") { const k = $("#rdKey").value; t.disabled = true; t.textContent = "Checking the key…";
+      const d = await getDesk(); if (RD.access === "prompt") await d.permissions.request(["full-access"]).catch(() => {});
+      const r = await rdSaveKey(k); RD.fail.clear(); RD.note = ""; await rdRefresh();
+      toast(r === "ok" ? "Key works. The AI artist is starting on your pages." : r === "bad" ? "OpenAI did not accept that key." : r === "noaccess" ? "Key saved, but it can't use the image model yet. OpenAI may ask you to verify your organization." : "Key saved, but OpenAI could not be reached just now.");
+      if (r === "ok") scheduleWarm(0); }
+    else if (t.id === "rdTest") { t.textContent = "Checking…"; const r = await rdTestKey(); await rdRefresh(); toast(r === "ok" ? "Key works." : "The key is not working right now."); }
+    else if (t.id === "rdForget") { await rdForgetKey(); await rdRefresh(); toast("Key removed from this computer"); }
+    else if (t.id === "rdPerm") { await (await getDesk()).permissions.manage().catch(() => {}); await rdRefresh(); }
+    else if (t.id === "rdRecheck") await rdRefresh();
+  } catch (err) { toast(String(err.message || err).replace(/^[A-Z]+: /, "")); renderRdPanel(); }
+});
+// draw every photo in the book with the AI artist, a few at a time
+async function rdWarm(tok) {
+  if (!(await rdRefresh())) return false;
+  const seq = buildSeq(), D = pageDims(), srcs = new Map();
+  seq.forEach((sp, i) => { if (sp.kind !== "color") return; const page = state.pages.find(p => p.id === sp.id); if (!page) return;
+    for (const B of colorLayout(safeRect(i + 1, seq.length, D), page).boxes) if (B.src?.img && !page.sample) srcs.set(rdKey(B.src), B.src); });
+  if (state.cover.photoId) { const cp = state.pages.find(p => p.id === state.cover.photoId); if (cp?.img && !cp.sample && /art|split/.test(state.cover.style)) srcs.set(rdKey(cp), cp); }
+  const all = [...srcs.values()], todo = [];
+  for (const sp of all) if (!(await rdStored(sp)) && !RD.fail.has(rdKey(sp))) todo.push(sp);
+  const failed = () => all.filter(sp => RD.fail.has(rdKey(sp))).length;
+  let done = all.length - todo.length - failed();
+  const show = () => { const f = failed(); setDrawStatus(done + f < all.length ? `AI artist drawing ${done + 1} of ${all.length} pages… about a minute each` : f ? `${done} of ${all.length} drawings ready, ${f} could not be drawn` : `All ${all.length} drawings ready`, done + f < all.length); };
+  rdWarm.total = all.length; rdWarm.done = done; rdWarm.failed = failed();
+  if (!all.length) { setDrawStatus(""); return true; }
+  show(); let stop = false;
+  const run = async () => { while (todo.length && tok === warmTok && !stop) { const sp = todo.shift();
+    try { await rdPrepare(sp); done++; RD.note = ""; } catch (e) { if (/^NO(DESK|KEY)/.test(e.message) || RD.keyState === "bad" || /credit|spending|verify/.test(e.message)) { stop = true; RD.note = e.message.replace(/^[A-Z]+: /, ""); toast(RD.note); } }
+    if (tok === warmTok) { rdWarm.done = done; rdWarm.failed = failed(); show(); schedulePreview(30); if (ui.tab === "export") renderChecks(); if (ui.tab === "pages") renderRdPageNote(); } } };
+  await Promise.all(Array.from({ length: RD_PAR }, run));
+  if (stop) { await rdRefresh(); }
+  return true;
+}
+function renderRdPageNote() {
+  const el = document.getElementById("rdPageNote"), p = state.pages.find(x => x.id === ui.sel); if (!el || !p) return;
+  const st = rdStatus(p), k = rdKey(p);
+  el.textContent = st === "ready" ? "The AI artist's drawing is ready." : st === "drawing" ? "The AI artist is drawing this page… about a minute."
+    : st === "failed" ? RD.fail.get(k) : RD.canCall ? "Waiting its turn to be drawn." : "Not drawn by the AI artist yet: connect your OpenAI key in Book settings. The preview shows the built-in drawing.";
+  const again = document.getElementById("rdAgain"); if (again) again.textContent = st === "failed" ? "Try again" : "Redraw this page";
+}
+// where the AI artist stands for one page: "ready" | "drawing" | "failed" | "waiting" (not started) | "off" (no desktop/key)
+function rdStatus(page) {
+  const k = rdKey(page);
+  return RD.mem.has(k) ? "ready" : RD.busy.has(k) ? "drawing" : RD.fail.has(k) ? "failed" : RD.keyState === "ok" || RD.keyState === "unknown" ? "waiting" : "off";
+}
 async function classicField(page, aspect) {
   const ww = aspect >= 1 ? WORK : Math.round(WORK * aspect), wh = aspect >= 1 ? Math.round(WORK / aspect) : WORK;
   const key = ["cl", page.imgKey, JSON.stringify(page.art), page.zoom, page.ox, page.oy, ww, wh].join("|");
@@ -1165,13 +1405,13 @@ async function classicField(page, aspect) {
   cacheSet(fieldCache, key, F, 12);
   return F;
 }
-async function waitingCanvas(page, wpx, hpx) { // shown in the preview while the AI is still drawing this photo
+async function waitingCanvas(page, wpx, hpx, msg) { // shown in the preview while the AI is still drawing this photo
   const c = makeCanvas(wpx, hpx), x = c.getContext("2d"), img = await getImg(page);
   x.fillStyle = "#fff"; x.fillRect(0, 0, wpx, hpx);
   if (img) { x.globalAlpha = 0.18; x.filter = "grayscale(1)"; drawCrop(x, img, page, 0, 0, wpx, hpx); x.globalAlpha = 1; x.filter = "none"; }
   const fs = Math.max(10, Math.round(Math.min(wpx, hpx) / 16));
   x.fillStyle = "#5b3f8c"; x.font = `700 ${fs}px ${FB}`; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText(AI.failed ? "Drawing…" : "Drawing with AI…", wpx / 2, hpx / 2);
+  x.fillText(msg || (AI.failed ? "Drawing…" : "Drawing with AI…"), wpx / 2, hpx / 2);
   return c;
 }
 // printed line widths: outlines 0.22 mm per step of Outline weight; face lines finer so features stay distinct
@@ -1180,7 +1420,15 @@ const OUTLINE_MM = 0.22, faceMM = th => 0.3 + 0.045 * th;
 async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
   wpx = Math.max(8, Math.round(wpx)); hpx = Math.max(8, Math.round(hpx));
   const aspect = wIn && hIn ? wIn / hIn : wpx / hpx; let F = null;
-  if (state.book.engine !== "classic" && !AI.failed) {
+  if (state.book.engine === "redraw" && !page.sample) {
+    try {
+      if (await rdStored(page)) F = await rdField(page);
+      else if (!live) { if (RD.canCall) { await rdPrepare(page); F = await rdField(page); } }
+      else if (RD.canCall) { scheduleWarm(200); const st = rdStatus(page);
+        return waitingCanvas(page, wpx, hpx, st === "failed" ? "The AI artist could not draw this photo" : "The AI artist is drawing… about a minute"); }
+    } catch (e) { console.warn("AI artist failed", e); }
+  }
+  if (!F && state.book.engine !== "classic" && !AI.failed) {
     if (live && !aiCachedNow(page, aspect)) {
       const key = aiKey(page, aspect), saved = idb.db && !prepBusy.has(key) ? await idb.get(key) : null;
       if (saved && saved.D && saved.seg) cacheSet(prepMem, key, saved, 24);
@@ -1195,6 +1443,15 @@ async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
   const bil = (A, w, h, fx, fy) => { fx = Math.min(w - 1, Math.max(0, fx)); fy = Math.min(h - 1, Math.max(0, fy));
     const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
     return (1 - ty) * ((1 - tx) * A[y0 * w + x0] + tx * A[y0 * w + x1]) + ty * ((1 - tx) * A[y1 * w + x0] + tx * A[y1 * w + x1]); };
+  if (F.kind === "rd") { // the AI artist's drawing, framed like the photo, every line redrawn with one round pen
+    const inW = wIn || wpx / 300, s = Math.max(wpx / W, hpx / H) * (page.zoom || 1), left = (wpx - W * s) * (page.ox ?? 0.5), top = (hpx - H * s) * (page.oy ?? 0.5);
+    const r = (+(page.art.rw ?? 1.6)) / 25.4 * (wpx / inW) / s / 2;
+    for (let y = 0; y < hpx; y++) { const fy = (y + 0.5 - top) / s - 0.5;
+      for (let x = 0; x < wpx; x++) { const fx = (x + 0.5 - left) / s - 0.5, q = (y * wpx + x) * 4; let v = 255;
+        if (fx > -1 && fy > -1 && fx < W && fy < H) { let al = (r - bil(F.d, W, H, fx, fy)) * s + 0.5; al = al <= 0 ? 0 : al >= 1 ? 1 : al; v = 255 - Math.round(al * 255); }
+        O[q] = O[q + 1] = O[q + 2] = v; O[q + 3] = 255; } }
+    ox.putImageData(od, 0, 0); return out;
+  }
   if (F.kind === "v5") { // round pen of the exact printed width over the stroke centre lines
     const inW = wIn || wpx / 300, ppi = W / inW, K = F.k, KW = W * K, KH = H * K, rO = F.outMM / 25.4 * ppi / 2, rF2 = F.featMM / 25.4 * ppi / 2;
     for (let y = 0; y < hpx; y++) { const fy = (y + 0.5) * sy - 0.5;
@@ -1352,7 +1609,7 @@ async function drawColorPage(ctx, page, S, u, live) {
     if (art) ctx.drawImage(art, u(B.x + pad), u(B.y + pad), u(B.w - 2 * pad), u(B.h - 2 * pad));
     else if (live) solidText(ctx, "Add a photo", cx, u(B.y + B.h / 2), u(B.w), u(0.4), 700, FB, "#999");
     ctx.restore();
-    ctx.lineWidth = u(0.05); ctx.strokeStyle = "#000"; roundRect(ctx, u(B.x), u(B.y), u(B.w), u(B.h), r); ctx.stroke();
+    ctx.lineWidth = u(b.engine === "redraw" ? Math.max(0.05, (+(B.src.art?.rw ?? 1.6)) / 25.4) : 0.05); ctx.strokeStyle = "#000"; roundRect(ctx, u(B.x), u(B.y), u(B.w), u(B.h), r); ctx.stroke();
   }
   if (L.card) drawCard(ctx, page, L.card, u);
   if (page.caption.trim()) {
@@ -1684,7 +1941,7 @@ function onBound(e) {
     state.book.lang = v; syncBound(); renderEditor();
   }
   setPath(state, el.dataset.k, v); persist(); schedulePreview(); if (ui.tab === "export") renderSpecs();
-  if (el.dataset.k === "book.engine") renderEditor();
+  if (el.dataset.k === "book.engine") { renderEditor(); renderRdPanel(); if (v === "redraw") rdRefresh().then(() => scheduleWarm(0)); }
 }
 $("#stageChips").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; state.book.stage = b.dataset.stage; syncBound(); persist(); });
 $("#applyStage").onclick = () => { const a = STAGES[state.book.stage].art; state.pages.forEach(p => p.art = { ...a }); persist(); renderEditor(); schedulePreview(0); toast(STAGES[state.book.stage].label + " settings applied to every page"); };
@@ -1736,7 +1993,13 @@ function renderEditor() {
   <div class="group">
     <h3>Coloring lines</h3>
     <div class="chips">${Object.entries(STAGES).map(([k, s]) => `<button class="chip" data-preset="${k}">${esc(s.label)}</button>`).join("")}</div>
-    ${state.book.engine === "classic"
+    ${state.book.engine === "redraw"
+      ? slider("rw", "Outline weight (mm)", 1, 2.2, 0.1, a.rw ?? 1.6)
+        + `<p class="hint">Simplicity: <b>${esc(STAGES[rdLevel(p)]?.label || "Middle stage")}</b> (pick a stage above; a new stage is a new drawing). Outlines print ${(+(a.rw ?? 1.6)).toFixed(1)} mm wide, and spaces too small to color are filled in.</p>
+        <p class="hint" id="rdPageNote"></p>
+        <div class="row2"><button class="btn small" id="rdAgain">Redraw this page</button>${p.rdv ? `<button class="btn small" id="rdPrev">Previous drawing</button>` : ""}</div>
+        <p class="hint">Not a good likeness? Redraw makes a new version (charged as another drawing). Previous drawing goes back for free.</p>`
+      : state.book.engine === "classic"
       ? slider("detail", "Detail", 0, 100, 1, a.detail) + slider("simplify", "Simplify", 0.8, 6, 0.1, a.simplify) + slider("levels", "Shapes", 0, 6, 1, a.levels) + slider("thick", "Line weight", 1, 9, 0.5, a.thick) + slider("cleanup", "Clean up", 0, 200, 5, a.cleanup)
         + `<p class="hint">Classic tracing. Detail keeps faces readable. Clean up removes short squiggles. Shapes adds outlines around big light and dark areas.</p>`
       : slider("sp", "Line spacing (mm)", 2.5, 9, 0.5, a.sp ?? 4.5) + slider("wt", "Outline weight (mm)", 0.6, 2.2, 0.1, a.wt ?? 1.2) + slider("det", "Detail", 0, 100, 1, a.det ?? 50)
@@ -1744,7 +2007,7 @@ function renderEditor() {
         + `<p class="hint">Lines run at least ${(+(a.sp ?? 4.5)).toFixed(1)} mm apart, so every space is big enough to fill with an unsteady hand. Each person gets one clean outline, and faces are drawn from a close-up so they stay recognizable. Remove busy texture drops leaves, grass and printed shirts. Outlines print ${(+(a.wt ?? 1.2)).toFixed(1)} mm wide.</p>`}
   </div>
   <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
-  showEditorDpi();
+  showEditorDpi(); renderRdPageNote();
 }
 $("#plist").addEventListener("click", e => {
   const li = e.target.closest(".pitem"); if (!li) return; const id = li.dataset.id, i = state.pages.findIndex(p => p.id === id), op = e.target.closest("[data-op]")?.dataset.op;
@@ -1764,6 +2027,9 @@ $("#editor").addEventListener("click", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const t = e.target;
   if (t.dataset.kind) { p.kind = t.dataset.kind; renderEditor(); renderList(); persist(); schedulePreview(); }
   else if (t.dataset.preset) { p.art = { ...STAGES[t.dataset.preset].art }; renderEditor(); persist(); schedulePreview(0); }
+  else if (t.id === "rdAgain") { const k = rdKey(p); if (RD.fail.has(k)) RD.fail.delete(k); else p.rdv = (p.rdv || 0) + 1;
+    if (!RD.canCall) toast("Connect your OpenAI key in Book settings first"); renderEditor(); persist(); schedulePreview(0); scheduleWarm(0); }
+  else if (t.id === "rdPrev") { p.rdv = Math.max(0, (p.rdv || 0) - 1); renderEditor(); persist(); schedulePreview(0); }
   else if (t.id === "suggest") { p.prompts = promptsFor(p.kind); $("#ed-prompts").value = p.prompts; persist(); schedulePreview(); }
   else if (t.id === "replace" || t.id === "replace2") { ui.repl = t.id === "replace2" ? 2 : 1; $("#replaceFile").click(); }
   else if (t.id === "delPage") {
@@ -1829,7 +2095,15 @@ async function renderChecks() {
   const seen = new Map(), dup = []; P.forEach(p => { const h = imgHash(p.img); if (seen.has(h)) dup.push(p); else seen.set(h, p); });
   add(!dup.length, dup.length ? `${dup.length} photo${dup.length > 1 ? "s are" : " is"} used twice.` : "No photo is used twice.", dup[0], true);
   if (P.some(p => p.sample)) add(false, "The sample pages are still in the book.", P.find(p => p.sample));
-  if (b.engine !== "classic") {
+  if (b.engine === "redraw") {
+    const all = P.filter(p => !p.sample).flatMap(p => [p, ...(p.img2 && p.kind === "thennow" ? [second(p)] : [])]).filter(p => p.img);
+    const ready = [], fails = [], busy = []; for (const p of all) { if (await rdStored(p)) ready.push(p); else if (RD.fail.has(rdKey(p))) fails.push(p); else busy.push(p); }
+    if (!RD.canCall && ready.length < all.length) add(false, `${all.length - ready.length} page${all.length - ready.length > 1 ? "s are" : " is"} not drawn by the AI artist yet. ${RD.access === "nodesk" ? "Open the installed desktop app" : "Connect your OpenAI key in Book settings"}; until then ${all.length - ready.length > 1 ? "they print" : "it prints"} with the rougher built-in drawing.`, busy[0] || fails[0]);
+    else add(ready.length === all.length, ready.length === all.length ? `All ${all.length} pages are drawn by the AI artist.` : `${ready.length} of ${all.length} pages are drawn by the AI artist${busy.length ? "; the rest are on their way" : ""}.`, busy[0], !fails.length);
+    if (fails.length) add(false, `${fails.length} photo${fails.length > 1 ? "s" : ""} could not be drawn: ${RD.fail.get(rdKey(fails[0]))}`, P.find(p => p.img === fails[0].img));
+    const tight = []; for (const p of ready) { const F = await rdField(p); if (F && F.narrow >= 10) tight.push(p); }
+    add(!tight.length, tight.length ? `${tight.length} page${tight.length > 1 ? "s have" : " has"} several narrow spaces (under 3.5 mm). Fine for early stage; for shaky hands pick Later stage on that page or press Redraw.` : "Every space on the AI artist's pages is wide enough to color.", P.find(p => tight[0] && p.img === tight[0].img), true);
+  } else if (b.engine !== "classic") {
     if (AI.failed) add(false, "AI drawing is unavailable on this computer, so pages use classic tracing.", null, true);
     else if (warmState.total) add(warmState.done >= warmState.total, warmState.done >= warmState.total ? `All ${warmState.total} AI drawings are finished.` : `${warmState.done} of ${warmState.total} AI drawings are finished. You can export now; it waits for the rest.`, null, true);
   }
@@ -1914,10 +2188,20 @@ $("#next").onclick = () => { ui.spread++; schedulePreview(0); };
 document.addEventListener("keydown", e => { if (e.target.closest("input,textarea,select")) return;
   if (e.key === "ArrowLeft" && ui.view === "interior") $("#prev").click(); if (e.key === "ArrowRight" && ui.view === "interior") $("#next").click(); });
 window.addEventListener("resize", () => schedulePreview(250));
-$("#saveProj").onclick = () => saveFile(slug() + "-project.json", new Blob([JSON.stringify(state)], { type: "application/json" }));
+$("#saveProj").onclick = async () => { // finished AI artist drawings travel with the project, so they are never paid for twice
+  const drawings = {};
+  for (const p of state.pages) for (const sp of [p, ...(p.img2 ? [second(p)] : [])]) { if (!sp.img) continue;
+    for (const lv of Object.keys(RD_LEVEL)) for (let v = 0; v <= (p.rdv || 0); v++) { const q = { ...sp, art: { ...sp.art, rl: lv }, rdv: v }, d = await rdStored(q);
+      if (d?.png) drawings[rdKey(q)] = { png: bytesToB64(d.png), at: d.at }; } }
+  saveFile(slug() + "-project.json", new Blob([JSON.stringify({ ...state, drawings })], { type: "application/json" }));
+};
+async function importDrawings(obj) { const dr = obj?.drawings; if (!dr || typeof dr !== "object") return 0; let n = 0;
+  for (const [k, v] of Object.entries(dr)) { if (!/^rd2\|/.test(k) || typeof v?.png !== "string") continue;
+    try { const val = { png: b64ToBytes(v.png), at: +v.at || Date.now() }; cacheSet(RD.mem, k, val, 40); if (idb.db) await idb.put(k, val); n++; } catch (e) {} }
+  return n; }
 $("#openProj").onclick = () => $("#projFile").click();
 $("#projFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try { state = loadInto(JSON.parse(await f.text())); ui.sel = state.pages[0]?.id || null; ui.spread = 0; persist(); refreshAll(); toast("Opened " + f.name); }
+  try { const obj = JSON.parse(await f.text()); state = loadInto(obj); delete state.drawings; await importDrawings(obj); ui.sel = state.pages[0]?.id || null; ui.spread = 0; persist(); refreshAll(); toast("Opened " + f.name); }
   catch (err) { toast(err.message || "That file could not be opened."); } };
 let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3200); }
 function refreshAll() { syncBound(); renderList(); renderEditor(); if (ui.tab === "export") renderSpecs(); schedulePreview(0); }
@@ -1974,6 +2258,7 @@ function addSamples() {
   syncBound(); renderList(); renderEditor(); if (AI.note) setAINote(AI.note);
   try { await Promise.race([Promise.all(["900 40px Fraunces", "600 40px Fraunces", "700 20px \"Atkinson Hyperlegible\"", "400 20px \"Atkinson Hyperlegible\""].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
+  await rdRefresh().catch(() => {});
   scheduleWarm(1200);
 })();
 </script>
