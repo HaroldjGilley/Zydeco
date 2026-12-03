@@ -83,6 +83,11 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 .specs th { text-align: left; font-weight: 400; color: var(--muted); padding: 6px 8px 6px 0; vertical-align: top; width: 46% }
 .specs td { padding: 6px 0; font-variant-numeric: tabular-nums; font-weight: 700 }
 .specs tr + tr th, .specs tr + tr td { border-top: 1px solid var(--line) }
+.kit { display: grid; gap: 10px }
+.kit .kitrow { display: grid; gap: 4px }
+.kit .kitval { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all }
+.kit .kithead { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.res-ok { color: var(--ok) } .res-warn { color: var(--warn) }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px }
 .stage { position: sticky; top: 76px; min-width: 0; display: grid; gap: 10px }
 @media (max-width: 900px) { .stage { position: static; order: -1 } }
@@ -212,6 +217,11 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
           <li>For a one-of-a-kind family gift, order proof copies without publishing (proofs carry a "Not for Resale" band). Keep private family photos out of public listings.</li>
         </ol>
       </div>
+      <div class="group">
+        <h3>Amazon listing kit</h3>
+        <p class="hint">For a book you sell, made from your own or public-domain photos of places, eras and everyday life. These are starting points: check each keyword in Amazon search and pick categories in KDP's category browser.</p>
+        <div class="kit" id="kit"></div>
+      </div>
     </section>
   </aside>
 
@@ -225,6 +235,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
         <button class="btn small" id="prev" aria-label="Previous pages">‹ Prev</button>
         <span id="pageLabel">Pages</span>
         <button class="btn small" id="next" aria-label="Next pages">Next ›</button>
+        <button class="btn small" id="testPrint" title="Save the pages shown as 300 DPI PNG files to print at home">Test print (PNG)</button>
       </div>
     </div>
     <div class="table">
@@ -1041,6 +1052,7 @@ function renderEditor() {
   <div class="group">
     <h3>${tn ? "Top photo (then)" : "Photo framing"}</h3>
     ${slider("zoom", "Zoom", 1, 3, 0.05, p.zoom)}${slider("ox", "Left ↔ right", 0, 1, 0.01, p.ox)}${slider("oy", "Up ↕ down", 0, 1, 0.01, p.oy)}
+    <p class="hint" id="dpiNote"></p>
     <button class="btn small" id="replace" style="justify-self:start">Replace photo</button>
   </div>
   ${!tn ? "" : `<div class="group">
@@ -1056,6 +1068,7 @@ function renderEditor() {
     <p class="hint">Shapes adds outlines around big areas of light and dark, giving closed spaces to fill. Clean up removes tiny specks.</p>
   </div>
   <div class="group"><button class="btn small danger" id="delPage" style="justify-self:start">Delete this page</button></div>`;
+  showEditorDpi();
 }
 $("#plist").addEventListener("click", e => {
   const li = e.target.closest(".pitem"); if (!li) return; const id = li.dataset.id, i = state.pages.findIndex(p => p.id === id), op = e.target.closest("[data-op]")?.dataset.op;
@@ -1067,7 +1080,7 @@ $("#plist").addEventListener("keydown", e => { if (e.key === "Enter" && e.target
 $("#editor").addEventListener("input", e => {
   const p = state.pages.find(x => x.id === ui.sel); if (!p) return; const el = e.target;
   if (el.dataset.pf) { p[el.dataset.pf] = el.value; if (el.dataset.pf === "name") { const nm = document.querySelector(`.pitem[data-id="${p.id}"] [data-nm]`); if (nm) { nm.textContent = el.value || "Untitled page"; if (p.sample) nm.insertAdjacentHTML("beforeend", '<span class="badge">Sample</span>'); } } }
-  else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy", "zoom2", "ox2", "oy2"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; }
+  else if (el.dataset.pk) { const v = +el.value; el.nextElementSibling.textContent = v; if (["zoom", "ox", "oy", "zoom2", "ox2", "oy2"].includes(el.dataset.pk)) p[el.dataset.pk] = v; else p.art[el.dataset.pk] = v; if (el.dataset.pk.startsWith("zoom")) showEditorDpi(); }
   persist(); schedulePreview(el.dataset.pk ? 250 : 300);
 });
 let delArmed = 0;
@@ -1095,7 +1108,7 @@ $("#replaceFile").onchange = async e => { const f = e.target.files[0]; e.target.
   try { const img = await fileToDataURL(f);
     if (ui.repl === 2) { p.img2 = img; p.imgKey2 = uid(); p.zoom2 = 1; p.ox2 = p.oy2 = 0.5; }
     else { p.img = img; p.imgKey = uid(); p.sample = false; p.zoom = 1; p.ox = p.oy = 0.5; }
-    persist(); renderList(); renderEditor(); schedulePreview(0); } catch (err) { toast(err.message); } };
+    persist(); showEditorDpi(); renderList(); renderEditor(); schedulePreview(0); } catch (err) { toast(err.message); } };
 const drop = $("#drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -1122,9 +1135,67 @@ function renderSpecs() {
   if (state.book.paper === "bw-cream") warns.push("Cream paper slightly yellows colors. White paper is the usual choice for coloring books.");
   if (state.pages.some(p => p.sample)) warns.push("The sample pages are still in the book.");
   if (!photos) warns.push("Add at least one photo before exporting.");
-  $("#specs").innerHTML = `<table class="specs">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` +
+  renderKit();
+  checkPhotos().then(low => { const el = $("#lowres"); if (!el) return; el.hidden = !low.length; el.textContent = "These photos are too small to print sharply: " + low.join(", ") + ". Rescan those originals at 600 DPI."; });
+  $("#specs").innerHTML = `<p class="note" id="lowres" hidden></p><table class="specs">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` +
     warns.map(w => `<p class="note">${esc(w)}</p>`).join("");
 }
+// Effective print resolution of a photo in its largest box (the coloring frame).
+async function photoDpi(page) {
+  const out = [];
+  const D = pageDims(), S = safeRect(1, buildSeq().length, D), L = colorLayout(S, page);
+  for (const B of L.boxes) {
+    const img = await getImg(B.src); if (!img) continue;
+    const w = B.w - 0.2, h = B.h - 0.2, s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (B.src.zoom || 1);
+    out.push(Math.round(1 / s));
+  }
+  return out.length ? Math.min(...out) : null;
+}
+const dpiNote = d => d == null ? "" : d >= 220 ? `Photo prints at about ${d} DPI. Sharp.` : d >= 150 ? `Photo prints at about ${d} DPI. The coloring lines will be fine; the photo page may look a little soft.` : `Photo prints at only about ${d} DPI and will look blurry. Rescan the original at 600 DPI, or zoom back to 1 if you zoomed in.`;
+async function checkPhotos() {
+  const low = [];
+  for (const [i, p] of state.pages.entries()) { const d = await photoDpi(p); if (d != null && d < 150) low.push(`${p.name || "Page " + (i + 1)} (${d} DPI)`); }
+  return low;
+}
+async function showEditorDpi() {
+  const p = state.pages.find(x => x.id === ui.sel), el = $("#dpiNote"); if (!p || !el) return;
+  const d = await photoDpi(p); if (!el.isConnected) return;
+  el.textContent = dpiNote(d); el.className = "hint " + (d != null && d < 150 ? "res-warn" : "res-ok");
+}
+function listingKit() {
+  const b = state.book, kinds = new Set(state.pages.map(p => p.kind));
+  const has = k => kinds.has(k);
+  const inside = ["big, bold outline pages with wide spaces that are easy to fill",
+    "large-print captions on every page",
+    has("place") || has("thennow") ? "familiar homes, main streets and places from years gone by" : "familiar, comforting scenes from everyday life",
+    has("recipe") ? "recipe cards to talk about and fill in together" : null,
+    has("song") ? "song pages that invite humming and singing along" : null,
+    b.extras.guide ? "a short guide for family and caregivers" : null,
+    b.layout === "blankbacks" ? "single-sided pages, so markers never bleed through to the next picture" : null].filter(Boolean);
+  const desc = `${b.title}${b.subtitle ? ": " + b.subtitle : ""}\n\nA calm, dignified coloring book made for adults living with dementia or Alzheimer's, and for anyone who wants simple, relaxing pages without tiny details.\n\nInside you'll find:\n${inside.map(x => "• " + x[0].toUpperCase() + x.slice(1)).join("\n")}\n\nThe pictures are designed for adults, not children. Each page is printed at ${TRIMS[b.trim].w} × ${TRIMS[b.trim].h} inches on white paper. Use colored pencils, crayons or markers.\n\nA thoughtful gift for a parent or grandparent, and a gentle activity for memory care, adult day programs and family visits.`;
+  const keywords = ["dementia activities for seniors", "alzheimers coloring book for adults", "large print coloring book for seniors", "simple coloring book for elderly", "memory care activities for adults", "easy coloring pages for adults with dementia", "reminiscence activity book for seniors"];
+  const cats = ["Books › Crafts, Hobbies & Home › Coloring Books for Grown-Ups", "Books › Health, Fitness & Dieting › Diseases & Physical Ailments › Alzheimer's Disease", "Books › Health, Fitness & Dieting › Aging"];
+  return [["Title", b.title], ["Subtitle", b.subtitle || "A Large Print Coloring Book for Adults with Dementia"], ["Description", desc], ["7 keyword slots", keywords.join("\n")], ["Categories to look for", cats.join("\n")]];
+}
+function renderKit() {
+  $("#kit").innerHTML = listingKit().map(([k, v], i) => `<div class="kitrow"><div class="kithead"><span class="lbl">${esc(k)}</span><button class="btn small" data-copy="${i}">Copy</button></div><div class="kitval" id="kit-${i}">${esc(v)}</div></div>`).join("");
+}
+$("#kit").addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return; const el = $("#kit-" + b.dataset.copy);
+  try { await navigator.clipboard.writeText(el.textContent); toast("Copied"); }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Text selected. Press Ctrl+C or ⌘C to copy."); }
+});
+async function testPrint() {
+  if (ui.view !== "interior") { toast("Switch to Interior to save pages."); return; }
+  const seq = buildSeq(), sp = spreadsOf(seq.length)[ui.spread] || [];
+  for (const i of sp.filter(x => x != null)) {
+    const c = document.createElement("canvas"); toast(`Drawing page ${i + 1} at 300 DPI…`);
+    await new Promise(r => setTimeout(r, 30)); await renderSeqPage(c, seq, i, DPI, false);
+    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    await saveFile(`${slug()}-page-${i + 1}.png`, blob);
+  }
+}
+$("#testPrint").onclick = testPrint;
 $("#exportInterior").onclick = exportInterior; $("#exportCover").onclick = exportCover;
 $("#progCancel").onclick = () => { cancelExport = true; $("#progText").textContent = "Stopping…"; };
 
