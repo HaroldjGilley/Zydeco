@@ -1331,7 +1331,7 @@ function rdErrorText(j, code) {
   if (code === 401) return "OpenAI did not accept the key. Paste a new key in Book settings.";
   if (c === "billing_hard_limit_reached" || /billing|quota|credit/i.test(m)) return "Your OpenAI account is out of credit or hit its spending limit. Add credit at platform.openai.com, then press Try again.";
   if (/verif/i.test(m)) return "OpenAI asks you to verify your organization before using its image model. Do that at platform.openai.com (Settings, General), then press Try again.";
-  if (c === "moderation_blocked" || /safety|moderation/i.test(m)) return "OpenAI declined to redraw this photo. Try a different photo, or crop it differently.";
+  if (c === "moderation_blocked" || /safety|moderation/i.test(m)) return "OpenAI's safety check declined this photo, even when asked for a plain, generic version. This usually happens with famous characters such as Disney toys. Use a different photo, or crop the character out.";
   if (code === 429) return "OpenAI is busy or your account's rate limit was reached. Wait a minute, then press Try again.";
   return "OpenAI could not redraw this photo" + (m ? ": " + m.slice(0, 160) : ".");
 }
@@ -1353,19 +1353,22 @@ async function rdInput(page) {
 const b64ToBytes = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 const bytesToB64 = u => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 // ask OpenAI for the drawing; resolves { png: Uint8Array, at, usage }
-async function rdRequest(page) {
+// added on a second try when OpenAI's safety check declines a photo (usually a famous toy or cartoon character)
+const RD_GENERIC = "\n\nImportant: draw every toy, doll, stuffed animal, mascot or cartoon character in this photo as a plain, generic, original version (for example an ordinary teddy bear in a plain sweater), not as any famous or branded character. Leave out every name, word and logo printed on it.";
+async function rdRequest(page, generic = false) {
   const E = await rdEnv(); if (!(await E.d.fs.exists(E.key))) { RD.keyState = "none"; throw new Error("NOKEY: add your OpenAI key in Book settings"); }
   const inp = await rdInput(page); if (!inp) throw new Error("This photo could not be read.");
   await E.d.fs.mkdir(E.dir, { recursive: true });
   const id = uid(), ip = E.dir + E.sep + "job-" + id + ".jpg", pp = E.dir + E.sep + "job-" + id + ".txt";
-  await E.d.fs.writeFile(ip, inp.bytes); await E.d.fs.writeFile(pp, rdPrompt(rdLevel(page)), "utf8");
+  await E.d.fs.writeFile(ip, inp.bytes); await E.d.fs.writeFile(pp, rdPrompt(rdLevel(page)) + (generic ? RD_GENERIC : ""), "utf8");
   let out;
   try {
     out = await rdRun(E, ["-sS", "--max-time", "400", "-H", "@" + E.key, "-F", "model=" + RD_MODEL, "-F", "image[]=@" + ip + ";type=image/jpeg",
       "-F", "prompt=<" + pp, "-F", "size=" + inp.size, "-F", "quality=high", "-w", "\n%{http_code}", "https://api.openai.com/v1/images/edits"]);
   } finally { E.d.fs.rm(ip).catch(() => {}); E.d.fs.rm(pp).catch(() => {}); }
   const nl = out.lastIndexOf("\n"), code = +out.slice(nl + 1); let j = null; try { j = JSON.parse(out.slice(0, nl)); } catch (e) {}
-  if (code !== 200 || !j?.data?.[0]?.b64_json) { if (code === 401) RD.keyState = "bad"; throw new Error(rdErrorText(j, code)); }
+  if (code !== 200 || !j?.data?.[0]?.b64_json) { if (code === 401) RD.keyState = "bad";
+    const err = new Error(rdErrorText(j, code)); err.declined = j?.error?.code === "moderation_blocked" || /safety|moderation/i.test(j?.error?.message || ""); throw err; }
   RD.keyState = "ok";
   return { png: b64ToBytes(j.data[0].b64_json), at: Date.now(), usage: j.usage || null };
 }
@@ -1379,7 +1382,7 @@ async function rdPrepare(page) { // stored drawing, or ask OpenAI for one (once 
   const k = rdKey(page), have = await rdStored(page); if (have) return have;
   if (RD.busy.has(k)) return RD.busy.get(k);
   if (RD.fail.has(k)) throw new Error(RD.fail.get(k));
-  const job = (async () => { const v = await rdRequest(page); cacheSet(RD.mem, k, v, 40); if (idb.db) await idb.put(k, v); return v; })();
+  const job = (async () => { const v = await rdRequest(page).catch(e => { if (e.declined) return rdRequest(page, true); throw e; }); cacheSet(RD.mem, k, v, 40); if (idb.db) await idb.put(k, v); return v; })();
   RD.busy.set(k, job);
   try { return await job; } catch (e) { if (!/^NO(DESK|KEY)/.test(e.message)) RD.fail.set(k, e.message); throw e; } finally { RD.busy.delete(k); }
 }
@@ -1511,9 +1514,13 @@ async function waitingCanvas(page, wpx, hpx, msg) { // shown in the preview whil
   const c = makeCanvas(wpx, hpx), x = c.getContext("2d"), img = await getImg(page);
   x.fillStyle = "#fff"; x.fillRect(0, 0, wpx, hpx);
   if (img) { x.globalAlpha = 0.18; x.filter = "grayscale(1)"; drawCrop(x, img, page, 0, 0, wpx, hpx); x.globalAlpha = 1; x.filter = "none"; }
-  const fs = Math.max(10, Math.round(Math.min(wpx, hpx) / 16));
+  const fs = Math.max(10, Math.round(Math.min(wpx, hpx) / 16)), sub = Math.max(9, Math.round(fs * 0.55));
   x.fillStyle = "#5b3f8c"; x.font = `700 ${fs}px ${FB}`; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText(msg || (AI.failed ? "Drawing…" : "Drawing with AI…"), wpx / 2, hpx / 2);
+  const head = wrap(x, msg || (AI.failed ? "Drawing…" : "Drawing with AI…"), wpx * 0.86).slice(0, 3);
+  const why = msg && page && RD.fail.get(rdKey(page)); x.font = `400 ${sub}px ${FB}`; const body = why ? wrap(x, why, wpx * 0.82).slice(0, 6) : [];
+  let y = hpx / 2 - (head.length * fs * 1.2 + (body.length ? 0.6 * fs + body.length * sub * 1.3 : 0)) / 2 + fs * 0.6;
+  x.font = `700 ${fs}px ${FB}`; for (const l of head) { x.fillText(l, wpx / 2, y); y += fs * 1.2; }
+  y += fs * 0.6 - fs * 1.2 + sub * 0.9; x.font = `400 ${sub}px ${FB}`; x.fillStyle = "#222"; for (const l of body) { x.fillText(l, wpx / 2, y); y += sub * 1.3; }
   return c;
 }
 // printed line widths: outlines 0.22 mm per step of Outline weight; face lines finer so features stay distinct
