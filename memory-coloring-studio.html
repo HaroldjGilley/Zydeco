@@ -77,6 +77,8 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
 .pitem .ops { display: flex; gap: 3px }
 .pitem .ops button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; padding: 0 }
 .drawstat { font-size: 12px; font-weight: 600; color: var(--muted, #666); padding: 3px 9px; border-radius: 999px; background: rgba(91,63,140,.09) }
+.drawstat.connect { cursor: pointer; color: #fff; background: #b4235a; font-weight: 700 }
+.drawstat.connect:hover { background: #8f1b47 }
 .drawstat.busy::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #5b3f8c; animation: pulse 1.2s ease-in-out infinite }
 @keyframes pulse { 50% { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { .drawstat.busy::before { animation: none } }
@@ -997,9 +999,10 @@ function startSoon(page, aspect) {
 // draw every photo in the book in the background, so pages are ready before export
 let warmT, warmTok = 0; const warmState = { done: 0, total: 0 };
 function scheduleWarm(delay = 2500) { clearTimeout(warmT); warmT = setTimeout(warmAll, delay); }
-function setDrawStatus(t, busy) { const el = document.getElementById("drawStatus"); if (!el) return; el.hidden = !t; el.textContent = t; el.classList.toggle("busy", !!busy); }
+function setDrawStatus(t, busy) { const el = document.getElementById("drawStatus"); if (!el) return; el.hidden = !t; el.textContent = t; el.classList.toggle("busy", !!busy); el.classList.remove("connect"); }
 async function warmAll() {
-  if (state.book.engine === "redraw") { const tk = ++warmTok; if (await rdWarm(tk)) return; if (tk !== warmTok) return; }
+  if (state.book.engine === "redraw") { const tk = ++warmTok; if (await rdWarm(tk)) return; if (tk !== warmTok) return;
+    if (RD.reconnect) { setDrawStatus("AI artist not connected: click here to connect"); document.getElementById("drawStatus")?.classList.add("connect"); return; } }
   if (state.book.engine === "classic" || AI.failed) { setDrawStatus(""); return; }
   const tok = ++warmTok, seq = buildSeq(), D = pageDims(), jobs = [];
   seq.forEach((sp, i) => { if (sp.kind !== "color") return; const page = state.pages.find(p => p.id === sp.id); if (!page) return;
@@ -1435,7 +1438,7 @@ async function rdRefresh() {
   if (!RD.hasKey) RD.keyState = RD.access === "granted" ? "none" : RD.keyState; else if (RD.keyState === "none") RD.keyState = "unknown";
   RD.canCall = RD.access === "granted" && RD.hasKey && RD.keyState !== "bad";
   if (RD.hasKey) rdKeyFlag.set(true);
-  RD.reconnect = RD.access === "prompt" && rdKeyFlag.get(); // updated app: the key is still saved, only the permission must be given again
+  RD.reconnect = RD.access === "prompt"; // the Claude app has not given permission yet (always so after an app update): ask before drawing anything
   renderRdPanel(); renderRdPageNote?.(); return RD.canCall;
 }
 // the AI artist's book settings panel
@@ -1446,8 +1449,8 @@ function renderRdPanel() {
   if (A === "nodesk") h = `<p class="hint"><b>The AI artist works in the desktop app.</b> Click <b>Install as app</b> at the top of this page (in the Claude desktop app), then open Memory Lane Coloring Studio from your apps. Until then, pages use the built-in drawing, which is rougher.</p>`;
   else if (A === "denied") h = `<p class="hint">The app was not allowed to run programs, which the AI artist needs to reach OpenAI.</p><button class="btn small" id="rdPerm" style="justify-self:start">Change permissions</button>`;
   else if (A === "unavailable") h = `<p class="hint">This copy of the Claude app does not allow the AI artist to run (full access is switched off or not known yet). Pages use the built-in drawing for now. Try again after reopening the app.</p><button class="btn small" id="rdRecheck" style="justify-self:start">Check again</button>`;
-  else if (RD.reconnect) h = `<p class="hint warn"><b>Reconnect the AI artist.</b> The app was updated, so the Claude app asks once more for permission to reach OpenAI. Your key is still saved on this computer.</p>
-    <button class="btn small primary" id="rdConnect" style="justify-self:start">Reconnect the AI artist</button>`;
+  else if (RD.reconnect) h = `<p class="hint warn"><b>Connect the AI artist.</b> ${rdKeyFlag.get() ? "The app was updated, so the Claude app asks once more for permission to reach OpenAI. Your key is still saved on this computer." : "Press the button and choose Allow. If your OpenAI key is already saved on this computer, drawing starts right away; if not, you can paste it next."}</p>
+    <button class="btn small primary" id="rdConnect" style="justify-self:start">Connect the AI artist</button>`;
   else if (!RD.hasKey || RD.keyState === "bad") h = `${RD.keyState === "bad" ? `<p class="hint warn">OpenAI did not accept the saved key. Paste a new one.</p>` : ""}
     <label class="field"><span>Your OpenAI API key</span><input type="password" id="rdKey" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
     <button class="btn small primary" id="rdSave" style="justify-self:start">Save key and start drawing</button>
@@ -1469,11 +1472,18 @@ document.addEventListener("click", async e => {
     else if (t.id === "rdForget") { await rdForgetKey(); await rdRefresh(); toast("Key removed from this computer"); }
     else if (t.id === "rdPerm") { await (await getDesk()).permissions.manage().catch(() => {}); await rdRefresh(); }
     else if (t.id === "rdRecheck") await rdRefresh();
-    else if (t.id === "rdConnect") { t.textContent = "Connecting…"; const d = await getDesk(); await d?.permissions?.request?.(["full-access"]).catch(() => {});
-      if (await rdRefresh()) { RD.fail.clear(); if (RD.keyState !== "ok") await rdTestKey().catch(() => {}); await rdRefresh(); scheduleWarm(200); schedulePreview(0); toast("The AI artist is connected again."); }
-      else toast("The permission was not given, so the AI artist can't reach OpenAI."); }
+    else if (t.id === "rdConnect") { t.textContent = "Connecting…"; await rdConnectNow(); }
   } catch (err) { toast(String(err.message || err).replace(/^[A-Z]+: /, "")); renderRdPanel(); }
 });
+// ask the Claude app for permission, then start drawing (or ask for the key if none is saved)
+async function rdConnectNow() {
+  const d = await getDesk(); await d?.permissions?.request?.(["full-access"]).catch(() => {});
+  if (await rdRefresh()) { RD.fail.clear(); if (RD.keyState !== "ok") await rdTestKey().catch(() => {}); await rdRefresh(); scheduleWarm(200); schedulePreview(0); toast("The AI artist is connected. Pages still to draw are drawn now, about a minute each."); }
+  else if (RD.access === "granted") { setTab?.("book"); toast("Connected. Paste your OpenAI key in Book settings under Drawing style."); document.getElementById("rdPanel")?.scrollIntoView({ block: "center" }); }
+  else toast("The permission was not given, so the AI artist can't reach OpenAI.");
+  scheduleWarm(300);
+}
+document.addEventListener("click", e => { const t = e.target.closest?.("#drawStatus.connect"); if (t) { t.textContent = "Connecting…"; rdConnectNow(); } });
 // draw every photo in the book with the AI artist, a few at a time
 async function rdWarm(tok) {
   if (!(await rdRefresh())) return false;
@@ -1544,7 +1554,7 @@ async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
       else if (!live) { if (RD.canCall) { await rdPrepare(page); F = await rdField(page); } }
       else if (RD.canCall) { scheduleWarm(200); const st = rdStatus(page);
         return waitingCanvas(page, wpx, hpx, st === "failed" ? "The AI artist could not draw this photo" : "The AI artist is drawing… about a minute"); }
-      else if (RD.reconnect) return waitingCanvas(page, wpx, hpx, "Waiting for the AI artist", "Open Book settings and press Reconnect the AI artist. This page is drawn as soon as it is connected.");
+      else if (RD.reconnect) return waitingCanvas(page, wpx, hpx, "Waiting for the AI artist", "Click the red “AI artist not connected” button at the top and choose Allow. This page is drawn as soon as it is connected.");
       else if (RD.fail.has(rdKey(page))) return waitingCanvas(page, wpx, hpx, "The AI artist could not draw this photo");
     } catch (e) { console.warn("AI artist failed", e); }
   }
@@ -2025,7 +2035,7 @@ async function rdExportReady() {
   let miss = 0; for (const p of all) if (!(await rdStored(p))) miss++;
   if (!miss) return true;
   $("#progress").hidden = true;
-  toast(RD.reconnect ? "Press Reconnect the AI artist in Book settings first, so every page gets its AI drawing."
+  toast(RD.reconnect ? "Click the red “AI artist not connected” button at the top first, so every page gets its AI drawing."
     : `${miss} page${miss > 1 ? "s don't" : " doesn't"} have an AI drawing yet. Wait for the drawing to finish, press Try again on that page, or remove the photo, then export.`);
   return false;
 }
@@ -2455,6 +2465,6 @@ function addSamples() {
   if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
   await rdRefresh().catch(() => {});
   scheduleWarm(1200); scheduleSharpen(5000);
-  if (RD.reconnect && state.book.engine === "redraw") toast("The app was updated. To keep drawing with the AI artist, press Reconnect in Book settings.");
+  if (RD.reconnect && state.book.engine === "redraw") toast("To draw with the AI artist, click the red “AI artist not connected” button at the top and choose Allow.");
 })();
 </script>
