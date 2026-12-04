@@ -220,7 +220,9 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
         <option value="split">Half photo, half coloring page</option>
         <option value="photo">Full color photo</option>
         <option value="art">Coloring line art</option></select></label>
+      <label class="check"><input type="checkbox" id="c-badge" data-k="cover.badge"> <span>Show the "Made from family photos" badge on the front</span></label>
       <label class="field"><span>Back cover text</span><textarea id="c-blurb" data-k="cover.blurb" rows="6"></textarea></label>
+      <label class="field"><span>Your shop name or website (optional, printed on the back)</span><input id="c-brand" data-k="cover.brand" placeholder="e.g. Memory Lane Books · memorylanebooks.com"></label>
       <p class="hint">The dashed box on the back marks where Amazon prints the barcode. Keep it clear; it is not printed in the exported file.</p>
     </section>
 
@@ -352,7 +354,9 @@ const THEMES = {
   blue: { label: "Dusty blue", bg: "#809db5", title: "#0d2033", text: "#0d2033", frame: "#ffffff" },
   rose: { label: "Rose", bg: "#c99393", title: "#3a1515", text: "#3a1515", frame: "#ffffff" },
   plum: { label: "Plum (Alzheimer's awareness purple)", bg: "#5b3f8c", title: "#ffffff", text: "#f4eeff", frame: "#f4eeff" },
-  navy: { label: "Navy and gold", bg: "#1f2f4d", title: "#f1d48d", text: "#ffffff", frame: "#f1d48d" }
+  navy: { label: "Navy and gold", bg: "#1f2f4d", title: "#f1d48d", text: "#ffffff", frame: "#f1d48d" },
+  teal: { label: "Deep teal and cream", bg: "#1d5560", title: "#fff3d6", text: "#ffffff", frame: "#fff3d6" },
+  cream: { label: "Warm cream and plum", bg: "#f6ecd8", title: "#3b2458", text: "#2b1f3a", frame: "#3b2458" }
 };
 // Words printed in the book. Names and captions the family types are never translated.
 const LANG = {
@@ -367,7 +371,8 @@ const LANG = {
       "Write the date and who colored together on each finished page. It becomes a keepsake for the whole family."],
     myFamily: "My Family", tryColors: "Try Your Colors", talk: "Things to talk about together",
     keepsake: "Colored by ____________   with ____________   on ____________",
-    backHeading: "A coloring book of memories", inside: "Inside this book", madeBy: "With love from", forPrefix: "For",
+    backHeading: "A coloring book of memories", inside: "Inside this book", sample: "Every photo becomes a page to color", badge: ["MADE FROM", "FAMILY", "PHOTOS"],
+    points: ["Big, bold outlines and large spaces, easy to see and color", "Real family faces and places, each beside its photo", "Gentle conversation starters for every visit", "Large print throughout, with no tiny details"], madeBy: "With love from", forPrefix: "For",
     tagline: "LARGE PRINT  ·  BIG, BOLD PAGES  ·  FAMILIAR FACES AND PLACES",
     recipe: "Recipe", song: "A Song We Love", then: "Then", now: "Now", them: "them",
     blurb: "Inside are the faces and places that matter most, drawn as big, bold coloring pages. Each one sits beside the original photograph with a few kind words to start a gentle conversation. There are no wrong colors here, only time well spent together." },
@@ -382,7 +387,8 @@ const LANG = {
       "Escriban la fecha y quién coloreó en cada página terminada. Se convierte en un recuerdo para toda la familia."],
     myFamily: "Mi familia", tryColors: "Prueba tus colores", talk: "Para conversar juntos",
     keepsake: "Coloreado por __________   con __________   el __________",
-    backHeading: "Un libro de recuerdos para colorear", inside: "En este libro", madeBy: "Con cariño de", forPrefix: "Para",
+    backHeading: "Un libro de recuerdos para colorear", inside: "En este libro", sample: "Cada foto se convierte en una página para colorear", badge: ["HECHO CON", "FOTOS DE", "FAMILIA"],
+    points: ["Contornos gruesos y espacios grandes, fáciles de ver y colorear", "Caras y lugares reales de la familia, junto a su foto", "Ideas sencillas para conversar en cada visita", "Letra grande en todo el libro, sin detalles pequeños"], madeBy: "Con cariño de", forPrefix: "Para",
     tagline: "LETRA GRANDE  ·  PÁGINAS GRANDES Y SENCILLAS  ·  CARAS Y LUGARES QUERIDOS",
     recipe: "Receta", song: "Una canción que amamos", then: "Antes", now: "Ahora", them: "esa persona",
     blurb: "Aquí están las caras y los lugares que más importan, dibujados como páginas grandes y sencillas para colorear. Cada una está junto a la fotografía original, con unas palabras amables para comenzar una conversación tranquila. Aquí no hay colores equivocados, solo tiempo bien compartido." },
@@ -397,7 +403,8 @@ const LANG = {
       "Notez la date et qui a colorié ensemble sur chaque page terminée. Elle deviendra un souvenir pour toute la famille."],
     myFamily: "Ma famille", tryColors: "Essaie tes couleurs", talk: "À raconter ensemble",
     keepsake: "Colorié par __________   avec __________   le __________",
-    backHeading: "Un livre de coloriage de souvenirs", inside: "Dans ce livre", madeBy: "Avec amour de", forPrefix: "Pour",
+    backHeading: "Un livre de coloriage de souvenirs", inside: "Dans ce livre", sample: "Chaque photo devient une page à colorier", badge: ["FAIT AVEC", "NOS PHOTOS", "DE FAMILLE"],
+    points: ["Contours épais et grandes zones, faciles à voir et à colorier", "De vrais visages et lieux de famille, chacun à côté de sa photo", "Des idées de conversation pour chaque visite", "Gros caractères partout, sans petits détails"], madeBy: "Avec amour de", forPrefix: "Pour",
     tagline: "GROS CARACTÈRES  ·  GRANDES PAGES SIMPLES  ·  VISAGES ET LIEUX FAMILIERS",
     recipe: "Recette", song: "Une chanson que nous aimons", then: "Autrefois", now: "Aujourd'hui", them: "cette personne",
     blurb: "Vous trouverez ici les visages et les lieux qui comptent le plus, dessinés en grandes pages simples à colorier. Chacune accompagne la photo d'origine et quelques mots doux pour lancer une conversation paisible. Ici, il n'y a pas de mauvaises couleurs, seulement du temps passé ensemble." }
@@ -411,7 +418,7 @@ function defaultState() {
     book: { title: "Memories of Home", subtitle: "A gentle coloring book of the people and places I love", forName: "Grandma Rose", fromName: "your loving family",
       trim: "8.5x11", paper: "bw-white", bleed: false, layout: "spread", stage: "middle", captionPt: 24, nameStyle: "outline", keepsake: false, lang: "en", engine: "redraw", engineV: 2, sharpen: true,
       extras: { title: true, guide: true, family: true, colortest: true } },
-    cover: { theme: "sage", photoId: "", style: "split", blurb: LANG.en.blurb },
+    cover: { theme: "sage", photoId: "", style: "split", blurb: LANG.en.blurb, badge: true, brand: "" },
     pages: []
   };
 }
@@ -1957,31 +1964,57 @@ async function renderCover(canvas, dpi, seq, live) {
   ctx.restore();
   const forLine = b.forName.trim() ? tr().forPrefix + " " + b.forName.trim() : "";
   if (forLine) solidText(ctx, forLine, fcx, u(FY + FH - 0.45), u(FW), u(0.44), 600, FD, T.title);
-  ctx.font = `700 ${u(0.17)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "center";
-  ctx.fillText(tr().tagline, fcx, u(FY + FH - 0.05), u(FW));
+  // the features band: the promise in one strong line
+  ctx.fillStyle = T.title; roundRect(ctx, u(FX), u(FY + FH - 0.29), u(FW), u(0.36), u(0.18)); ctx.fill();
+  ctx.font = `800 ${u(0.18)}px ${FB}`; ctx.fillStyle = T.bg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(tr().tagline, fcx, u(FY + FH - 0.11), u(FW - 0.3)); ctx.textBaseline = "alphabetic";
+  if (state.cover.badge !== false) { // a round seal on the picture's top corner
+    const r = 0.56, bcx2 = u(bxx + bw - 0.22), bcy = u(boxTop + 0.36);
+    ctx.save(); ctx.translate(bcx2, bcy); ctx.rotate(-0.2);
+    ctx.fillStyle = T.frame === "#ffffff" ? "#fff" : T.frame; ctx.beginPath(); ctx.arc(0, 0, u(r + 0.05), 0, 7); ctx.fill();
+    ctx.fillStyle = T.title; ctx.beginPath(); ctx.arc(0, 0, u(r), 0, 7); ctx.fill();
+    ctx.strokeStyle = T.bg; ctx.lineWidth = u(0.015); ctx.beginPath(); ctx.arc(0, 0, u(r - 0.06), 0, 7); ctx.stroke();
+    ctx.fillStyle = T.bg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const bl = tr().badge;
+    ctx.font = `800 ${u(0.105)}px ${FB}`; ctx.fillText(bl[0], 0, u(-0.19), u(2 * r - 0.34));
+    ctx.font = `900 ${u(0.2)}px ${FD}`; ctx.fillText(bl[1], 0, u(0.01), u(2 * r - 0.2));
+    ctx.font = `800 ${u(0.105)}px ${FB}`; ctx.fillText(bl[2], 0, u(0.2), u(2 * r - 0.34));
+    ctx.restore(); ctx.textBaseline = "alphabetic"; }
   // back
   const BX = bx0 + m, BW = C.tw - 2 * m, bcx = u(BX + BW / 2), barTop = top + C.th - 0.25 - 1.2, limit = barTop - 0.2;
   y = top + m + 0.45;
   solidText(ctx, tr().backHeading, bcx, u(y), u(BW), u(0.4), 900, FD, T.title); y += 0.45;
   ctx.font = `400 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "left";
   for (const l of wrap(ctx, state.cover.blurb.trim(), u(BW))) { if (y + 0.3 > limit) break; y += 0.3; ctx.fillText(l, u(BX), u(y)); }
-  const thumbs = state.pages.slice(0, 3);
-  if (thumbs.length && y + 1.8 < limit) {
-    y += 0.35; const ts = Math.min(1.35, (BW - 0.3 * (thumbs.length - 1)) / thumbs.length), tx0 = BX + (BW - (ts * thumbs.length + 0.3 * (thumbs.length - 1))) / 2;
-    for (let i = 0; i < thumbs.length; i++) { const tx = tx0 + i * (ts + 0.3);
-      ctx.fillStyle = T.frame; ctx.beginPath(); ctx.arc(u(tx + ts / 2), u(y + ts / 2), u(ts / 2 + 0.05), 0, 7); ctx.fill();
-      const pc = await photoCanvas(thumbs[i], u(ts), u(ts), false);
-      ctx.save(); ctx.beginPath(); ctx.arc(u(tx + ts / 2), u(y + ts / 2), u(ts / 2), 0, 7); ctx.clip(); if (pc) ctx.drawImage(pc, u(tx), u(y), u(ts), u(ts)); ctx.restore(); }
-    y += ts + 0.1;
+  // a sample spread: one real photo beside its coloring page, so the buyer sees the idea at a glance
+  const pts = tr().points, ptH = 0.42, ptsH = pts.length * ptH + 0.25;
+  const frontId = (state.pages.find(p => p.id === state.cover.photoId) || state.pages[0])?.id, own = state.pages.filter(p => p.img && !p.sample && p.id !== frontId);
+  const sp0 = own[Math.floor(own.length / 3)] || state.pages.find(p => p.img && !p.sample) || state.pages.find(p => p.img);
+  const cardH = Math.min(3.9, limit - y - ptsH - 0.95);
+  if (sp0 && cardH >= 1.3) {
+    y += 0.3; const [aw, ah] = rdShape(sp0).split("x").map(Number), pad = 0.12, gap = 0.5;
+    let ch = cardH - 2 * pad, cw = ch * aw / ah; if (2 * cw + gap + 2 * pad > BW) { cw = (BW - gap - 2 * pad) / 2; ch = cw * ah / aw; }
+    const cardW = 2 * cw + gap + 2 * pad, cx0 = BX + (BW - cardW) / 2, realH = ch + 2 * pad;
+    ctx.fillStyle = "#fff"; roundRect(ctx, u(cx0), u(y), u(cardW), u(realH), u(0.16)); ctx.fill();
+    const pc = await photoCanvas(sp0, u(cw), u(ch), false); if (pc) ctx.drawImage(pc, u(cx0 + pad), u(y + pad), u(cw), u(ch));
+    const ac = await lineArtCanvas(sp0, u(cw), u(ch), live, cw, ch); if (ac) ctx.drawImage(ac, u(cx0 + pad + cw + gap), u(y + pad), u(cw), u(ch));
+    const ax = cx0 + pad + cw + gap / 2, ay = y + pad + ch / 2; // an arrow from the photo to its page
+    ctx.fillStyle = T.title; ctx.beginPath(); ctx.moveTo(u(ax - 0.16), u(ay - 0.07)); ctx.lineTo(u(ax + 0.02), u(ay - 0.07)); ctx.lineTo(u(ax + 0.02), u(ay - 0.15));
+    ctx.lineTo(u(ax + 0.18), u(ay)); ctx.lineTo(u(ax + 0.02), u(ay + 0.15)); ctx.lineTo(u(ax + 0.02), u(ay + 0.07)); ctx.lineTo(u(ax - 0.16), u(ay + 0.07)); ctx.closePath(); ctx.fill();
+    y += realH + 0.32; ctx.font = `italic 600 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.title; ctx.textAlign = "center"; ctx.fillText(tr().sample, bcx, u(y), u(BW)); ctx.textAlign = "left";
   }
-  const names = state.pages.map(p => p.name.trim()).filter(Boolean);
-  if (names.length && y + 0.7 < limit) {
-    y += 0.45; ctx.font = `700 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.title; ctx.fillText(tr().inside, u(BX), u(y));
-    ctx.font = `400 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.text;
-    for (const l of clampLines(ctx, wrap(ctx, names.join("  ·  "), u(BW)), 3, u(BW))) { if (y + 0.3 > limit) break; y += 0.3; ctx.fillText(l, u(BX), u(y)); }
+  // what makes these pages easy, one line each
+  if (y + ptsH < limit) {
+    y += 0.25; ctx.font = `600 ${u(0.21)}px ${FB}`;
+    for (const t of pts) { y += ptH; const cy = y - 0.075;
+      ctx.fillStyle = T.title; ctx.beginPath(); ctx.arc(u(BX + 0.13), u(cy), u(0.13), 0, 7); ctx.fill();
+      ctx.strokeStyle = T.bg; ctx.lineWidth = u(0.035); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+      ctx.moveTo(u(BX + 0.07), u(cy)); ctx.lineTo(u(BX + 0.115), u(cy + 0.05)); ctx.lineTo(u(BX + 0.2), u(cy - 0.055)); ctx.stroke();
+      ctx.fillStyle = T.text; ctx.fillText(t, u(BX + 0.38), u(y), u(BW - 0.38)); }
   }
   ctx.font = `400 ${u(0.18)}px ${FB}`; ctx.fillStyle = T.text; ctx.textAlign = "left";
-  if (b.fromName.trim()) ctx.fillText(tr().madeBy + " " + b.fromName.trim(), u(BX), u(top + C.th - m), u(BW - 2.4));
+  const brand = (state.cover.brand || "").trim(), foot = top + C.th - m;
+  if (b.fromName.trim()) ctx.fillText(tr().madeBy + " " + b.fromName.trim(), u(BX), u(brand ? foot - 0.3 : foot), u(BW - 2.4));
+  if (brand) { ctx.font = `700 ${u(0.18)}px ${FB}`; ctx.fillStyle = T.title; ctx.fillText(brand, u(BX), u(foot), u(BW - 2.4)); }
   // spine
   if (total >= 80) {
     ctx.save(); ctx.translate(u(sx0 + C.sp / 2), u(top + C.th / 2)); ctx.rotate(Math.PI / 2);
