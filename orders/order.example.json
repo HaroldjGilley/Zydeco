@@ -1,0 +1,15 @@
+{
+  "orderId": "1001",
+  "email": "customer@example.com",
+  "format": "pdf",
+  "forName": "Mom",
+  "fromName": "your family",
+  "title": "Memories of Home",
+  "subtitle": "A gentle coloring book of the people and places I love",
+  "lang": "en",
+  "theme": "teal",
+  "layout": "spread",
+  "coverPhoto": "01.jpg",
+  "brand": "",
+  "captions": { "01.jpg": { "name": "Our wedding day", "caption": "" } }
+}

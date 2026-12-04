@@ -1998,7 +1998,8 @@ async function renderCover(canvas, dpi, seq, live) {
     const pc = await photoCanvas(sp0, u(cw), u(ch), false); if (pc) ctx.drawImage(pc, u(cx0 + pad), u(y + pad), u(cw), u(ch));
     const ac = await lineArtCanvas(sp0, u(cw), u(ch), live, cw, ch); if (ac) ctx.drawImage(ac, u(cx0 + pad + cw + gap), u(y + pad), u(cw), u(ch));
     const ax = cx0 + pad + cw + gap / 2, ay = y + pad + ch / 2; // an arrow from the photo to its page
-    ctx.fillStyle = T.title; ctx.beginPath(); ctx.moveTo(u(ax - 0.16), u(ay - 0.07)); ctx.lineTo(u(ax + 0.02), u(ay - 0.07)); ctx.lineTo(u(ax + 0.02), u(ay - 0.15));
+    const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+    ctx.fillStyle = lum(T.bg) < 0.75 ? T.bg : T.title; ctx.beginPath(); ctx.moveTo(u(ax - 0.16), u(ay - 0.07)); ctx.lineTo(u(ax + 0.02), u(ay - 0.07)); ctx.lineTo(u(ax + 0.02), u(ay - 0.15));
     ctx.lineTo(u(ax + 0.18), u(ay)); ctx.lineTo(u(ax + 0.02), u(ay + 0.15)); ctx.lineTo(u(ax + 0.02), u(ay + 0.07)); ctx.lineTo(u(ax - 0.16), u(ay + 0.07)); ctx.closePath(); ctx.fill();
     y += realH + 0.32; ctx.font = `italic 600 ${u(0.2)}px ${FB}`; ctx.fillStyle = T.title; ctx.textAlign = "center"; ctx.fillText(tr().sample, bcx, u(y), u(BW)); ctx.textAlign = "left";
   }
