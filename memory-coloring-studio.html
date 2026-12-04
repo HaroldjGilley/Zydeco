@@ -2037,17 +2037,18 @@ async function renderCover(canvas, dpi, seq, live) {
 /* ================= PDF export ================= */
 let cancelExport = false;
 function canvasToBytes(c, q) { return new Promise(res => c.toBlob(b => b.arrayBuffer().then(a => res(new Uint8Array(a))), "image/jpeg", q)); }
-async function makeInteriorPdf(onProgress) {
+// opt.dpi / opt.q: a smaller copy for home printing; opt.from / opt.to: only those pages (0-based, to exclusive)
+async function makeInteriorPdf(onProgress, opt = {}) {
   const { jsPDF } = window.jspdf, D = pageDims(), seq = buildSeq(), o = D.pw > D.ph ? "landscape" : "portrait";
   const doc = new jsPDF({ unit: "in", format: [D.pw, D.ph], orientation: o, compress: true });
   doc.setProperties({ title: state.book.title, creator: "Memory Lane Coloring Studio" });
-  const c = document.createElement("canvas");
-  for (let i = 0; i < seq.length; i++) {
+  const c = document.createElement("canvas"), from = opt.from || 0, to = Math.min(seq.length, opt.to ?? seq.length);
+  for (let i = from; i < to; i++) {
     if (cancelExport) return null;
     onProgress?.(i, seq.length); await new Promise(r => setTimeout(r, 0));
-    await renderSeqPage(c, seq, i, DPI, false);
-    if (i > 0) doc.addPage([D.pw, D.ph], o);
-    doc.addImage(await canvasToBytes(c, 0.95), "JPEG", 0, 0, D.pw, D.ph, undefined, "NONE");
+    await renderSeqPage(c, seq, i, opt.dpi || DPI, false);
+    if (i > from) doc.addPage([D.pw, D.ph], o);
+    doc.addImage(await canvasToBytes(c, opt.q || 0.95), "JPEG", 0, 0, D.pw, D.ph, undefined, "NONE");
   }
   c.width = c.height = 1;
   return doc.output("blob");

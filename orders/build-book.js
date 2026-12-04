@@ -7,9 +7,10 @@
 //   order.json   what the customer asked for (see orders/order.example.json)
 //   photos/      their photos (JPEG, PNG, WEBP or iPhone HEIC), in the order they should appear
 // and gets:
-//   out/<title>-interior.pdf, out/<title>-cover.pdf   print-ready files (300 DPI)
+//   out/<title>-interior.pdf, out/<title>-cover.pdf   print-ready files (300 DPI), for Lulu
+//   out/<title>-home-print.pdf                         the customer's copy: 200 DPI, under 9.5 MB (split into parts if needed)
 //   out/proof-cover.png, out/proof-spread-N.png        small previews for the approval check
-//   out/project.json                                   the project with every AI drawing, so a rebuild is free
+//   out/drawings-N.json                                every AI drawing (under 8 MB a file), so a rebuild is free
 //   out/report.json                                    what happened: pages, drawings, problems
 //
 // It runs the real app (memory-coloring-studio.html) in headless Chromium. The AI artist
@@ -75,7 +76,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.waitForFunction(() => typeof state !== "undefined" && typeof makeInteriorPdf === "function" && !!window.jspdf, null, { timeout: 60000 });
   await p.waitForTimeout(1500);
 
-  const prev = fs.existsSync(path.join(OUT, "project.json")) ? fs.readFileSync(path.join(OUT, "project.json"), "utf8") : null;
+  // drawings from an earlier build of this order (drawings-N.json, or an older project.json) are reused, not paid for again
+  const prevFiles = fs.readdirSync(OUT).filter(f => /^drawings-\d+\.json$/.test(f) || f === "project.json");
+  const prev = prevFiles.length ? JSON.stringify({ pages: [], drawings: Object.assign({}, ...prevFiles.map(f => { try { return JSON.parse(fs.readFileSync(path.join(OUT, f), "utf8")).drawings || {}; } catch (e) { return {}; } })) }) : null;
   const setup = await p.evaluate(async ({ order, n, names, prev }) => {
     const b64ToFile = (b64, name) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], name, { type: /png$/i.test(name) ? "image/png" : /webp$/i.test(name) ? "image/webp" : "image/jpeg" }); };
     state = defaultState(); state.pages = [];
@@ -114,9 +117,12 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   draw.missing.forEach(m => problems.push(`photo ${m.photo} (${photos[m.photo - 1]?.name}): ${m.why}`));
 
   // 3. save the project with its drawings right away, so nothing is paid for twice
-  await p.evaluate(async () => { const drawings = {};
-    for (const pg of state.pages) for (const sp of [pg, ...(pg.img2 ? [second(pg)] : [])]) { if (!sp.img) continue; const d = await rdStored(sp); if (d?.png) drawings[rdKey(sp)] = { png: bytesToB64(d.png), at: d.at }; }
-    const s = JSON.stringify({ ...state, drawings }); await __save("project.json", btoa(unescape(encodeURIComponent(s)))); });
+  // drawings-N.json: every AI drawing, in files under 8 MB each (small enough to keep in Drive)
+  await p.evaluate(async () => { let part = {}, size = 0, n = 0; const flush = async () => { if (!size) return; n++;
+      await __save(`drawings-${n}.json`, btoa(JSON.stringify({ drawings: part }))); part = {}; size = 0; };
+    for (const pg of state.pages) for (const sp of [pg, ...(pg.img2 ? [second(pg)] : [])]) { if (!sp.img) continue; const d = await rdStored(sp); if (!d?.png) continue;
+      const v = { png: bytesToB64(d.png), at: d.at }; if (size + v.png.length > 8e6) await flush(); part[rdKey(sp)] = v; size += v.png.length; }
+    await flush(); });
 
   const report = { order: path.basename(dir), builtAt: new Date().toISOString(), photos: photos.map(x => x.name), drawings: { total: draw.total, ready: draw.total - draw.missing.length }, problems, files: [] };
   if (draw.missing.length && !order.allowBuiltIn) {
@@ -128,6 +134,14 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     const out = [], seq = buildSeq();
     const a = await makeInteriorPdf(); await __save(slug() + "-interior.pdf", await toB64(a)); out.push(slug() + "-interior.pdf");
     const c = await makeCoverPdf(); await __save(slug() + "-cover.pdf", await toB64(c)); out.push(slug() + "-cover.pdf");
+    // the copy customers get: sized for home printers and for uploading (each file under 9.5 MB)
+    const LIMIT = 9.5e6; let home = null, used = null;
+    for (const t of [{ dpi: 200, q: 0.85 }, { dpi: 200, q: 0.72 }, { dpi: 170, q: 0.7 }]) { home = await makeInteriorPdf(null, t); used = t; if (home.size <= LIMIT) break; }
+    if (home.size <= LIMIT) { await __save(slug() + "-home-print.pdf", await toB64(home)); out.push(slug() + "-home-print.pdf"); }
+    else { // too big even so: split into parts of whole spreads
+      const parts = Math.ceil(home.size / (LIMIT * 0.9)), per = Math.ceil(seq.length / parts / 2) * 2;
+      for (let k = 0, f = 0; f < seq.length; k++, f += per) { const part = await makeInteriorPdf(null, { ...used, from: f, to: f + per });
+        const nm = `${slug()}-home-print-part-${k + 1}-of-${Math.ceil(seq.length / per)}.pdf`; await __save(nm, await toB64(part)); out.push(nm); } }
     const cv = document.createElement("canvas"); await renderCover(cv, 60, seq, false); await __save("proof-cover.png", cv.toDataURL("image/png").split(",")[1]); out.push("proof-cover.png");
     return { files: out, pages: seq.length, dpi: state.pages.map(pg => photoDpi(pg)) }; });
   report.files = files.files; report.interiorPages = files.pages;

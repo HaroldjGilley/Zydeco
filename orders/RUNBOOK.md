@@ -64,16 +64,18 @@ For each:
 5. Exit code 0: make a Drive folder `MLB-<N> <forName>` inside `driveFolderId`
    (`create_file`, mimeType folder) and upload, with `base64Content` as a file reference
    `sha256:<hash>:<absolute path>` and `disableConversionToGoogleType: true`:
-   the interior PDF, the cover PDF, `proof-cover.png`, `project.json`. Write the interior PDF's
-   `viewUrl` into Proof and `Proof ready` into Status. If `report.json` lists problems, add them
+   every `*-home-print*.pdf` (the customer's copy), the cover PDF, `proof-cover.png` and every
+   `drawings-N.json`. Uploads over 10 MB are refused, so never upload the 300 DPI `*-interior.pdf`
+   (it is only for Lulu and is rebuilt from the drawings when needed). Write the home-print PDF's
+   `viewUrl` (part 1's, if split) into Proof and `Proof ready` into Status. If `report.json` lists problems, add them
    after the status: `Proof ready (check: photo 3 prints at 210 DPI)`.
 6. Exit code 4 (a photo could not be drawn, usually a famous character): Status
-   `Needs attention: photo <n> could not be drawn (<reason>)`. Upload `project.json` anyway.
+   `Needs attention: photo <n> could not be drawn (<reason>)`. Upload the `drawings-N.json` files anyway.
 7. Any other failure: Status `Needs attention: <one line>`.
 
 ## 3. Changes requested (Status starts with "Changes:")
 
-Download that order's `project.json` from its Drive folder into `<order>/out/`, download the photos
+Download that order's `drawings-N.json` files from its Drive folder into `<order>/out/`, download the photos
 again, update `order.json` from the request (captions, title, cover photo, color, remove a photo),
 rebuild (drawings already made are reused and not paid for again), replace the files in the
 Drive folder (trash the old ones you created), and set Status back to `Proof ready`.
@@ -81,11 +83,14 @@ A request you cannot do with these settings: `Needs attention: <why>`.
 
 ## 4. Approved orders (Status exactly "Approved")
 
-- **Printable PDF:** `share_file` the interior PDF with the customer's email, role `reader`.
+- **Printable PDF:** `share_file` each home-print PDF with the customer's email, role `reader`
+  (Google emails them a link).
   Status `Delivered <YYYY-MM-DD>`.
 - **Printed book:** until a Lulu key is set up (config `lulu: true`), do not order anything. Status
   `Approved: print on Lulu` and list it in the summary with the shipping address cell, so the
-  owner orders it on lulu.com with the two PDFs.
+  owner orders it on lulu.com. Rebuild it first (drawings are reused), then tell the owner the
+  300 DPI interior is too big to put in Drive from here, so the order must wait until Lulu is
+  connected (config `lulu: true`).
 
 ## 5. Clean-up (privacy promise: 30 days)
 
