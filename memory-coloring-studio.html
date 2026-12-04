@@ -1311,6 +1311,8 @@ function rdRun(E, args, input) { // run curl; resolves its whole standard output
     if (input != null) p.stdin.write(input).then(() => p.stdin.end());
   });
 }
+const rdKeyFlag = { get: () => { try { return localStorage.getItem("mlcs-rdkey") === "1"; } catch (e) { return false; } },
+  set: v => { try { v ? localStorage.setItem("mlcs-rdkey", "1") : localStorage.removeItem("mlcs-rdkey"); } catch (e) {} } };
 async function rdHasKey() { try { const E = await rdEnv(); return await E.d.fs.exists(E.key); } catch (e) { return false; } }
 async function rdSaveKey(k) {
   k = String(k || "").trim(); if (!/^sk-[A-Za-z0-9_\-]{20,}$/.test(k)) throw new Error("That doesn't look like an OpenAI key. It starts with sk- and is about 50 or more characters long.");
@@ -1318,7 +1320,7 @@ async function rdSaveKey(k) {
   await E.d.fs.writeFile(E.key, "Authorization: Bearer " + k + "\n", "utf8");
   return rdTestKey();
 }
-async function rdForgetKey() { const E = await rdEnv(); if (await E.d.fs.exists(E.key)) await E.d.fs.rm(E.key); RD.keyState = "none"; }
+async function rdForgetKey() { rdKeyFlag.set(false); const E = await rdEnv(); if (await E.d.fs.exists(E.key)) await E.d.fs.rm(E.key); RD.keyState = "none"; }
 async function rdTestKey() {
   const E = await rdEnv(); if (!(await E.d.fs.exists(E.key))) { RD.keyState = "none"; return "none"; }
   const out = await rdRun(E, ["-sS", "--max-time", "30", "-H", "@" + E.key, "-w", "\n%{http_code}", "https://api.openai.com/v1/models/" + RD_MODEL]);
@@ -1432,7 +1434,9 @@ async function rdRefresh() {
   RD.hasKey = RD.access === "granted" ? await rdHasKey() : false;
   if (!RD.hasKey) RD.keyState = RD.access === "granted" ? "none" : RD.keyState; else if (RD.keyState === "none") RD.keyState = "unknown";
   RD.canCall = RD.access === "granted" && RD.hasKey && RD.keyState !== "bad";
-  renderRdPanel(); return RD.canCall;
+  if (RD.hasKey) rdKeyFlag.set(true);
+  RD.reconnect = RD.access === "prompt" && rdKeyFlag.get(); // updated app: the key is still saved, only the permission must be given again
+  renderRdPanel(); renderRdPageNote?.(); return RD.canCall;
 }
 // the AI artist's book settings panel
 function renderRdPanel() {
@@ -1442,6 +1446,8 @@ function renderRdPanel() {
   if (A === "nodesk") h = `<p class="hint"><b>The AI artist works in the desktop app.</b> Click <b>Install as app</b> at the top of this page (in the Claude desktop app), then open Memory Lane Coloring Studio from your apps. Until then, pages use the built-in drawing, which is rougher.</p>`;
   else if (A === "denied") h = `<p class="hint">The app was not allowed to run programs, which the AI artist needs to reach OpenAI.</p><button class="btn small" id="rdPerm" style="justify-self:start">Change permissions</button>`;
   else if (A === "unavailable") h = `<p class="hint">This copy of the Claude app does not allow the AI artist to run (full access is switched off or not known yet). Pages use the built-in drawing for now. Try again after reopening the app.</p><button class="btn small" id="rdRecheck" style="justify-self:start">Check again</button>`;
+  else if (RD.reconnect) h = `<p class="hint warn"><b>Reconnect the AI artist.</b> The app was updated, so the Claude app asks once more for permission to reach OpenAI. Your key is still saved on this computer.</p>
+    <button class="btn small primary" id="rdConnect" style="justify-self:start">Reconnect the AI artist</button>`;
   else if (!RD.hasKey || RD.keyState === "bad") h = `${RD.keyState === "bad" ? `<p class="hint warn">OpenAI did not accept the saved key. Paste a new one.</p>` : ""}
     <label class="field"><span>Your OpenAI API key</span><input type="password" id="rdKey" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
     <button class="btn small primary" id="rdSave" style="justify-self:start">Save key and start drawing</button>
@@ -1463,6 +1469,9 @@ document.addEventListener("click", async e => {
     else if (t.id === "rdForget") { await rdForgetKey(); await rdRefresh(); toast("Key removed from this computer"); }
     else if (t.id === "rdPerm") { await (await getDesk()).permissions.manage().catch(() => {}); await rdRefresh(); }
     else if (t.id === "rdRecheck") await rdRefresh();
+    else if (t.id === "rdConnect") { t.textContent = "Connecting…"; const d = await getDesk(); await d?.permissions?.request?.(["full-access"]).catch(() => {});
+      if (await rdRefresh()) { RD.fail.clear(); if (RD.keyState !== "ok") await rdTestKey().catch(() => {}); await rdRefresh(); scheduleWarm(200); schedulePreview(0); toast("The AI artist is connected again."); }
+      else toast("The permission was not given, so the AI artist can't reach OpenAI."); }
   } catch (err) { toast(String(err.message || err).replace(/^[A-Z]+: /, "")); renderRdPanel(); }
 });
 // draw every photo in the book with the AI artist, a few at a time
@@ -1510,14 +1519,14 @@ async function classicField(page, aspect) {
   cacheSet(fieldCache, key, F, 12);
   return F;
 }
-async function waitingCanvas(page, wpx, hpx, msg) { // shown in the preview while the AI is still drawing this photo
+async function waitingCanvas(page, wpx, hpx, msg, note) { // shown in the preview while the AI is still drawing this photo
   const c = makeCanvas(wpx, hpx), x = c.getContext("2d"), img = await getImg(page);
   x.fillStyle = "#fff"; x.fillRect(0, 0, wpx, hpx);
   if (img) { x.globalAlpha = 0.18; x.filter = "grayscale(1)"; drawCrop(x, img, page, 0, 0, wpx, hpx); x.globalAlpha = 1; x.filter = "none"; }
   const fs = Math.max(10, Math.round(Math.min(wpx, hpx) / 16)), sub = Math.max(9, Math.round(fs * 0.55));
   x.fillStyle = "#5b3f8c"; x.font = `700 ${fs}px ${FB}`; x.textAlign = "center"; x.textBaseline = "middle";
   const head = wrap(x, msg || (AI.failed ? "Drawing…" : "Drawing with AI…"), wpx * 0.86).slice(0, 3);
-  const why = msg && page && RD.fail.get(rdKey(page)); x.font = `400 ${sub}px ${FB}`; const body = why ? wrap(x, why, wpx * 0.82).slice(0, 6) : [];
+  const why = note || (msg && page && RD.fail.get(rdKey(page))); x.font = `400 ${sub}px ${FB}`; const body = why ? wrap(x, why, wpx * 0.82).slice(0, 6) : [];
   let y = hpx / 2 - (head.length * fs * 1.2 + (body.length ? 0.6 * fs + body.length * sub * 1.3 : 0)) / 2 + fs * 0.6;
   x.font = `700 ${fs}px ${FB}`; for (const l of head) { x.fillText(l, wpx / 2, y); y += fs * 1.2; }
   y += fs * 0.6 - fs * 1.2 + sub * 0.9; x.font = `400 ${sub}px ${FB}`; x.fillStyle = "#222"; for (const l of body) { x.fillText(l, wpx / 2, y); y += sub * 1.3; }
@@ -1535,6 +1544,8 @@ async function lineArtCanvas(page, wpx, hpx, live, wIn, hIn) {
       else if (!live) { if (RD.canCall) { await rdPrepare(page); F = await rdField(page); } }
       else if (RD.canCall) { scheduleWarm(200); const st = rdStatus(page);
         return waitingCanvas(page, wpx, hpx, st === "failed" ? "The AI artist could not draw this photo" : "The AI artist is drawing… about a minute"); }
+      else if (RD.reconnect) return waitingCanvas(page, wpx, hpx, "Waiting for the AI artist", "Open Book settings and press Reconnect the AI artist. This page is drawn as soon as it is connected.");
+      else if (RD.fail.has(rdKey(page))) return waitingCanvas(page, wpx, hpx, "The AI artist could not draw this photo");
     } catch (e) { console.warn("AI artist failed", e); }
   }
   if (!F && state.book.engine !== "classic" && !AI.failed) {
@@ -2007,6 +2018,17 @@ async function makeCoverPdf() {
 }
 const slug = () => (state.book.title || "memory-book").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "memory-book";
 function showProgress(title) { cancelExport = false; $("#progTitle").textContent = title; $("#progBar").style.width = "0%"; $("#progText").textContent = "Starting…"; $("#progress").hidden = false; }
+// with the AI artist, a book is exported only when every page has its AI drawing (no built-in drawings slipped in)
+async function rdExportReady() {
+  if (state.book.engine !== "redraw" || !(RD.canCall || RD.reconnect)) return true;
+  const all = state.pages.filter(p => !p.sample).flatMap(p => [p, ...(p.img2 && p.kind === "thennow" ? [second(p)] : [])]).filter(p => p.img);
+  let miss = 0; for (const p of all) if (!(await rdStored(p))) miss++;
+  if (!miss) return true;
+  $("#progress").hidden = true;
+  toast(RD.reconnect ? "Press Reconnect the AI artist in Book settings first, so every page gets its AI drawing."
+    : `${miss} page${miss > 1 ? "s don't" : " doesn't"} have an AI drawing yet. Wait for the drawing to finish, press Try again on that page, or remove the photo, then export.`);
+  return false;
+}
 async function srBeforeExport() {
   if (!state.book.sharpen) return;
   try { await srSharpenAll(t => { $("#progText").textContent = t; }); }
@@ -2014,6 +2036,7 @@ async function srBeforeExport() {
 }
 async function exportInterior() {
   if (!window.jspdf) return toast("The PDF tool did not load. Check the internet connection and reopen the page.");
+  if (!(await rdExportReady())) return;
   showProgress("Building the interior PDF");
   try {
     await srBeforeExport();
@@ -2023,6 +2046,7 @@ async function exportInterior() {
 }
 async function exportCover() {
   if (!window.jspdf) return toast("The PDF tool did not load. Check the internet connection and reopen the page.");
+  if (!(await rdExportReady())) return;
   showProgress("Building the cover PDF");
   try { await srBeforeExport(); $("#progText").textContent = "Drawing the full wrap at 300 DPI…"; $("#progBar").style.width = "40%"; await new Promise(r => setTimeout(r, 30));
     const blob = await makeCoverPdf(); $("#progress").hidden = true; await saveFile(slug() + "-cover.pdf", blob); }
@@ -2431,5 +2455,6 @@ function addSamples() {
   if (state.pages[0]) showPageInPreview(state.pages[0].id); else schedulePreview(0);
   await rdRefresh().catch(() => {});
   scheduleWarm(1200); scheduleSharpen(5000);
+  if (RD.reconnect && state.book.engine === "redraw") toast("The app was updated. To keep drawing with the AI artist, press Reconnect in Book settings.");
 })();
 </script>
