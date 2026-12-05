@@ -1,0 +1,71 @@
+{
+  "id": "ep01-new-orleans",
+  "title": "Why New Orleans Plays Jazz at Funerals",
+  "short_title": "When the Music Changes: The New Orleans Jazz Funeral",
+  "voice": "sage",
+  "voice_instructions": "Warm, unhurried documentary narrator. Calm and respectful, gently curious. Natural pauses between sentences. Never theatrical.",
+  "music": {
+    "dirge": "Slow New Orleans brass band funeral dirge, solemn hymn melody on trumpet and trombone, soft tuba, muffled bass drum on every beat, around 60 bpm, instrumental, no vocals",
+    "bright": "Joyful New Orleans brass band second line, trumpet lead, trombone, sousaphone bass line, snare and bass drum street beat, around 110 bpm, instrumental, no vocals",
+    "bright_starts_at_scene": 23
+  },
+  "style": "Handcrafted paper diorama, layered cut-paper figures and buildings with visible paper texture and soft shadows between layers, dimensional adult figures with simple faces, warm golden lamplight against deep navy, ivory and warm gold accents, shallow depth of field, cinematic 16:9 composition, no text, no lettering, no logos, not photorealistic",
+  "thumbnails": {
+    "a": {"prompt": "YouTube thumbnail. A trumpeter in a dark suit seen in profile on a New Orleans street at golden hour, trumpet raised high, wrought iron balconies behind, strong warm rim light, left two thirds of the frame. Large bold condensed ivory capital letters on the right third reading exactly: A JAZZ GOODBYE. Simple, high contrast, readable at small size"},
+    "b": {"prompt": "YouTube thumbnail. Close view of a single gleaming brass trumpet bell against a deep navy background, half in cool blue shadow and half in warm golden light. Large bold condensed ivory capital letters reading exactly: WHEN THE MUSIC CHANGES. Simple, high contrast, readable at small size"}
+  },
+  "scenes": [
+    {"n": "Same city. Same funeral. So why did the music change?", "img": "A lone trumpeter in a dark suit and white shirt seen in profile on a narrow New Orleans street at dusk, trumpet raised, wrought iron balconies above, a small crowd blurred behind him"},
+    {"n": "In New Orleans, a funeral can begin in near silence. A brass band gathers outside a church. The drummer muffles his bass drum with a cloth.", "img": "A brass band in dark suits and white caps waiting quietly outside a small white wooden church, a bass drum with a cloth draped over its head, mourners on the steps"},
+    {"n": "And when the procession starts to move, the band plays slowly. A hymn, one step at a time.", "img": "A slow funeral procession moving down a street lined with colorful shotgun houses, musicians at the front with heads bowed, mourners walking behind"},
+    {"n": "Then, later the same day, the same musicians are playing something else entirely. Fast. Loud. Joyful. People are dancing in the street.", "img": "The same brass band now playing energetically, trumpets raised high, people dancing around them with colorful parasols and white handkerchiefs, golden afternoon light"},
+    {"n": "To someone seeing it for the first time, it can look like a contradiction. But to the people who carry this tradition, it is one complete thought.", "img": "An older woman in a black dress and hat standing at the edge of the street watching the dancing crowd, a gentle smile, hand over her heart"},
+    {"n": "This is How We Say Goodbye. Today, the New Orleans jazz funeral, and what it means when the music changes.", "img": "A wide view of a New Orleans street at golden hour with a procession in the distance, church steeple and oak trees, warm glow"},
+    {"n": "Many people outside the city call it a jazz funeral. Many New Orleanians have long preferred a simpler phrase: a funeral with music.", "img": "Close view of a brass band's hands on instruments, a trumpet, a trombone slide and a clarinet, polished brass catching soft light"},
+    {"n": "The name matters, because the music is not entertainment laid on top of a funeral. The music is how the funeral is done.", "img": "A brass band walking in a steady line, their reflections on a rain-dampened street, mourners following closely"},
+    {"n": "A traditional procession has a shape. At the front walks the grand marshal, who sets the pace and leads the way.", "img": "A dignified grand marshal in a black suit, white gloves and a sash across his chest, holding a black umbrella, walking at the head of a procession"},
+    {"n": "Behind the marshal come the band, the family, and the members of the organization that arranged the funeral. Together they are called the first line.", "img": "A procession seen from the side: grand marshal, brass band, then family members in black, all walking in measured steps"},
+    {"n": "And behind them, anyone who wants to join. Neighbors, friends, strangers drawn in by the sound. That crowd is the second line.", "img": "A diverse crowd of neighbors following behind the band, some carrying parasols, children on parents' shoulders, people stepping off porches to join"},
+    {"n": "Who arranged all this? For generations, the answer was often a benevolent society, a mutual aid group, or a social aid and pleasure club.", "img": "A modest meeting hall interior with wooden chairs, members in suits gathered around a table with a ledger book and a lantern"},
+    {"n": "These groups grew in Black New Orleans in the nineteenth century, at a time when many insurance companies would not cover Black families.", "img": "A row of small homes in a historic New Orleans neighborhood at dusk, families on front steps, lamplight in windows"},
+    {"n": "So members looked after one another. They paid small dues into a shared fund. That fund could help when someone was sick, and it could pay for a dignified burial.", "img": "A hand placing a coin into a small wooden box on a table, a dues ledger open beside it, warm lamplight"},
+    {"n": "A proper funeral, with music and a procession, was one of the promises the community made to its members. No one would be buried alone, and no one would be forgotten.", "img": "Society members in matching sashes standing in a line beside a casket draped in flowers, heads bowed, inside a simple chapel"},
+    {"n": "Brass bands were already part of city life. In the 1800s, marching bands played for parades, picnics, and civic events, and many musicians learned in that tradition.", "img": "A nineteenth century style brass band in uniform caps and jackets marching past an old storefront, bunting on balconies"},
+    {"n": "Historians trace the procession itself to many roots. There are echoes of West African funeral customs, where music and dance honor the dead, along with church hymns and European military band traditions.", "img": "A layered paper collage of three scenes blending into one another: drummers in a village circle, a church choir, and a marching band, connected by flowing paper ribbons"},
+    {"n": "As early as 1819, the architect Benjamin Latrobe wrote about a Black funeral procession he saw in New Orleans. The tradition did not arrive all at once. It grew, adapted, and survived.", "img": "An open old journal with a quill pen on a wooden desk beside a candle, a window showing a distant procession outside"},
+    {"n": "Now back to the street. On the way to the cemetery, the band plays dirges. Slow hymns, often spirituals, at a walking pace.", "img": "A procession walking slowly toward the gates of a historic New Orleans cemetery with white above-ground tombs visible beyond"},
+    {"n": "One hymn became so closely tied to this moment that many people hear it and think of New Orleans: Just a Closer Walk with Thee.", "img": "A trombonist and a trumpeter playing side by side with their eyes closed, faces solemn, soft evening light"},
+    {"n": "The pace is deliberate. Mourners are not rushing. The music gives grief a rhythm, a way to walk together when words are hard to find.", "img": "Close view of mourners' feet walking in step on an old brick street, dark shoes and a few fallen magnolia petals"},
+    {"n": "Then comes the moment the tradition is built around. At the cemetery, or as the body leaves the procession, the deceased is said to be cut loose.", "img": "A hearse with its doors open at the cemetery gate, the band waiting respectfully at a distance, the grand marshal raising one gloved hand"},
+    {"n": "The family has said goodbye. The body has gone to its rest. And the music turns around.", "img": "The grand marshal lowering his umbrella and lifting his hat, the band members raising their instruments, a hush before the change"},
+    {"n": "The snare drum picks up. A trumpet calls out a bright new melody. Songs like Didn't He Ramble, or When the Saints Go Marching In.", "img": "A drummer striking a snare drum mid-motion, a trumpeter beside him blowing a bright high note, sunlight breaking through clouds"},
+    {"n": "The second line comes alive. Parasols go up. Handkerchiefs wave. People dance down the same streets they walked so slowly an hour before.", "img": "A joyful second line crowd dancing down the street, colorful parasols spinning, white handkerchiefs waving in the air, houses in pastel colors"},
+    {"n": "So why the change? There is no single official answer, and families and musicians describe it in their own ways. But one idea comes up again and again.", "img": "An elderly musician sitting on a porch step holding his trumpet across his knees, looking thoughtfully at the street"},
+    {"n": "The slow music is for grief. It honors the loss and gives the living room to mourn.", "img": "A mother and her adult son standing close together at a tomb, the son's arm around her shoulders, flowers in her hands"},
+    {"n": "The joyful music is for the life that was lived, and, for many in the community, for faith. The belief that the person has gone home, past the troubles of this world.", "img": "Light streaming down through tall oak trees above a street where people dance, a feeling of release and warmth"},
+    {"n": "It is a way of saying two true things in one afternoon. We are heartbroken. And we are grateful they were here.", "img": "A split composition in one paper diorama: on the left the slow procession in cool blue light, on the right the dancing crowd in warm gold light"},
+    {"n": "There is also something communal about it. Grief is not hidden behind closed doors. It is carried through the neighborhood, and the neighborhood answers.", "img": "Neighbors leaning from balconies and porches, waving and clapping as the procession passes, laundry lines and flower boxes"},
+    {"n": "Musicians have often received this honor from their fellow players. A band will play its own members home, sometimes with dozens of horns in the street.", "img": "A large gathering of brass players in the street, many trumpets and trombones raised together in tribute"},
+    {"n": "The tradition has changed over time. Some processions today include fewer dirges, and the move to celebration can come sooner.", "img": "A modern day procession with a mix of older and younger musicians, some in matching T-shirts, others in suits"},
+    {"n": "Social aid and pleasure clubs still parade on Sundays through much of the year, in second lines that celebrate neighborhood and belonging rather than a death.", "img": "A Sunday second line parade with club members in bright matching outfits and decorated fans, a crowd following under a blue sky"},
+    {"n": "And after hurricanes, losses, and hard years, many people in the city have pointed to the second line as proof that community comes back.", "img": "A neighborhood street with repaired homes and fresh paint, a band gathering on the corner, people stepping out to join"},
+    {"n": "The New Orleans jazz funeral asks a question many cultures ask in their own way. How do we hold sorrow and gratitude at the same time?", "img": "A quiet cemetery at dusk with candles placed in front of white tombs, a single trumpet resting on a stone ledge"},
+    {"n": "Here, the answer is a band that walks slowly, then sets everyone free to dance.", "img": "The lone trumpeter from the opening, now smiling, playing a joyful note as dancers swirl around him in golden light"},
+    {"n": "Same city. Same funeral. The music changed because grief and joy were both part of the goodbye.", "img": "A wide final view of the procession dancing away down the street toward a warm sunset, parasols bright against the sky"},
+    {"n": "What did your family do to say goodbye, that you hope someone still does? Tell us in the comments. Your tradition might become a future episode.", "img": "A kitchen table with an open family photo album, a handwritten recipe card, an old watch and a lit candle, warm and intimate"},
+    {"n": "This film used illustrated, AI generated scenes to dramatize real history. Sources are listed in the description. Thank you for watching How We Say Goodbye.", "img": "A paper diorama of a doorway glowing with warm light and a single candle on the threshold, deep navy night around it"}
+  ],
+  "short": {
+    "title": "Why do New Orleans funerals turn into dance parties? #shorts",
+    "scene_indices": [0, 2, 3, 21, 22, 23, 24, 26, 27, 28, 37],
+    "closing_line": "Full story on the channel. How We Say Goodbye."
+  },
+  "sources": [
+    "64 Parishes (Louisiana Endowment for the Humanities), Jazz Funerals and Second Line Parades: https://64parishes.org/entry/jazz-funerals-and-second-line-parades",
+    "National Park Service, New Orleans Jazz National Historical Park, Jazz Origins in New Orleans: https://www.nps.gov/jazz/learn/historyculture/history_early.htm",
+    "Tulane University, Music Rising: New Orleans Music: https://musicrising.tulane.edu/",
+    "Helen Regis (LSU), interview on second lines and jazz funerals: http://musicandculture.blogspot.com/2007/05/interview-with-lsu-professor-helen.html",
+    "Matt Sakakeeny, Roll With It, Funerals and Parades: https://mattsakakeeny.com/roll-with-it/funerals-and-parades/",
+    "Jazz funeral (overview and references, including Latrobe 1819): https://en.wikipedia.org/wiki/Jazz_funeral"
+  ]
+}
