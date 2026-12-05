@@ -10,6 +10,8 @@ Any unchecked item holds the release.
 - [ ] No graphic imagery of bodies or injury; no recent tragedies; no named private people.
 - [ ] No real person depicted, impersonated or voice-cloned.
 - [ ] Religious practice described, not judged.
+- [ ] People in the artwork reflect the community the custom belongs to (say so in the episode's
+      `style`), and no stereotyped costume or caricature.
 
 **Originality (inauthentic content policy)**
 - [ ] New research and a new script; structure differs from the last two episodes.
