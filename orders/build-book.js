@@ -35,8 +35,11 @@ const names = fs.readdirSync(PH).filter(f => IMG.test(f) || OTHER.test(f)).sort(
 const photos = [];
 for (const f of names) {
   let src = path.join(PH, f);
-  if (OTHER.test(f)) { const dst = path.join(conv, f.replace(/\.[^.]+$/, ".jpg"));
-    if (!fs.existsSync(dst)) { const r = cp.spawnSync("convert", [src + "[0]", "-auto-orient", "-quality", "93", dst]); if (r.status !== 0) { log("could not read", f); continue; } }
+  // very large scans (over 4000 px) are scaled down first: they print no sharper and can crash the browser
+  const dim = cp.spawnSync("identify", ["-format", "%w %h", src + "[0]"], { encoding: "utf8" }).stdout || "";
+  const big = Math.max(...dim.split(" ").map(Number).filter(Boolean), 0) > 4000;
+  if (OTHER.test(f) || big) { const dst = path.join(conv, f.replace(/\.[^.]+$/, ".jpg"));
+    if (!fs.existsSync(dst)) { const r = cp.spawnSync("convert", [src + "[0]", "-auto-orient", "-resize", "4000x4000>", "-quality", "93", dst]); if (r.status !== 0) { log("could not read", f); continue; } }
     src = dst; }
   photos.push({ name: f, file: src });
 }
@@ -50,8 +53,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 
 (async () => {
   await new Promise(r => srv.listen(0, "127.0.0.1", r)); const port = srv.address().port;
-  const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }); const p = await ctx.newPage();
-  const problems = []; p.on("pageerror", e => problems.push("page error: " + e.message));
+  const browser = await chromium.launch({ args: ["--js-flags=--max-old-space-size=8192"] }); const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }); const p = await ctx.newPage();
+  const problems = []; p.on("pageerror", e => problems.push("page error: " + e.message)); p.on("crash", () => log("browser page crashed (out of memory?)"));
   // the app's desktop bridge, played by this script: files under .home, curl for OpenAI
   const fx = a => a.replace(/^~[\/\\]/, HOME + "/");
   await p.exposeFunction("__spawn", (cmd, args) => new Promise(res => { if (cmd !== "curl" && cmd !== "curl.exe") return res({ code: 1, o: "", e: "not allowed" });
