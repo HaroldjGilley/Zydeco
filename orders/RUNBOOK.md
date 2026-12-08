@@ -36,7 +36,7 @@ header text, not position:
 | Book title | `title` (blank = "Memories of Home") |
 | Cover color | `theme`: Deep teal = teal, Navy and gold = navy, Plum = plum, Sage green = sage, Dusty blue = blue, Rose = rose, Warm cream = cream |
 | Language | en / es / fr |
-| Marker-safe | "Yes" = `layout: "blankbacks"`, else `"spread"` |
+| Marker-safe | "Yes" = `layout: "markersafe"` (photo beside each coloring page, blank backs), else `"spread"` |
 | Photos | every column starting with "Photos": comma-separated Drive links `https://drive.google.com/open?id=<fileId>` |
 | Names or notes for the photos | free text: turn it into `captions` (short names only, never invent) and `coverPhoto` |
 | Shipping address | printed books only |

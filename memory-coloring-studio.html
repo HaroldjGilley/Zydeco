@@ -161,6 +161,7 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
         <label class="field"><span>Page arrangement</span>
           <select id="b-layout" data-k="book.layout">
             <option value="spread">Photo on the left, coloring page on the right</option>
+            <option value="markersafe">Photo beside each coloring page, blank backs (marker safe)</option>
             <option value="blankbacks">Coloring pages only, blank backs (marker safe)</option>
             <option value="compact">Coloring pages only, back to back</option>
           </select></label>
@@ -1660,12 +1661,16 @@ function buildSeq() {
   for (const p of state.pages) {
     if (b.layout === "spread") { if (nextNum() % 2 === 1) push({ kind: "blank" }); push({ kind: "photo", id: p.id }); push({ kind: "color", id: p.id }); }
     else if (b.layout === "blankbacks") { if (nextNum() % 2 === 0) push({ kind: "blank" }); push({ kind: "color", id: p.id }); push({ kind: "blank" }); }
+    // marker safe with photos: the photo faces its coloring page, and neither sheet has a coloring page on its other side
+    else if (b.layout === "markersafe") { if (nextNum() % 2 === 1) push({ kind: "blank" });
+      if (["color", "colortest", "pattern"].includes(seq[seq.length - 1]?.kind)) { push({ kind: "blank" }); push({ kind: "blank" }); }
+      push({ kind: "photo", id: p.id }); push({ kind: "color", id: p.id }); push({ kind: "blank" }); }
     else push({ kind: "color", id: p.id });
   }
   let n = 0;
   while (seq.length < 24) {
     const pat = { kind: "pattern", type: n % 2 ? "flowers" : "quilt", seed: 7 + n * 13 }; n++;
-    if (b.layout === "blankbacks") { if (nextNum() % 2 === 0) push({ kind: "blank" }); push(pat); push({ kind: "blank" }); } else push(pat);
+    if (b.layout === "blankbacks" || b.layout === "markersafe") { if (nextNum() % 2 === 0) push({ kind: "blank" }); push(pat); push({ kind: "blank" }); } else push(pat);
   }
   if (seq.length % 2) push({ kind: "blank" });
   return seq;
@@ -2384,7 +2389,7 @@ function listingKit() {
     has("recipe") ? "recipe cards to talk about and fill in together" : null,
     has("song") ? "song pages that invite humming and singing along" : null,
     b.extras.guide ? "a short guide for family and caregivers" : null,
-    b.layout === "blankbacks" ? "single-sided pages, so markers never bleed through to the next picture" : null].filter(Boolean);
+    b.layout === "blankbacks" || b.layout === "markersafe" ? "single-sided pages, so markers never bleed through to the next picture" : null].filter(Boolean);
   const desc = `${b.title}${b.subtitle ? ": " + b.subtitle : ""}\n\nA calm, dignified coloring book made for adults living with dementia or Alzheimer's, and for anyone who wants simple, relaxing pages without tiny details.\n\nInside you'll find:\n${inside.map(x => "• " + x[0].toUpperCase() + x.slice(1)).join("\n")}\n\nThe pictures are designed for adults, not children. Each page is printed at ${TRIMS[b.trim].w} × ${TRIMS[b.trim].h} inches on white paper. Use colored pencils, crayons or markers.\n\nA thoughtful gift for a parent or grandparent, and a gentle activity for memory care, adult day programs and family visits.`;
   const keywords = ["dementia activities for seniors", "alzheimers coloring book for adults", "large print coloring book for seniors", "simple coloring book for elderly", "memory care activities for adults", "easy coloring pages for adults with dementia", "reminiscence activity book for seniors"];
   const cats = ["Books › Crafts, Hobbies & Home › Coloring Books for Grown-Ups", "Books › Health, Fitness & Dieting › Diseases & Physical Ailments › Alzheimer's Disease", "Books › Health, Fitness & Dieting › Aging"];
