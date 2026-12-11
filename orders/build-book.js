@@ -87,6 +87,10 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     state = defaultState(); state.pages = [];
     const B = state.book, o = order;
     if (o.lang in LANG) { B.lang = o.lang; state.cover.blurb = LANG[o.lang].blurb; }
+    // retail editions: replace any of the book's built-in wording (back-cover points, guide tips, badge, tagline...)
+    if (o.text) Object.assign(LANG[B.lang], o.text);
+    if (o.blurb) state.cover.blurb = o.blurb;
+    if (o.extras) Object.assign(B.extras, o.extras);
     B.title = o.title || B.title; B.subtitle = o.subtitle ?? LANG[B.lang].subtitle ?? B.subtitle;
     B.forName = o.forName || ""; B.fromName = o.fromName || "";
     if (o.layout) B.layout = o.layout; if (o.trim) B.trim = o.trim; if (o.stage) B.stage = o.stage;
@@ -94,7 +98,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     if (o.coverStyle) state.cover.style = o.coverStyle;
     const caps = o.captions || {};
     for (let i = 0; i < n; i++) { const img = await fileToDataURL(b64ToFile(await __photo(i), names[i])); const pg = newPage(img); const c = caps[names[i]];
-      if (c) { pg.name = c.name || ""; pg.caption = c.caption || ""; pg.relation = c.relation || ""; } state.pages.push(pg); }
+      if (c) { pg.name = c.name || ""; pg.caption = c.caption || ""; pg.relation = c.relation || ""; if (c.prompts) pg.prompts = [].concat(c.prompts).join("\n"); } state.pages.push(pg); }
+    // blank pages at the very end, to be overprinted later (credits, an ad page); the cover's spine counts them
+    if (o.extraBackPages > 0) { const base = buildSeq; buildSeq = () => { const s = base(); for (let i = 0; i < o.extraBackPages; i++) s.push({ kind: "blank" }); if (s.length % 2) s.push({ kind: "blank" }); return s; }; }
     const cov = o.coverPhoto && names.indexOf(o.coverPhoto); state.cover.photoId = state.pages[cov >= 0 ? cov : 0].id;
     let reused = 0;
     if (prev) { try { const old = JSON.parse(prev); reused = await importDrawings(old);
