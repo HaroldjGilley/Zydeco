@@ -18,3 +18,19 @@
   They were colored region by region (scipy `ndimage.label`), with a hand-picked color for each region number.
 - **Round badges:** LARGE PRINT, BOLD & EASY, and the decade cue "1930s & '40s".
 - **The real 1938 photo appears as a snapshot tucked against the hero page,** which is what sets this book apart.
+
+## v4 (current): bestseller "color band" format
+
+Modeled on the layout of top-selling large-print coloring books, built with our own art, fonts and colors:
+
+- **Front.** White cover with a half-colored drawing above and below a teal title band. The title band reads LARGE PRINT / Memories of Home / red COLORING BOOK ribbon / "for Seniors · Dementia-Friendly" / VOLUME 1. Also on the front:
+  - a pencil, so the cover reads as a page being colored;
+  - the real 1938 snapshot;
+  - a conversation-starter speech bubble;
+  - a red corner tab: "Main Street & Hometown · 30 scenes from real 1930s–'40s photos".
+- **Back.** Three steps (1 look at the real photo, 2 color the matching page, 3 talk and remember), using the Filling Station spread. Also on the back:
+  - a "one-sided pages" callout;
+  - a three-item checklist;
+  - the barcode box.
+- **Images.** `halfcolor.py` builds the half-colored images. It loads the line art and the hand-colored version, colors only the regions whose center falls left of a tilted line, and upscales 2.4× with crisp line edges. Every image is ≥300 ppi.
+- **v3** is kept as `cover-v3.html`.

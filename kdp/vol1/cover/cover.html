@@ -9,92 +9,118 @@
 @font-face { font-family: Slab; font-weight: 400; src: url(fonts/alfa-slab-one-latin-400-normal.woff2); }
 /* KDP full wrap, 8.5 x 11 trim, 128 pages on white paper: spine 0.2883 in, bleed 0.125 in */
 @page { size: 17.5383in 11.25in; margin: 0; }
-:root { --sun: #fff4d2; --sun2: #ffe7a6; --red: #d2483b; --teal: #1f5f6b; --navy: #23394d; --mustard: #f2b632; --ink: #22302f; --sky: #d6ebf5; }
+:root { --red: #d2483b; --teal: #1f6f7a; --teal2: #174f58; --mustard: #f6c344; --ink: #1d2424; --mint: #e0f1ee; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 17.5383in; height: 11.25in; }
-body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink); overflow: hidden; background: var(--sun); }
+body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink); overflow: hidden; background: #fff; }
 .abs { position: absolute; }
 .num { font-family: Fraunces; font-weight: 700; }
-#back { left: 0; top: 0; width: 8.625in; height: 11.25in; background: var(--sun); }
-#spine { left: 8.625in; top: 0; width: 0.2883in; height: 11.25in; background: var(--red); }
-#front { left: 8.9133in; top: 0; width: 8.625in; height: 11.25in; overflow: hidden;
-  background: radial-gradient(circle at 50% 58%, #fffaf0 0, var(--sun) 3.2in, var(--sun2) 7in); }
-/* sunburst rays behind the hero */
-.rays { position: absolute; left: 50%; top: 6.2in; width: 13in; height: 13in; transform: translate(-50%, -50%); border-radius: 50%; opacity: .5;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .55) 0 7deg, transparent 7deg 15deg);
-  -webkit-mask: radial-gradient(circle, transparent 1.2in, #000 2.2in); mask: radial-gradient(circle, transparent 1.2in, #000 2.2in); }
+#back { left: 0; top: 0; width: 8.625in; height: 11.25in; background: var(--mint); overflow: hidden; }
+#spine { left: 8.625in; top: 0; width: 0.2883in; height: 11.25in; background: var(--teal); }
+#front { left: 8.9133in; top: 0; width: 8.625in; height: 11.25in; overflow: hidden; background: #fff; }
+
+/* shared title lockup */
+.lp { font-family: Atkinson; font-weight: 700; color: var(--mustard); letter-spacing: .03em; transform: skewX(-10deg); }
+.ttl { font-family: Fraunces; font-weight: 900; color: #fff; line-height: 1; }
+.rib { display: inline-block; background: var(--red); color: #fff; font-family: Slab; letter-spacing: .03em; line-height: 1;
+  clip-path: polygon(.22in 0, 100% 0, calc(100% - .22in) 100%, 0 100%); }
 
 /* ---------- FRONT ---------- */
-.brandline { position: absolute; left: 0; right: 0; top: .5in; text-align: center; font-family: Fraunces; font-weight: 900; font-size: 50pt; color: var(--teal); line-height: 1; }
-.cb { position: absolute; left: 0; right: 0; top: 1.28in; text-align: center; font-family: Slab; font-size: 56pt; color: var(--red); line-height: 1; letter-spacing: .01em;
-  text-shadow: .03in .03in 0 #fff, .05in .05in 0 rgba(120, 40, 20, .25); }
-.for { position: absolute; left: 0; right: 0; top: 2.33in; text-align: center; font-weight: 700; font-size: 21pt; color: var(--navy); letter-spacing: .02em; }
-.for b { color: var(--red); }
-.ribbon { position: absolute; left: 50%; top: 2.92in; transform: translateX(-50%); background: var(--teal); color: #fff; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 20pt; padding: .07in .45in .09in; white-space: nowrap; }
-.ribbon::before, .ribbon::after { content: ""; position: absolute; top: .1in; border: .25in solid #174851; z-index: -1; }
-.ribbon::before { left: -.32in; border-left-color: transparent; }
-.ribbon::after { right: -.32in; border-right-color: transparent; }
-.hero { position: absolute; left: 2.05in; top: 3.62in; width: 4.55in; height: 4.72in; background: #fff; border: .07in solid var(--ink); border-radius: .28in; overflow: hidden; box-shadow: .08in .1in 0 rgba(34, 48, 47, .18); }
-.hero { background: #d6ebf5; }
-.hero img { width: 100%; height: 100%; object-fit: contain; }
-.snap { position: absolute; left: .4in; top: 5.55in; width: 2.2in; background: #fff; padding: .08in .08in .12in; transform: rotate(-7deg); box-shadow: 0 .04in .12in rgba(0,0,0,.3); }
-.snap img { display: block; width: 100%; filter: sepia(.3); }
-.snap div { text-align: center; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 11.5pt; color: var(--navy); margin-top: .05in; }
-.badge { position: absolute; border-radius: 50%; text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 .03in .08in rgba(0,0,0,.25); border: .05in solid #fff; }
-.b1 { right: .38in; top: 3.45in; width: 1.55in; height: 1.55in; background: var(--red); transform: rotate(10deg); }
-.b1 b { font-family: Slab; font-size: 24pt; line-height: .95; font-weight: 400; }
-.b2 { right: .5in; top: 5.15in; width: 1.3in; height: 1.3in; background: var(--teal); transform: rotate(-6deg); }
-.b2 b { font-family: Slab; font-size: 17pt; line-height: 1; font-weight: 400; }
-.b3 { left: .45in; top: 3.65in; width: 1.45in; height: 1.45in; background: var(--mustard); color: var(--navy); transform: rotate(-9deg); }
-.b3 b { font-family: Fraunces; font-weight: 900; font-size: 19pt; line-height: .95; }
-.b3 small { font-weight: 700; font-size: 9.5pt; letter-spacing: .08em; margin-top: .03in; }
-.tiles { position: absolute; left: .55in; right: .55in; top: 8.55in; display: flex; justify-content: space-between; }
-.tiles img { width: 1.72in; height: 1.55in; object-fit: cover; background: #fff; border: .05in solid var(--ink); border-radius: .16in; box-shadow: .05in .06in 0 rgba(34, 48, 47, .18); }
-.foot { position: absolute; left: 0; right: 0; bottom: 0; height: .9in; background: var(--teal); color: #fff; font-weight: 700; font-size: 15pt; letter-spacing: .04em; display: flex; align-items: center; justify-content: center; padding-bottom: .12in; gap: .18in; }
-.foot i { font-style: normal; color: var(--mustard); }
+.topart { position: absolute; left: 0; top: 0; width: 8.625in; height: 3.3in; object-fit: cover; }
+.band { position: absolute; left: 0; top: 3.3in; width: 8.625in; height: 2.85in; background: var(--teal);
+  box-shadow: inset 0 .06in 0 var(--teal2), inset 0 -.06in 0 var(--teal2); }
+.band .lp { position: absolute; left: .62in; top: .26in; font-size: 25pt; }
+.vol { position: absolute; right: .55in; top: .3in; border: .03in solid #fff; border-radius: .2in; color: #fff; font-weight: 700; font-size: 12.5pt; letter-spacing: .12em; padding: .03in .16in; }
+.band .ttl { position: absolute; left: 0; right: 0; top: .66in; text-align: center; font-size: 58pt; }
+.band .rw { position: absolute; left: 0; right: 0; top: 1.55in; text-align: center; }
+.band .rib { font-size: 34pt; padding: .1in .5in .08in; }
+.for { position: absolute; left: 0; right: 0; top: 2.25in; text-align: center; color: #fff; font-weight: 700; font-size: 19pt; letter-spacing: .02em; }
+.for b { color: var(--mustard); }
+.botart { position: absolute; left: 0; top: 6.15in; height: 5.1in; }
+.snap { position: absolute; right: .42in; top: 6.42in; width: 2.05in; background: #fff; padding: .08in .08in .1in; transform: rotate(5deg); box-shadow: 0 .04in .14in rgba(0,0,0,.35); }
+.snap img { display: block; width: 100%; filter: sepia(.25); }
+.snap div { text-align: center; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 11pt; color: var(--teal2); margin-top: .05in; white-space: nowrap; }
+.bubble { position: absolute; z-index: 2; background: #fff; border: .045in solid var(--ink); border-radius: .35in; text-align: center; font-family: Fraunces; font-style: italic; font-weight: 600; color: var(--ink); line-height: 1.15; }
+.bubble::after { content: ""; position: absolute; z-index: -1; width: .32in; height: .32in; background: #fff; border: solid var(--ink); border-width: 0 .045in .045in 0; }
+.fb { left: 5.8in; top: 8.4in; width: 2.35in; padding: .14in .2in; font-size: 15pt; }
+.fb::after { left: .3in; bottom: -.2in; transform: rotate(45deg) skew(12deg, 12deg); }
+.tab { position: absolute; left: 4.15in; right: 0; bottom: .5in; height: 1.12in; background: var(--red); color: #fff; padding: .17in .5in 0 .45in; text-align: left;
+  clip-path: polygon(.3in 0, 100% 0, 100% 100%, 0 100%); }
+.tab b { display: block; font-family: Slab; font-weight: 400; font-size: 15pt; white-space: nowrap; letter-spacing: .03em; line-height: 1.1; }
+.tab .sub { display: block; font-weight: 700; font-size: 12.5pt; white-space: nowrap; margin-top: .05in; }
+.pencil { position: absolute; }
 
 /* ---------- SPINE ---------- */
 .spinetext { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); white-space: nowrap; color: #fff; font-weight: 700; font-size: 10pt; letter-spacing: .14em; }
-.spinetext em { font-style: normal; color: var(--sun2); }
+.spinetext em { font-style: normal; color: var(--mustard); }
 
 /* ---------- BACK ---------- */
-.bband { position: absolute; left: 0; right: 0; top: 0; height: .55in; background: var(--red); }
-.bh { position: absolute; left: .7in; right: .55in; top: .95in; font-family: Fraunces; font-weight: 900; font-size: 34pt; color: var(--teal); line-height: 1.05; }
-.blurb { position: absolute; left: .7in; right: .6in; top: 1.66in; font-size: 14.5pt; line-height: 1.42; }
-.grid { position: absolute; left: .7in; right: .6in; top: 3.3in; display: grid; grid-template-columns: repeat(3, 1fr); gap: .17in .2in; }
-.pair { background: #fff; padding: .07in; border: .035in solid var(--ink); border-radius: .1in; display: flex; gap: .05in; }
-.pair img { width: 50%; height: 1.28in; object-fit: cover; border-radius: .04in; }
-.pair img + img { object-fit: contain; }
-.pairs-cap { position: absolute; left: .7in; right: .6in; top: 6.55in; text-align: center; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 14pt; color: var(--teal); }
-.checks { position: absolute; left: .7in; right: .6in; top: 7.12in; list-style: none; }
-.checks li { position: relative; padding-left: .42in; font-size: 13.5pt; font-weight: 700; line-height: 1.25; margin-bottom: .13in; }
-.checks li::before { content: ""; position: absolute; left: 0; top: -.02in; width: .28in; height: .28in; border-radius: 50%; background: var(--red); }
-.checks li::after { content: ""; position: absolute; left: .1in; top: .03in; width: .07in; height: .13in; border: solid #fff; border-width: 0 .028in .028in 0; transform: rotate(45deg); }
-.perfect { position: absolute; left: .7in; width: 4.8in; top: 9.05in; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 14pt; line-height: 1.35; color: var(--teal); }
-.pub { position: absolute; left: .7in; top: 10.5in; font-family: Fraunces; font-weight: 700; font-size: 13pt; color: var(--red); }
-.barcode { position: absolute; right: .55in; bottom: .5in; width: 2.1in; height: 1.3in; background: #fff; } /* KDP prints the barcode here */
+.bband { position: absolute; left: 0; right: 0; top: 0; height: 2.55in; background: var(--teal); text-align: center; padding-left: .125in; box-shadow: inset 0 -.06in 0 var(--teal2); }
+.bband .lp { display: inline-block; margin-top: .48in; font-size: 19pt; }
+.bband .ttl { font-size: 44pt; margin-top: .04in; }
+.bband .rib { font-size: 24pt; padding: .08in .4in .06in; margin-top: .12in; }
+.step { position: absolute; display: flex; align-items: center; gap: .1in; font-size: 15pt; font-weight: 700; white-space: nowrap; }
+.step i { font-style: normal; width: .36in; height: .36in; border-radius: 50%; background: var(--ink); color: #fff; font-family: Fraunces; font-weight: 700; font-size: 14pt; display: flex; align-items: center; justify-content: center; }
+.s1 { left: .55in; top: 2.85in; } .s2 { left: 5.3in; top: 2.85in; } .s3 { left: 3.0in; top: 6.88in; }
+.pgimg { position: absolute; left: .55in; top: 3.33in; width: 2.6in; box-shadow: .04in .06in .14in rgba(0,0,0,.3); border: .01in solid #bbb; }
+.colimg { position: absolute; left: 5.4in; top: 3.33in; width: 2.75in; background: #fff; padding: .1in; box-shadow: .04in .06in .14in rgba(0,0,0,.3); }
+.colimg img { display: block; width: 100%; }
+.mid { position: absolute; left: 3.42in; top: 3.75in; width: 1.75in; background: var(--teal); color: #fff; font-size: 13.5pt; font-weight: 700; line-height: 1.3; text-align: center; padding: .18in .14in; }
+.frame { position: absolute; left: 3.0in; top: 7.35in; width: 2.45in; border: .11in solid var(--ink); background: #fff; }
+.frame img { display: block; width: 100%; }
+.oval { position: absolute; left: .4in; top: 6.95in; width: 2.4in; height: 1.35in; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 13pt; line-height: 1.25; text-align: center; display: flex; align-items: center; justify-content: center; padding: 0 .25in; }
+.checks { position: absolute; left: .55in; top: 8.6in; width: 2.3in; list-style: none; }
+.checks li { position: relative; padding-left: .32in; font-size: 11.5pt; font-weight: 700; line-height: 1.22; margin-bottom: .1in; }
+.checks li::before { content: ""; position: absolute; left: 0; top: .0in; width: .22in; height: .22in; border-radius: 50%; background: var(--teal); }
+.checks li::after { content: ""; position: absolute; left: .078in; top: .04in; width: .055in; height: .11in; border: solid #fff; border-width: 0 .024in .024in 0; transform: rotate(45deg); }
+.bb { left: 5.75in; top: 7.45in; width: 2.4in; padding: .12in .16in; font-size: 13.5pt; }
+.bb::after { left: -.16in; top: .45in; transform: rotate(135deg); }
+.pub { position: absolute; left: .55in; top: 10.55in; font-family: Fraunces; font-weight: 700; font-size: 12.5pt; color: var(--teal2); }
+.barcode { position: absolute; right: .5in; bottom: .5in; width: 2.1in; height: 1.3in; background: #fff; } /* KDP prints the barcode here */
 </style></head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="pencil">
+      <!-- body along +x, tip at right; 0..300 long, 0..40 thick -->
+      <rect x="0" y="0" width="30" height="40" rx="6" fill="#e9a5a0" stroke="#1d2424" stroke-width="4"/>
+      <rect x="28" y="0" width="16" height="40" fill="#c9c9c9" stroke="#1d2424" stroke-width="4"/>
+      <rect x="44" y="0" width="196" height="40" fill="#2f6fb3" stroke="#1d2424" stroke-width="4"/>
+      <rect x="44" y="5" width="196" height="9" fill="#ffffff" opacity=".28"/>
+      <path d="M240 0 L298 20 L240 40 Z" fill="#f3d9b1" stroke="#1d2424" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M279 13.5 L298 20 L279 26.5 Z" fill="#2f6fb3" stroke="#1d2424" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+    <g id="pencil2">
+      <!-- body along +x, tip at right; 0..300 long, 0..40 thick -->
+      <rect x="0" y="0" width="30" height="40" rx="6" fill="#e9a5a0" stroke="#1d2424" stroke-width="4"/>
+      <rect x="28" y="0" width="16" height="40" fill="#c9c9c9" stroke="#1d2424" stroke-width="4"/>
+      <rect x="44" y="0" width="196" height="40" fill="#b5703f" stroke="#1d2424" stroke-width="4"/>
+      <rect x="44" y="5" width="196" height="9" fill="#ffffff" opacity=".28"/>
+      <path d="M240 0 L298 20 L240 40 Z" fill="#f3d9b1" stroke="#1d2424" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M279 13.5 L298 20 L279 26.5 Z" fill="#b5703f" stroke="#1d2424" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </defs>
+</svg>
+
 <div id="back" class="abs">
-  <div class="bband"></div>
-  <div class="bh">Step back to Main Street.</div>
-  <p class="blurb">Thirty real photographs of small-town America from the <span class="num">1930</span>s and <span class="num">1940</span>s: the general store, the soda fountain, the barber shop, the county fair and the one-room schoolroom. Each photo sits right beside a big, bold coloring page drawn from it, so the picture and the page tell the same story.</p>
-  <div class="grid">
-    <div class="pair"><img src="img/bp-04-274.jpg"><img src="img/bd-04-274.jpg"></div>
-    <div class="pair"><img src="img/bp-09-379.jpg"><img src="img/bd-09-379.jpg"></div>
-    <div class="pair"><img src="img/bp-18-334.jpg"><img src="img/bd-18-334.jpg"></div>
-    <div class="pair"><img src="img/bp-12-128.jpg"><img src="img/bd-12-128.jpg"></div>
-    <div class="pair"><img src="img/bp-26-246.jpg"><img src="img/bd-26-246.jpg"></div>
-    <div class="pair"><img src="img/bp-30-568.jpg"><img src="img/bd-30-568.jpg"></div>
-  </div>
-  <div class="pairs-cap">Every vintage photo has its own page to color</div>
+  <div class="bband"><div class="lp">LARGE PRINT</div><div class="ttl">Memories of Home</div><div class="rib">COLORING BOOK</div></div>
+
+  <div class="step s1"><i>1</i>Look at the real photo.</div>
+  <img class="pgimg" src="pg-054.jpg">
+  <div class="mid">Every page begins with a real photograph of small-town America, <span class="num">1930</span>s&nbsp;&amp;&nbsp;’<span class="num">40</span>s.</div>
+  <div class="step s2"><i>2</i>Color the matching page.</div>
+  <div class="colimg"><img src="half13.jpg"></div>
+  <svg class="pencil" style="left:6.45in;top:5.35in;width:2.3in;height:.4in;transform:rotate(-38deg)" viewBox="0 0 300 40"><use href="#pencil2"/></svg>
+
+  <div class="oval">One-sided pages: markers won’t bleed through!</div>
   <ul class="checks">
-    <li>Big, bold outlines and large spaces: easy to see, easy to color</li>
+    <li><span class="num">30</span> big, bold scenes with large, easy spaces</li>
     <li>Three gentle conversation starters on every photo page</li>
-    <li>One-sided coloring pages, so markers won't bleed through</li>
-    <li>Large print throughout, with a short guide for family and caregivers</li>
+    <li>A short guide for family &amp; caregivers</li>
   </ul>
-  <p class="perfect">A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.</p>
+  <div class="step s3"><i>3</i>Talk and remember together.</div>
+  <div class="frame"><img src="full13.jpg"></div>
+  <div class="bubble bb">“Do you remember your first car?”</div>
   <div class="pub">Memory Lane Books</div>
   <div class="barcode"></div>
 </div>
@@ -102,17 +128,18 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
 <div id="spine" class="abs"><div class="spinetext">MEMORIES OF HOME&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;COLORING BOOK&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;VOL. <span class="num">1</span></div></div>
 
 <div id="front" class="abs">
-  <div class="rays"></div>
-  <div class="brandline">Memories of Home</div>
-  <div class="cb">COLORING BOOK</div>
-  <div class="for">for <b>Seniors</b> &amp; Adults with <b>Dementia</b></div>
-  <div class="ribbon">Main Street &amp; Hometown</div>
-  <div class="hero"><img src="img/c-13-171.jpg"></div>
-  <div class="snap"><img src="img/hero-photo.jpg"><div>drawn from a real photo, <span class="num">1938</span></div></div>
-  <div class="badge b3"><b><span class="num" style="font-weight:900">1930</span>s<br>&amp; ’<span class="num" style="font-weight:900">40</span>s</b><small>NOSTALGIA</small></div>
-  <div class="badge b1"><b>LARGE<br>PRINT</b></div>
-  <div class="badge b2"><b>BOLD<br>&amp; EASY</b></div>
-  <div class="tiles"><img src="img/c-09-379.jpg"><img src="img/c-18-334.jpg"><img src="img/c-25-243.jpg"><img src="img/c-27-520.jpg"></div>
-  <div class="foot"><span class="num">30</span> NOSTALGIC SCENES <i>•</i> CONVERSATION STARTERS <i>•</i> MARKER-SAFE</div>
+  <img class="topart" src="top.jpg">
+  <div class="band">
+    <div class="lp">LARGE PRINT</div>
+    <div class="vol">VOLUME <span class="num">1</span></div>
+    <div class="ttl">Memories of Home</div>
+    <div class="rw"><span class="rib">COLORING BOOK</span></div>
+    <div class="for">for Seniors &nbsp;·&nbsp; <b>Dementia-Friendly</b></div>
+  </div>
+  <img class="botart" src="bot.jpg">
+  <svg class="pencil" style="left:2.55in;top:9.05in;width:2.9in;height:.39in;transform:rotate(-58deg)" viewBox="0 0 300 40"><use href="#pencil"/></svg>
+  <div class="snap"><img src="hero-photo.jpg"><div>From a real <span class="num">1938</span> photo</div></div>
+  <div class="bubble fb">“Do you remember your first car?”</div>
+  <div class="tab"><b>MAIN STREET &amp; HOMETOWN</b><span class="sub"><span class="num">30</span> scenes from real <span class="num">1930</span>s–’<span class="num">40</span>s photos</span></div>
 </div>
 </body></html>
