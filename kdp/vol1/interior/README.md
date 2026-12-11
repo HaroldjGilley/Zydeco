@@ -21,3 +21,8 @@ Each scene takes 4 pages:
 The cover must match the page count. At 138 pages the spine is 0.3108 in and the full cover is 17.5608 x 11.25 in.
 
 v3 build: `python3 fit.py` (writes the preview `crops.png`), upscale into `d2/`, `make_html.py`, `render.js`, `backmatter.py ... 621 810 back.pdf`, then `join.py` (sets every page to exactly 621 x 810 pt).
+
+## Full-page photo pages (v4)
+Photo pages are full bleed as well. `pfit.py` crops each photo to the page shape and upscales it to 2588 x 3375 px (300 ppi) in `p2/NN.jpg`.
+- The title, place, year and conversation starters sit in one white box at the bottom of the photo.
+- `pov.json` holds the hand-tuned settings: the horizontal crop position for each photo (0–1, default 0.5), and `NNp: "t"` to move the text box to the top (used for 16 and 28).

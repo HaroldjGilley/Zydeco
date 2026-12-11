@@ -3,6 +3,8 @@
 import json, sys, html
 order = json.load(open(sys.argv[1])); PH = sys.argv[2]; OUT = sys.argv[3]
 caps = sorted(order["captions"].items())
+import os
+POV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pov.json")))
 E = html.escape
 def num(s):  # Atkinson's zero is slashed; set digits in Fraunces
     import re
@@ -77,9 +79,10 @@ for k, (f, c) in enumerate(caps, 1):
     else:
         pf, pc = caps[k - 2]
         page("memory", memory("Your Memories", f"{E(pc['name'])} &nbsp;·&nbsp; {num(E(pc['relation']))}<br>Write down a story, a name or a place it brought to mind."))
-    page("photo", f"""<div class="pt">{E(c['name'])}</div><div class="pr">{num(E(c['relation']))}</div>
-      <div class="pimg"><img src="{PH}/{f}"></div>
-      <div class="talk"><b>Things to talk about together</b><ul>{''.join(f'<li>{num(E(p))}</li>' for p in c['prompts'])}</ul></div>""")
+    pos = POV.get(f[:2] + "p", "b")
+    page("photo", f"""<img class="bg" src="p2/{f[:2]}.jpg">
+      <div class="tbox {'top' if pos == 't' else ''}"><div class="pt">{E(c['name'])}</div><div class="pr">{num(E(c['relation']))}</div>
+      <div class="talk"><b>Things to talk about together</b><ul>{''.join(f'<li>{num(E(p))}</li>' for p in c['prompts'])}</ul></div></div>""")
     page("color", f'<img src="d2/{k:02d}.png">')
     blank()
 lf, lc = caps[-1]
