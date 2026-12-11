@@ -1,10 +1,10 @@
 # Amazon KDP listing — Memories of Home, Volume 1
 
-**Title:** Memories of Home
-**Subtitle:** Main Street & Hometown: A Large-Print Coloring Book for Seniors, Dementia-Friendly, with 30 Real Photos from the 1930s & '40s
+**Title:** Memories of Home Coloring Book
+**Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors & Adults with Dementia, with 30 Nostalgic Scenes from the 1930s & '40s
 **Series:** Memories of Home (Volume 1)
 **Author / Publisher:** Memory Lane Books (Moonbeam Manuscripts LLC)
-**Trim:** 8.5 × 11 in, black & white interior, white paper, no bleed (interior). Cover: **glossy** suits the bright teal and the colored drawing; matte if you prefer a softer vintage feel.
+**Trim:** 8.5 × 11 in, black & white interior, white paper, no bleed (interior). Cover: **glossy**; makes the bright colors pop the way the bestselling bold-and-easy books do.
 **Price:** $12.99 (Amazon.com); royalty about $5.25 per copy at ~126 pages
 
 ## Description
