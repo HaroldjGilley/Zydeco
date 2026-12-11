@@ -4,14 +4,14 @@
 **Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors & Adults with Dementia, with 30 Nostalgic Scenes from the 1930s & '40s
 **Series:** Memories of Home (Volume 1)
 **Author / Publisher:** Memory Lane Books (Moonbeam Manuscripts LLC)
-**Trim:** 8.5 × 11 in, black & white interior, white paper, no bleed (interior). Cover: **glossy**; makes the bright colors pop the way the bestselling bold-and-easy books do.
+**Trim:** 8.5 × 11 in, black & white interior, white paper, no bleed (interior). Cover: **glossy**, which makes the bright colors pop the way the bestselling bold-and-easy books do.
 **Price:** $12.99 (Amazon.com); royalty about $5.25 per copy at ~126 pages
 
 ## Description
 
 Step back to Main Street.
 
-*Memories of Home: Main Street & Hometown* brings together 30 real photographs of small-town America from the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair, the railroad station and the one-room schoolroom. Each photo sits right beside a coloring page drawn from it.
+*Memories of Home Coloring Book: Main Street & Hometown* brings together 30 real photographs of small-town America from the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair, the railroad station and the one-room schoolroom. Each photo sits right beside a coloring page drawn from it.
 
 **Made for seniors and people living with memory loss:**
 - Big, bold outlines and large spaces, easy to see and easy to color
