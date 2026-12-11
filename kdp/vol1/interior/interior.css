@@ -1,0 +1,80 @@
+@font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 600; font-style: italic; src: url(fonts/fraunces-latin-600-italic.woff2); }
+@font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
+@font-face { font-family: Slab; src: url(fonts/alfa-slab-one-latin-400-normal.woff2); }
+@font-face { font-family: Fredoka; font-weight: 700; src: url(fonts/fredoka-latin-700-normal.woff2); }
+/* KDP 8.5 x 11, no bleed, black ink. Margins 0.6 in everywhere (KDP minimum: 0.375 in inside, 0.25 in outside). */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Atkinson, sans-serif; color: #111; }
+.num { font-family: Fraunces; font-weight: 700; }
+.page { width: 8.5in; height: 11in; padding: .6in; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+.h1 { font-family: Fraunces; font-weight: 900; font-size: 34pt; line-height: 1.1; text-align: center; }
+.sub { text-align: center; font-size: 15pt; line-height: 1.4; margin-top: .12in; }
+.fill { border-bottom: .025in solid #111; height: .55in; }
+.fill.short { width: 3in; }
+
+/* title */
+.title { align-items: center; text-align: center; padding-top: .9in; }
+.title .lp { font-weight: 700; font-size: 20pt; letter-spacing: .14em; }
+.title .t1 { font-family: Fraunces; font-weight: 900; font-size: 52pt; line-height: 1.05; margin-top: .12in; }
+.title .t2 { font-family: Slab; font-size: 30pt; letter-spacing: .06em; margin-top: .16in; border: .04in solid #111; padding: .08in .35in .06in; }
+.title .t3 { font-size: 17pt; font-weight: 700; margin-top: .25in; }
+.title .tart { margin-top: .45in; width: 4.6in; border: .05in solid #111; border-radius: .22in; overflow: hidden; }
+.title .tart img { display: block; width: 100%; }
+.title .t4 { margin-top: auto; font-family: Fraunces; font-weight: 700; font-size: 15pt; }
+
+/* copyright */
+.copy { justify-content: flex-end; }
+.cbox p { font-size: 11.5pt; line-height: 1.45; margin-top: .12in; max-width: 6in; }
+
+/* owner */
+.owner { padding: 1.2in 1in; }
+.owner .fill.big { margin-top: .35in; height: .9in; }
+.owner .heart { width: 2.6in; align-self: center; margin: .7in 0 .6in; }
+.owner .lbl { font-size: 17pt; font-weight: 700; margin-top: .35in; }
+
+/* how to */
+.how .kicker { text-align: center; font-weight: 700; font-size: 13pt; letter-spacing: .16em; margin-top: .2in; }
+.how .h1 { margin-top: .08in; }
+.tips { list-style: none; margin-top: .4in; }
+.tips li { position: relative; font-size: 16.5pt; line-height: 1.38; padding-left: .5in; margin-bottom: .2in; }
+.tips li::before { content: ""; position: absolute; left: .05in; top: .1in; width: .22in; height: .22in; border: .035in solid #111; border-radius: 50%; }
+
+/* try colors */
+.dots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45in .3in; margin: .6in auto 0; width: 6in; justify-items: center; }
+.dots i { width: 1.45in; height: 1.45in; border: .04in solid #111; border-radius: 50%; }
+
+/* lettering pages */
+.letter { justify-content: center; }
+.lsvg { width: 100%; height: 100%; }
+.lsvg .lw { font-family: Fredoka; font-weight: 700; font-size: 150px; text-anchor: middle; fill: #fff; stroke: #111; stroke-width: 13px; stroke-linejoin: round; paint-order: stroke; letter-spacing: 4px; }
+.lsvg .deco * { fill: #fff; stroke: #111; stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round; }
+.lsvg .deco path[d^="M120 800"] { fill: none; }
+
+/* memory pages */
+.memory .h1 { margin-top: .1in; }
+.memory .ln { border-bottom: .02in solid #777; height: .58in; }
+.memory .sig { margin-top: auto; display: flex; align-items: flex-end; gap: .15in; font-size: 14pt; font-weight: 700; }
+.memory .sig .fill { flex: 1; height: .4in; }
+.memory .sig .fill.short { flex: 0 0 1.6in; }
+.hometown .q { font-size: 17pt; font-weight: 700; margin-top: .32in; }
+.hometown .fill { height: .5in; border-bottom-color: #777; border-bottom-width: .02in; }
+
+/* photo pages */
+.pt { font-family: Fraunces; font-weight: 900; font-size: 36pt; line-height: 1.05; text-align: center; }
+.pr { text-align: center; font-size: 16pt; margin-top: .08in; }
+.pimg { flex: 1; min-height: 0; margin: .2in 0 .22in; display: flex; align-items: center; justify-content: center; }
+.pimg img { max-width: 100%; max-height: 100%; border-radius: .12in; border: .03in solid #111; }
+.talk { border: .03in solid #111; border-radius: .16in; padding: .18in .28in .12in; }
+.talk b { font-size: 17pt; }
+.talk ul { list-style: none; margin-top: .06in; }
+.talk li { position: relative; font-size: 16pt; line-height: 1.3; padding-left: .3in; margin-bottom: .08in; }
+.talk li::before { content: ""; position: absolute; left: .02in; top: .1in; width: .13in; height: .13in; background: #111; border-radius: 50%; }
+
+/* coloring pages: one big drawing, nothing else on the page */
+.color { justify-content: center; align-items: center; }
+.color .art { width: 7.3in; border: .07in solid #111; border-radius: .3in; overflow: hidden; }
+.color .art img { display: block; width: 100%; }

@@ -5,7 +5,7 @@
 **Series:** Memories of Home (Volume 1)
 **Author / Publisher:** Memory Lane Books (Moonbeam Manuscripts LLC)
 **Trim:** 8.5 × 11 in, black & white interior, white paper, no bleed (interior). Cover: **glossy**, which makes the bright colors pop the way the bestselling bold-and-easy books do.
-**Price:** $12.99 (Amazon.com); royalty about $5.25 per copy at ~126 pages
+**Price:** $12.99 (Amazon.com); royalty about $5.14 per copy at 138 pages
 
 ## Description
 
@@ -18,7 +18,7 @@ Step back to Main Street.
 - Real vintage photos, not cartoons, so every page feels familiar and respectful
 - Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
 - Printed on one side only, so markers won't bleed through to the next picture
-- A short guide for families and caregivers, a color test page, and a page to write down favorite memories
+- A short guide for families and caregivers, a color test page, two hand-lettered bonus pages ("Home Sweet Home" and "The Good Old Days"), and a memory page after every picture to write down the stories that come up
 
 A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.
 
