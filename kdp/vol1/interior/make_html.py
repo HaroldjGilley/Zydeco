@@ -80,7 +80,7 @@ for k, (f, c) in enumerate(caps, 1):
     page("photo", f"""<div class="pt">{E(c['name'])}</div><div class="pr">{num(E(c['relation']))}</div>
       <div class="pimg"><img src="{PH}/{f}"></div>
       <div class="talk"><b>Things to talk about together</b><ul>{''.join(f'<li>{num(E(p))}</li>' for p in c['prompts'])}</ul></div>""")
-    page("color", f'<div class="art"><img src="d/{k:02d}.png"></div>')
+    page("color", f'<img src="d2/{k:02d}.png">')
     blank()
 lf, lc = caps[-1]
 page("memory", memory("Your Memories", f"{E(lc['name'])} &nbsp;·&nbsp; {num(E(lc['relation']))}<br>Write down a story, a name or a place it brought to mind."))

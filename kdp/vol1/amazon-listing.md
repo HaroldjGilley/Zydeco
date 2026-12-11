@@ -4,7 +4,7 @@
 **Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors & Adults with Dementia, with 30 Nostalgic Scenes from the 1930s & '40s
 **Series:** Memories of Home (Volume 1)
 **Author / Publisher:** Memory Lane Books (Moonbeam Manuscripts LLC)
-**Trim:** 8.5 × 11 in, black & white interior, white paper, no bleed (interior). Cover: **glossy**, which makes the bright colors pop the way the bestselling bold-and-easy books do.
+**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **glossy**, which makes the bright colors pop the way the bestselling bold-and-easy books do.
 **Price:** $12.99 (Amazon.com); royalty about $5.14 per copy at 138 pages
 
 ## Description

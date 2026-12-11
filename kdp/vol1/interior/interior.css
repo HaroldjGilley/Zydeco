@@ -5,12 +5,12 @@
 @font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
 @font-face { font-family: Slab; src: url(fonts/alfa-slab-one-latin-400-normal.woff2); }
 @font-face { font-family: Fredoka; font-weight: 700; src: url(fonts/fredoka-latin-700-normal.woff2); }
-/* KDP 8.5 x 11, no bleed, black ink. Margins 0.6 in everywhere (KDP minimum: 0.375 in inside, 0.25 in outside). */
-@page { size: 8.5in 11in; margin: 0; }
+/* KDP 8.5 x 11 WITH BLEED (page 8.625 x 11.25), black ink. Text keeps 0.6 in from the trim; coloring art runs off the edges. */
+@page { size: 8.625in 11.25in; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Atkinson, sans-serif; color: #111; }
 .num { font-family: Fraunces; font-weight: 700; }
-.page { width: 8.5in; height: 11in; padding: .6in; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+.page { width: 8.625in; height: 11.25in; padding: .725in; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
 .h1 { font-family: Fraunces; font-weight: 900; font-size: 34pt; line-height: 1.1; text-align: center; }
 .sub { text-align: center; font-size: 15pt; line-height: 1.4; margin-top: .12in; }
 .fill { border-bottom: .025in solid #111; height: .55in; }
@@ -48,7 +48,7 @@ body { font-family: Atkinson, sans-serif; color: #111; }
 .dots i { width: 1.45in; height: 1.45in; border: .04in solid #111; border-radius: 50%; }
 
 /* lettering pages */
-.letter { justify-content: center; }
+.letter { justify-content: center; padding: .45in .5in; }
 .lsvg { width: 100%; height: 100%; }
 .lsvg .lw { font-family: Fredoka; font-weight: 700; font-size: 150px; text-anchor: middle; fill: #fff; stroke: #111; stroke-width: 13px; stroke-linejoin: round; paint-order: stroke; letter-spacing: 4px; }
 .lsvg .deco * { fill: #fff; stroke: #111; stroke-width: 6px; stroke-linejoin: round; stroke-linecap: round; }
@@ -75,6 +75,5 @@ body { font-family: Atkinson, sans-serif; color: #111; }
 .talk li::before { content: ""; position: absolute; left: .02in; top: .1in; width: .13in; height: .13in; background: #111; border-radius: 50%; }
 
 /* coloring pages: one big drawing, nothing else on the page */
-.color { justify-content: center; align-items: center; }
-.color .art { width: 7.3in; border: .07in solid #111; border-radius: .3in; overflow: hidden; }
-.color .art img { display: block; width: 100%; }
+.color { padding: 0; }
+.color img { display: block; width: 8.625in; height: 11.25in; }

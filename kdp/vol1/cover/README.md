@@ -34,3 +34,18 @@ Modeled on the layout of top-selling large-print coloring books, built with our 
   - the barcode box.
 - **Images.** `halfcolor.py` builds the half-colored images. It loads the line art and the hand-colored version, colors only the regions whose center falls left of a tilted line, and upscales 2.4× with crisp line edges. Every image is ≥300 ppi.
 - **v3** is kept as `cover-v3.html`.
+
+## v5 (current)
+
+- **Front.** A row of three fully colored scenes (soda jerk, horse, bakery truck) sits above a bold teal title band. Colors are about 40% more saturated than before.
+  - The band has a bigger title, a mustard VOLUME 1 pill, the red COLORING BOOK ribbon, and "for Seniors · Dementia-Friendly".
+  - Below the band is the Filling Station: half colored, split at the gap between TOURIST and WELCOME, with a pencil, the real 1938 snapshot and a larger red tab.
+- **Back.** A tagline runs under the title band. Then:
+  - three larger steps that use real pages from the new interior;
+  - two crossed pencils;
+  - the one-sided callout;
+  - a colored horse medallion;
+  - the speech bubble;
+  - the barcode box.
+- **Build.** `mk5.py` makes the images. In `cover.src.html`, `{PENCIL}` is replaced with the pencil SVG defs (the same defs as `cover-v3`/v4).
+- **Size.** 138 pages, spine 0.3108 in, full cover 17.5608 x 11.25 in (MediaBox 1264.38 x 810 pt).
