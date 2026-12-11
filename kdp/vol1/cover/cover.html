@@ -1,0 +1,113 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 600; font-style: italic; src: url(fonts/fraunces-latin-600-italic.woff2); }
+@font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
+/* KDP full wrap, 8.5 x 11 trim, 128 pages on white paper: spine 0.2883 in, bleed 0.125 in */
+@page { size: 17.5383in 11.25in; margin: 0; }
+:root { --teal: #1c4f5a; --teal2: #153f48; --cream: #f6eedb; --paper: #fbf6ea; --mustard: #e8b54a; --red: #b9473b; --ink: #1d2a2e; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 17.5383in; height: 11.25in; }
+body { position: relative; background: var(--paper); font-family: Atkinson, sans-serif; color: var(--ink); overflow: hidden; }
+.abs { position: absolute; }
+/* panels */
+#back { left: 0; top: 0; width: 8.625in; height: 11.25in; background: var(--paper); }
+#spine { left: 8.625in; top: 0; width: 0.2883in; height: 11.25in; background: var(--teal2); }
+#front { left: 8.9133in; top: 0; width: 8.625in; height: 11.25in; background: var(--paper); overflow: hidden; }
+/* subtle paper grain */
+.grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(120, 90, 40, .05) 1px, transparent 1.2px); background-size: .06in .06in; }
+
+/* ---------- FRONT ---------- */
+.band { position: absolute; left: 0; right: 0; top: 0; height: 3.75in; background: var(--teal); }
+.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.09in; height: .09in; background: var(--mustard); }
+.kicker { position: absolute; left: .5in; right: .5in; top: .52in; text-align: center; color: var(--mustard); font-weight: 700; font-size: 17pt; letter-spacing: .14em; }
+.title { position: absolute; left: .1in; right: .1in; top: 1.0in; text-align: center; color: var(--cream); font-family: Fraunces; font-weight: 900; font-size: 58pt; line-height: 1; white-space: nowrap; letter-spacing: -.01em; }
+.series { position: absolute; left: .5in; right: .5in; top: 2.12in; text-align: center; color: var(--cream); font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 36pt; }
+.sub { position: absolute; left: .5in; right: .5in; top: 3.05in; text-align: center; color: #cfe2e3; font-weight: 700; font-size: 15pt; letter-spacing: .04em; }
+.seal { position: absolute; right: .32in; top: 3.45in; width: 1.2in; height: 1.2in; border-radius: 50%; background: var(--mustard); border: .05in solid var(--paper); box-shadow: 0 .03in .08in rgba(0,0,0,.25); text-align: center; color: var(--teal2); transform: rotate(8deg); z-index: 5; }
+.seal b { display: block; font-family: Fraunces; font-weight: 900; font-size: 14pt; letter-spacing: .08em; margin-top: .22in; }
+.seal i { display: block; font-family: Fraunces; font-style: normal; font-weight: 900; font-size: 40pt; line-height: .9; }
+.card { position: absolute; background: #fff; padding: .13in .13in .13in; box-shadow: 0 .04in .14in rgba(30, 30, 20, .28); }
+.card img { display: block; width: 100%; }
+.card .lab { font-weight: 700; font-size: 13.5pt; text-align: center; margin-top: .09in; color: var(--teal2); }
+#hp { left: .42in; top: 4.6in; width: 4.05in; transform: rotate(-3.5deg); }
+#hp img { filter: sepia(.28) contrast(1.04); }
+#hd { left: 4.33in; top: 4.25in; width: 3.75in; transform: rotate(2.5deg); }
+.arrow { position: absolute; left: 3.0in; top: 7.95in; width: 1.25in; }
+.arrow span { position: absolute; left: -.62in; top: .02in; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 19pt; color: var(--red); white-space: nowrap; }
+.strip { position: absolute; left: .42in; right: .42in; top: 9.0in; display: flex; justify-content: space-between; align-items: center; }
+.strip img { width: 1.3in; height: 1.0in; object-fit: cover; border: .06in solid #fff; box-shadow: 0 .03in .08in rgba(0,0,0,.25); filter: sepia(.28); }
+.strip .more { font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 15pt; color: var(--teal2); width: 1.2in; text-align: center; line-height: 1.1; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 1.0in; background: var(--teal); color: var(--cream); font-weight: 700; font-size: 14pt; letter-spacing: .05em; display: flex; align-items: center; justify-content: center; padding-bottom: .1in; gap: .2in; }
+.foot i { font-style: normal; color: var(--mustard); }
+
+/* ---------- SPINE ---------- */
+.spinetext { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); white-space: nowrap; color: var(--cream); font-weight: 700; font-size: 10pt; letter-spacing: .16em; }
+.spinetext em { font-style: normal; color: var(--mustard); }
+
+/* ---------- BACK ---------- */
+.bband { position: absolute; left: 0; right: 0; top: 0; height: .5in; background: var(--teal); }
+.bband::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.07in; height: .07in; background: var(--mustard); }
+.bh { position: absolute; left: .7in; right: .55in; top: .9in; font-family: Fraunces; font-weight: 900; font-size: 34pt; color: var(--teal); line-height: 1.05; }
+.blurb { position: absolute; left: .7in; right: .6in; top: 1.62in; font-size: 14.5pt; line-height: 1.42; }
+.grid { position: absolute; left: .7in; right: .6in; top: 3.25in; display: grid; grid-template-columns: repeat(3, 1fr); gap: .17in .2in; }
+.pair { background: #fff; padding: .07in; box-shadow: 0 .02in .07in rgba(0,0,0,.2); display: flex; gap: .05in; }
+.pair img { width: 50%; height: 1.28in; object-fit: cover; }
+.pair img + img { object-fit: contain; background: #fff; }
+.pairs-cap { position: absolute; left: .7in; right: .6in; top: 6.5in; text-align: center; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 14pt; color: var(--teal2); }
+.checks { position: absolute; left: .7in; right: .6in; top: 7.1in; list-style: none; }
+.checks li { position: relative; padding-left: .42in; font-size: 13.5pt; font-weight: 700; line-height: 1.25; margin-bottom: .13in; }
+.checks li::before { content: ""; position: absolute; left: 0; top: -.02in; width: .28in; height: .28in; border-radius: 50%; background: var(--teal); }
+.checks li::after { content: ""; position: absolute; left: .1in; top: .03in; width: .07in; height: .13in; border: solid var(--cream); border-width: 0 .028in .028in 0; transform: rotate(45deg); }
+.perfect { position: absolute; left: .7in; width: 4.8in; top: 9.05in; font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 14pt; line-height: 1.35; color: var(--teal2); }
+.pub { position: absolute; left: .7in; top: 10.55in; font-family: Fraunces; font-weight: 700; font-size: 13pt; color: var(--teal); }
+.barcode { position: absolute; right: .55in; bottom: .5in; width: 2.1in; height: 1.3in; background: #fff; } /* KDP prints the barcode here */
+.num { font-family: Fraunces; font-weight: 700; }
+.sub .num { font-weight: 900; }
+</style></head>
+<body>
+<div id="back" class="abs"><div class="grain"></div>
+  <div class="bband"></div>
+  <div class="bh">Step back to Main Street.</div>
+  <p class="blurb">Thirty real photographs of small-town America from the <span class="num">1930</span>s and <span class="num">1940</span>s: the general store, the soda fountain, the barber shop, the county fair and the one-room schoolroom. Each photo sits right beside a coloring page drawn from it, so the picture and the page tell the same story.</p>
+  <div class="grid">
+    <div class="pair"><img src="img/bp-04-274.jpg"><img src="img/bd-04-274.jpg"></div>
+    <div class="pair"><img src="img/bp-09-379.jpg"><img src="img/bd-09-379.jpg"></div>
+    <div class="pair"><img src="img/bp-18-334.jpg"><img src="img/bd-18-334.jpg"></div>
+    <div class="pair"><img src="img/bp-12-128.jpg"><img src="img/bd-12-128.jpg"></div>
+    <div class="pair"><img src="img/bp-26-246.jpg"><img src="img/bd-26-246.jpg"></div>
+    <div class="pair"><img src="img/bp-30-568.jpg"><img src="img/bd-30-568.jpg"></div>
+  </div>
+  <div class="pairs-cap">Every vintage photo has its own page to color</div>
+  <ul class="checks">
+    <li>Big, bold outlines and large spaces: easy to see, easy to color</li>
+    <li>Three gentle conversation starters on every photo page</li>
+    <li>One-sided coloring pages, so markers won't bleed through</li>
+    <li>Large print throughout, with a short guide for family and caregivers</li>
+  </ul>
+  <p class="perfect">A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.</p>
+  <div class="pub">Memory Lane Books</div>
+  <div class="barcode"></div>
+</div>
+
+<div id="spine" class="abs"><div class="spinetext">MEMORIES OF HOME&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;VOL. <span class="num">1</span></div></div>
+
+<div id="front" class="abs"><div class="grain"></div>
+  <div class="band"></div>
+  <div class="kicker">A LARGE-PRINT COLORING BOOK FOR SENIORS</div>
+  <div class="title">Memories of Home</div>
+  <div class="series">Main Street &amp; Hometown</div>
+  <div class="sub">DEMENTIA-FRIENDLY &nbsp;·&nbsp; <span class="num">30</span> REAL PHOTOS FROM THE <span class="num">1930</span>s &amp; ’<span class="num">40</span>s</div>
+  <div class="seal"><b>VOL.</b><i>1</i></div>
+  <div id="hp" class="card"><img src="img/hero-photo.jpg"><div class="lab">The real photo, <span class="num">1938</span></div></div>
+  <div id="hd" class="card"><img src="img/hero-draw.jpg"><div class="lab">Your page to color</div></div>
+  <svg class="arrow" viewBox="0 0 130 60"><path d="M6 44 C 40 6, 80 4, 116 26" fill="none" stroke="#b9473b" stroke-width="5" stroke-linecap="round"/><path d="M100 14 L 118 27 L 98 36" fill="none" stroke="#b9473b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="strip">
+    <img src="img/th-01-012.jpg"><img src="img/th-08-041.jpg"><img src="img/th-21-361.jpg"><img src="img/th-27-520.jpg"><div class="more">and 26 more scenes inside</div>
+  </div>
+  <div class="foot">BIG, BOLD PAGES <i>•</i> CONVERSATION STARTERS <i>•</i> MARKER-SAFE</div>
+</div>
+</body></html>
