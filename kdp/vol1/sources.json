@@ -1,0 +1,392 @@
+{
+ "5": {
+  "q": "general store",
+  "id": "http://www.loc.gov/item/2017779283/",
+  "title": "General store. Lamoille, Iowa",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19100/8b19107_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19100/8b19107_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19100/8b19107r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19100/8b19107v.jpg"
+  ],
+  "photographer": "rothstein, arthur"
+ },
+ "12": {
+  "q": "general store",
+  "id": "http://www.loc.gov/item/2017761693/",
+  "title": "General store. Lowell, Vermont",
+  "date": "1936-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b26000/8b26500/8b26562_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b26000/8b26500/8b26562_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b26000/8b26500/8b26562r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b26000/8b26500/8b26562v.jpg"
+  ],
+  "photographer": "mydans, carl"
+ },
+ "27": {
+  "q": "general store",
+  "id": "http://www.loc.gov/item/2017779206/",
+  "title": "Grinding coffee. General store, Lamoille, Iowa",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19000/8b19032_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19000/8b19032_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19000/8b19032r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19000/8b19032v.jpg"
+  ],
+  "photographer": "rothstein, arthur"
+ },
+ "41": {
+  "q": "soda fountain",
+  "id": "http://www.loc.gov/item/2017741242/",
+  "title": "Woman sitting at soda fountain, Taylor, Texas",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27400/8a27455_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27400/8a27455_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27400/8a27455r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27400/8a27455v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "49": {
+  "q": "barber shop",
+  "id": "http://www.loc.gov/item/2017780571/",
+  "title": "Barber shop. Winton, Minnesota",
+  "date": "1937-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36800/8b36873_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36800/8b36873_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36800/8b36873r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36800/8b36873v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "62": {
+  "q": "barber shop",
+  "id": "http://www.loc.gov/item/2017783095/",
+  "title": "Scene in barber shop. San Augustine, Texas",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b38000/8b38100/8b38104_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b38000/8b38100/8b38104_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b38000/8b38100/8b38104r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b38000/8b38100/8b38104v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "91": {
+  "q": "drugstore",
+  "id": "http://www.loc.gov/item/2017820335/",
+  "title": "Drugstore in Haymarket, Virginia",
+  "date": "1941-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8c25000/8c25700/8c25707_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c25000/8c25700/8c25707_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c25000/8c25700/8c25707r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c25000/8c25700/8c25707v.jpg"
+  ],
+  "photographer": "collier, john"
+ },
+ "109": {
+  "q": "drugstore",
+  "id": "http://www.loc.gov/item/2017762516/",
+  "title": "Boys in front of drugstore. Dover, Delaware",
+  "date": "1938-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/cph/3c10000/3c16000/3c16700/3c16752_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/cph/3c10000/3c16000/3c16700/3c16752_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/cph/3c10000/3c16000/3c16700/3c16752r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/cph/3c10000/3c16000/3c16700/3c16752v.jpg"
+  ],
+  "photographer": "vachon, john"
+ },
+ "128": {
+  "q": "post office",
+  "id": "http://www.loc.gov/item/2017805248/",
+  "title": "Post office. Botto, Kentucky",
+  "date": "1940-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8c13000/8c13600/8c13688_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c13000/8c13600/8c13688_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c13000/8c13600/8c13688r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c13000/8c13600/8c13688v.jpg"
+  ],
+  "photographer": "wolcott, marion post"
+ },
+ "171": {
+  "q": "filling station",
+  "id": "http://www.loc.gov/item/2017731873/",
+  "title": "Filling station, Plain City, Ohio",
+  "date": "1938-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18100/8a18114_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18100/8a18114_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18100/8a18114r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18100/8a18114v.jpg"
+  ],
+  "photographer": "shahn, ben"
+ },
+ "183": {
+  "q": "filling station",
+  "id": "http://www.loc.gov/item/2017741104/",
+  "title": "Filling station operator talking to traveler near Northampton, Massachusetts",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27300/8a27316_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27300/8a27316_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27300/8a27316r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a27000/8a27300/8a27316v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "207": {
+  "q": "diner",
+  "id": "http://www.loc.gov/item/2017865028/",
+  "title": "Southington, Connecticut. Monty's Diner",
+  "date": "1942-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8d34000/8d34800/8d34860_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8d34000/8d34800/8d34860_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8d34000/8d34800/8d34860r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8d34000/8d34800/8d34860v.jpg"
+  ],
+  "photographer": "jacobs, fenno"
+ },
+ "210": {
+  "q": "diner",
+  "id": "http://www.loc.gov/item/2017779666/",
+  "title": "Truck driver in diner. Clinton, Indiana",
+  "date": "1940-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19400/8b19476_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19400/8b19476_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19400/8b19476r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19400/8b19476v.jpg"
+  ],
+  "photographer": "rothstein, arthur"
+ },
+ "243": {
+  "q": "county fair",
+  "id": "http://www.loc.gov/item/2017817866/",
+  "title": "Horse. Imperial County Fair, California",
+  "date": "1942-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8c24000/8c24300/8c24364_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c24000/8c24300/8c24364_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c24000/8c24300/8c24364r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c24000/8c24300/8c24364v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "246": {
+  "q": "county fair",
+  "id": "http://www.loc.gov/item/2017784190/",
+  "title": "County agent at 4-H fair. Sublette, Kansas",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b22000/8b22700/8b22755_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b22000/8b22700/8b22755_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b22000/8b22700/8b22755r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b22000/8b22700/8b22755v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "248": {
+  "q": "county fair",
+  "id": "http://www.loc.gov/item/2017732831/",
+  "title": "Entrance to Champaign County Fair, Ohio",
+  "date": "1938-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a19000/8a19000/8a19080_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a19000/8a19000/8a19080_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a19000/8a19000/8a19080r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a19000/8a19000/8a19080v.jpg"
+  ],
+  "photographer": "shahn, ben"
+ },
+ "274": {
+  "q": "hardware store",
+  "id": "http://www.loc.gov/item/2017732069/",
+  "title": "Hardware store, Marion, Ohio",
+  "date": "1938-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18300/8a18312_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18300/8a18312_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18300/8a18312r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a18000/8a18300/8a18312v.jpg"
+  ],
+  "photographer": "shahn, ben"
+ },
+ "293": {
+  "q": "hardware store",
+  "id": "http://www.loc.gov/item/2017852510/",
+  "title": "San Augustine, Texas. Buying a saw in the hardware store",
+  "date": "1943-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8d17000/8d17500/8d17579_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8d17000/8d17500/8d17579_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8d17000/8d17500/8d17579r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8d17000/8d17500/8d17579v.jpg"
+  ],
+  "photographer": "vachon, john"
+ },
+ "321": {
+  "q": "bakery",
+  "id": "http://www.loc.gov/item/2017785058/",
+  "title": "Making rolls at bakery. San Angelo, Texas",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23500/8b23587_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23500/8b23587_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23500/8b23587r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23500/8b23587v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "334": {
+  "q": "bakery",
+  "id": "http://www.loc.gov/item/2017784939/",
+  "title": "Loading bakery truck in early morning. San Angelo, Texas",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23400/8b23471_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23400/8b23471_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23400/8b23471r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23400/8b23471v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "353": {
+  "q": "ice cream",
+  "id": "http://www.loc.gov/item/2017735877/",
+  "title": "Ice cream social, Blackduck, Minnesota",
+  "date": "1937-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a22000/8a22100/8a22143_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a22000/8a22100/8a22143_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a22000/8a22100/8a22143r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a22000/8a22100/8a22143v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "361": {
+  "q": "ice cream",
+  "id": "http://www.loc.gov/item/2017769653/",
+  "title": "Farm boys eating ice-cream cones. Washington, Indiana",
+  "date": "1941-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8c36000/8c36900/8c36908_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c36000/8c36900/8c36908_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c36000/8c36900/8c36908r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8c36000/8c36900/8c36908v.jpg"
+  ],
+  "photographer": "vachon, john"
+ },
+ "376": {
+  "q": "ice cream",
+  "id": "http://www.loc.gov/item/2017743975/",
+  "title": "Little boy enjoys his ice cream, Fourth of July, Vale, Oregon",
+  "date": "1941-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a30000/8a30200/8a30265_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a30000/8a30200/8a30265_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a30000/8a30200/8a30265r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a30000/8a30200/8a30265v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "379": {
+  "q": "ice cream",
+  "id": "http://www.loc.gov/item/2017782278/",
+  "title": "Soda jerker flipping ice cream into malted milk shakes. Corpus Christi, Texas",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b37000/8b37300/8b37302_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b37000/8b37300/8b37302_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b37000/8b37300/8b37302r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b37000/8b37300/8b37302v.jpg"
+  ],
+  "photographer": "lee, russell"
+ },
+ "448": {
+  "q": "church supper",
+  "id": "http://www.loc.gov/item/2017756630/",
+  "title": "Parishoners peeling potatoes for a benefit picnic supper on the grounds of St. Thomas' Church. Near Bardstown, Kentucky",
+  "date": "1940-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a42000/8a42900/8a42933_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a42000/8a42900/8a42933_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a42000/8a42900/8a42933r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a42000/8a42900/8a42933v.jpg"
+  ],
+  "photographer": "wolcott, marion post"
+ },
+ "491": {
+  "q": "grocery store",
+  "id": "http://www.loc.gov/item/2017753840/",
+  "title": "Shopping at grocery store, Lakeland, Florida",
+  "date": "1939-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a40000/8a40100/8a40130_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a40000/8a40100/8a40130_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a40000/8a40100/8a40130r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a40000/8a40100/8a40130v.jpg"
+  ],
+  "photographer": "wolcott, marion post"
+ },
+ "520": {
+  "q": "railroad station",
+  "id": "http://www.loc.gov/item/2017776101/",
+  "title": "Railroad station. Randolph, Vermont",
+  "date": "1937-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36100/8b36164_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36100/8b36164_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36100/8b36164r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b36000/8b36100/8b36164v.jpg"
+  ],
+  "photographer": "rothstein, arthur"
+ },
+ "532": {
+  "q": "railroad station",
+  "id": "http://www.loc.gov/item/2017776093/",
+  "title": "Railroad station agent. Randolph, Vermont",
+  "date": "1937-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b16000/8b16700/8b16710_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b16000/8b16700/8b16710_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b16000/8b16700/8b16710r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b16000/8b16700/8b16710v.jpg"
+  ],
+  "photographer": "rothstein, arthur"
+ },
+ "566": {
+  "q": "school children",
+  "id": "http://www.loc.gov/item/2017717289/",
+  "title": "Children saluting flag. Irwinville School, Georgia",
+  "date": "1938-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a03000/8a03400/8a03475_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a03000/8a03400/8a03475_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a03000/8a03400/8a03475r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8a03000/8a03400/8a03475v.jpg"
+  ],
+  "photographer": "vachon, john"
+ },
+ "568": {
+  "q": "school children",
+  "id": "http://www.loc.gov/item/2017780783/",
+  "title": "Children in rural school. Williams County, North Dakota",
+  "date": "1937-01-01",
+  "thumb": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b20000/8b20000/8b20028_150px.jpg",
+  "imgs": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b20000/8b20000/8b20028_150px.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b20000/8b20000/8b20028r.jpg",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b20000/8b20000/8b20028v.jpg"
+  ],
+  "photographer": "lee, russell"
+ }
+}

@@ -1,0 +1,45 @@
+# Amazon KDP listing — Memories of Home, Volume 1
+
+**Title:** Memories of Home
+**Subtitle:** Main Street & Hometown: A Large-Print Coloring Book of Real Vintage Photos for Seniors and Adults with Dementia or Alzheimer's
+**Series:** Memories of Home (Volume 1)
+**Author / Publisher:** Memory Lane Books (Moonbeam Manuscripts LLC)
+**Trim:** 8.5 × 11 in, black & white interior, white paper, matte cover, no bleed
+**Price:** $12.99 (Amazon.com); royalty about $5.25 per copy at ~126 pages
+
+## Description
+
+Step back to Main Street.
+
+*Memories of Home: Main Street & Hometown* brings together 30 real photographs of small-town America from the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair, the railroad station and the one-room schoolroom. Each photo sits right beside a coloring page drawn from it.
+
+**Made for seniors and people living with memory loss:**
+- Big, bold outlines and large spaces, easy to see and easy to color
+- Real vintage photos, not cartoons, so every page feels familiar and respectful
+- Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
+- Printed on one side only, so markers won't bleed through to the next picture
+- A short guide for families and caregivers, a color test page, and a page to write down favorite memories
+
+A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.
+
+*Photographs: Library of Congress, FSA/OWI Collection (no known restrictions). Coloring pages created with the help of AI from these photographs.*
+
+## 7 keyword boxes
+1. dementia activities for seniors
+2. large print coloring book for seniors
+3. alzheimers activities for elderly
+4. reminiscence activities memory care
+5. vintage photos nostalgia gifts for elderly
+6. easy coloring book for adults with dementia
+7. 1940s small town america coloring book
+
+## Categories (choose 3 in KDP)
+- Self-Help > Aging
+- Crafts, Hobbies & Home > Coloring Books for Grown-Ups > General
+- Health, Fitness & Dieting > Diseases & Physical Ailments > Alzheimer's Disease
+
+## KDP questions
+- **AI-generated content: YES.** Images: "Coloring pages generated with AI tools from public-domain photographs; edited." Text: no (written by the author).
+- **Public domain content:** The photographs are public domain. The book is differentiated by original coloring illustrations, original conversation prompts and caregiver guide. Say so if KDP asks.
+- Low-content book: **No** (it has prompts and a guide). Large print: **Yes**.
+- Adult content: No.

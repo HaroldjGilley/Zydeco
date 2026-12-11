@@ -1,0 +1,315 @@
+{
+ "orderId": "KDP-V1",
+ "title": "Memories of Home",
+ "subtitle": "Volume 1: Main Street & Hometown",
+ "forName": "",
+ "fromName": "",
+ "lang": "en",
+ "theme": "teal",
+ "layout": "markersafe",
+ "trim": "8.5x11",
+ "stage": "middle",
+ "coverPhoto": "01-012.jpg",
+ "brand": "Memory Lane Books",
+ "extraBackPages": 4,
+ "extras": {
+  "family": false
+ },
+ "blurb": "Step back to Main Street. Thirty real photographs from small towns across America in the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair and the schoolroom. Each photo sits beside a coloring page drawn from it, with big, bold outlines and large spaces. Gentle conversation starters on every photo page help family and caregivers share stories, not quiz memories. Printed on one side only, so markers won't bleed through.",
+ "text": {
+  "badge": [
+   "REAL",
+   "VINTAGE",
+   "PHOTOS"
+  ],
+  "tagline": "LARGE PRINT  \u00b7  BIG, BOLD PAGES  \u00b7  REAL VINTAGE PHOTOS",
+  "points": [
+   "Big, bold outlines and large spaces, easy to see and color",
+   "30 real 1930s\u201340s photos, each beside its coloring page",
+   "Gentle conversation starters on every photo page",
+   "One-sided pages, so markers won't bleed through"
+  ],
+  "tips": [
+   "Sit side by side in good light. Fifteen or twenty minutes is plenty.",
+   "Start with the photo page. Read the title aloud and look at the picture together.",
+   "Share a memory of your own instead of asking them to remember one. Invite, don't quiz.",
+   "There are no wrong colors and no need to stay inside the lines.",
+   "Chunky colored pencils and crayons are easiest to hold. Markers are fine too: every coloring page has a blank back.",
+   "If they tire or lose interest, stop. The book will be here another day.",
+   "Write the date and who colored together on each finished page. It becomes a keepsake."
+  ]
+ },
+ "captions": {
+  "01-012.jpg": {
+   "name": "The General Store",
+   "relation": "Lowell, Vermont \u00b7 1936",
+   "prompts": [
+    "A horse and buggy waits out front. Who did the shopping in your family?",
+    "General stores sold everything from flour to boots. What would you buy first?",
+    "Was there a store where everyone knew your name?"
+   ]
+  },
+  "02-005.jpg": {
+   "name": "Corner Store",
+   "relation": "Lamoille, Iowa \u00b7 1939",
+   "prompts": [
+    "Look at that old car parked by the steps.",
+    "Did you ever sit on a store porch and watch the town go by?",
+    "What was the name of the little store near your home?"
+   ]
+  },
+  "03-027.jpg": {
+   "name": "Grinding the Coffee",
+   "relation": "Lamoille, Iowa \u00b7 1939",
+   "prompts": [
+    "Fresh coffee was ground right in the store. Can you almost smell it?",
+    "How did your family take their coffee?",
+    "Who made the first pot of the morning at your house?"
+   ]
+  },
+  "04-274.jpg": {
+   "name": "The Hardware Store",
+   "relation": "Marion, Ohio \u00b7 1938",
+   "prompts": [
+    "Buckets, rakes and washtubs out on the sidewalk.",
+    "Did someone in your family love to fix things?",
+    "What tool do you remember hanging in the garage or shed?"
+   ]
+  },
+  "05-293.jpg": {
+   "name": "Buying a Saw",
+   "relation": "San Augustine, Texas \u00b7 1943",
+   "prompts": [
+    "A good saw was a tool you kept for life.",
+    "Did you ever build something with your own hands?",
+    "Who taught you to use a hammer or a needle and thread?"
+   ]
+  },
+  "06-091.jpg": {
+   "name": "The Drugstore",
+   "relation": "Haymarket, Virginia \u00b7 1941",
+   "prompts": [
+    "Shelves of tonics, candy and cold cream.",
+    "The druggist knew every family in town.",
+    "What did you like to buy at the drugstore?"
+   ]
+  },
+  "07-109.jpg": {
+   "name": "Waiting Outside",
+   "relation": "Dover, Delaware \u00b7 1938",
+   "prompts": [
+    "Two boys in caps and overalls, waiting outside the drugstore.",
+    "What did children do for fun on a summer afternoon?",
+    "Did you have a best friend to wander town with?"
+   ]
+  },
+  "08-041.jpg": {
+   "name": "At the Soda Fountain",
+   "relation": "Taylor, Texas \u00b7 1939",
+   "prompts": [
+    "A spin on a stool at the counter was a real treat.",
+    "Malted, float, or sundae? What was your order?",
+    "Who did you go to the soda fountain with?"
+   ]
+  },
+  "09-379.jpg": {
+   "name": "The Soda Jerk",
+   "relation": "Corpus Christi, Texas \u00b7 1939",
+   "prompts": [
+    "He is making malted milk shakes with a flip of the scoop.",
+    "Chocolate, vanilla or strawberry?",
+    "Did you ever work behind a counter?"
+   ]
+  },
+  "10-049.jpg": {
+   "name": "The Barber Shop",
+   "relation": "Winton, Minnesota \u00b7 1937",
+   "prompts": [
+    "A small white barber shop on a quiet street.",
+    "Saturday was haircut day in many towns.",
+    "Did your father or grandfather have a favorite barber?"
+   ]
+  },
+  "11-062.jpg": {
+   "name": "A Shave and a Haircut",
+   "relation": "San Augustine, Texas \u00b7 1939",
+   "prompts": [
+    "Men waited their turn and caught up on the news.",
+    "The barber shop was a place to talk about everything.",
+    "What hairstyles were popular when you were young?"
+   ]
+  },
+  "12-128.jpg": {
+   "name": "The Post Office",
+   "relation": "Botto, Kentucky \u00b7 1940",
+   "prompts": [
+    "A tiny post office in the hills.",
+    "Letters and packages brought news from far away.",
+    "Who did you love getting letters from?"
+   ]
+  },
+  "13-171.jpg": {
+   "name": "The Filling Station",
+   "relation": "Plain City, Ohio \u00b7 1938",
+   "prompts": [
+    "\u201cTourist Welcome\u201d painted big across the front.",
+    "An attendant would fill your tank and wash your windshield.",
+    "Do you remember your first car?"
+   ]
+  },
+  "14-183.jpg": {
+   "name": "Stopping for Directions",
+   "relation": "Near Northampton, Massachusetts \u00b7 1939",
+   "prompts": [
+    "A traveler checks his map at the gas pump.",
+    "Did your family take car trips?",
+    "Where was the farthest you ever drove?"
+   ]
+  },
+  "15-207.jpg": {
+   "name": "Monty's Diner",
+   "relation": "Southington, Connecticut \u00b7 1942",
+   "prompts": [
+    "A neighborhood diner, open early for the working folks.",
+    "What did you like to order at a diner?",
+    "Pancakes or eggs and toast?"
+   ]
+  },
+  "16-210.jpg": {
+   "name": "Coffee at the Counter",
+   "relation": "Clinton, Indiana \u00b7 1940",
+   "prompts": [
+    "A truck driver takes a break at the diner counter.",
+    "Pie was usually waiting under a glass dome.",
+    "What was your favorite kind of pie?"
+   ]
+  },
+  "17-321.jpg": {
+   "name": "Making Rolls",
+   "relation": "San Angelo, Texas \u00b7 1939",
+   "prompts": [
+    "Bakers shape the rolls by hand before dawn.",
+    "Did someone in your home bake bread?",
+    "What smell reminds you of a warm kitchen?"
+   ]
+  },
+  "18-334.jpg": {
+   "name": "The Bakery Truck",
+   "relation": "San Angelo, Texas \u00b7 1939",
+   "prompts": [
+    "Fresh bread loaded up early for delivery.",
+    "Milk, bread and even ice used to come right to the door.",
+    "What was delivered to your house?"
+   ]
+  },
+  "19-491.jpg": {
+   "name": "Picking the Oranges",
+   "relation": "Lakeland, Florida \u00b7 1939",
+   "prompts": [
+    "Baskets of fresh fruit out front of the grocery.",
+    "How did you pick a good melon or orange?",
+    "What fruit tastes like summer to you?"
+   ]
+  },
+  "20-353.jpg": {
+   "name": "The Ice Cream Social",
+   "relation": "Blackduck, Minnesota \u00b7 1937",
+   "prompts": [
+    "Tables set with flowers for an ice cream social.",
+    "Churches and clubs held socials to raise money.",
+    "What was your favorite flavor?"
+   ]
+  },
+  "21-361.jpg": {
+   "name": "Ice Cream Cones",
+   "relation": "Washington, Indiana \u00b7 1941",
+   "prompts": [
+    "Two farm boys enjoy a cone in town.",
+    "How much did an ice cream cone cost when you were young?",
+    "Did you ever make ice cream with a hand crank?"
+   ]
+  },
+  "22-376.jpg": {
+   "name": "Fourth of July",
+   "relation": "Vale, Oregon \u00b7 1941",
+   "prompts": [
+    "A little boy enjoys his ice cream on the Fourth.",
+    "Parades, picnics and fireworks!",
+    "How did your town celebrate the Fourth of July?"
+   ]
+  },
+  "23-448.jpg": {
+   "name": "The Church Picnic",
+   "relation": "Near Bardstown, Kentucky \u00b7 1940",
+   "prompts": [
+    "Neighbors peel potatoes together for a picnic supper.",
+    "Many hands made light work.",
+    "What dish did your family bring to potlucks?"
+   ]
+  },
+  "24-248.jpg": {
+   "name": "The County Fair",
+   "relation": "Champaign County, Ohio \u00b7 1938",
+   "prompts": [
+    "Cars roll in at the fair grounds gate.",
+    "Rides, livestock, pies and prizes.",
+    "What did you look forward to most at the fair?"
+   ]
+  },
+  "25-243.jpg": {
+   "name": "A Friendly Horse",
+   "relation": "Imperial County Fair, California \u00b7 1942",
+   "prompts": [
+    "A horse looks out of his stall at the fair.",
+    "Did you ever ride a horse or a pony?",
+    "Were there animals on your family's land?"
+   ]
+  },
+  "26-246.jpg": {
+   "name": "Showing the Pig",
+   "relation": "4-H Fair, Sublette, Kansas \u00b7 1939",
+   "prompts": [
+    "A young farmer shows his pig to the judges.",
+    "Were you ever in 4-H or a club like it?",
+    "Did you ever win a ribbon or a prize?"
+   ]
+  },
+  "27-520.jpg": {
+   "name": "The Railroad Station",
+   "relation": "Randolph, Vermont \u00b7 1937",
+   "prompts": [
+    "A fine old station beside the tracks.",
+    "Trains carried mail, travelers and soldiers.",
+    "Do you remember the sound of a train whistle?"
+   ]
+  },
+  "28-532.jpg": {
+   "name": "The Ticket Office",
+   "relation": "Randolph, Vermont \u00b7 1937",
+   "prompts": [
+    "The station agent sold tickets and sent telegrams.",
+    "Where would you buy a ticket to today?",
+    "Did you ever take a long train trip?"
+   ]
+  },
+  "29-566.jpg": {
+   "name": "Morning at School",
+   "relation": "Irwinville, Georgia \u00b7 1938",
+   "prompts": [
+    "Children gather outside to start the school day.",
+    "How did you get to school each morning?",
+    "Who was a teacher you never forgot?"
+   ]
+  },
+  "30-568.jpg": {
+   "name": "The Schoolroom",
+   "relation": "Williams County, North Dakota \u00b7 1937",
+   "prompts": [
+    "Wooden desks lined up in a country schoolroom.",
+    "Many schools had just one room for all grades.",
+    "What was your favorite subject?"
+   ]
+  }
+ },
+ "sharpen": false
+}
