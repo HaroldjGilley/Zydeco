@@ -61,3 +61,13 @@ The front now shows the horse-in-the-stall coloring page (scene 25), fully color
 - **Spine.** Navy, with gold and white text.
 - **Back.** A cream card on navy with a teal top bar. It has a question headline ("Do you remember Main Street?"), a short paragraph, two line-art samples, a bold feature line, a supporting line, the tagline "Look. Remember. Color. Share." and the barcode box.
 - **Build.** `cover.html` is standalone; render it with `render.js`, then set the MediaBox to 1264.38 x 810 pt.
+
+## v9 (current): "large-letter" vintage postcard
+A cover in the style of the linen "large-letter" postcards of the 1930s–50s, which readers who grew up then will recognize.
+- **Front.** The letters of HOME are each filled with a hand-tinted photo from the book: the general store (01), ice cream cones (21), the Pledge of Allegiance at school (29) and the soda fountain (08). "Memories of" is in script above, and the ribbon reads "Main Street & Hometown · 1930s–'40s". A red band at the top reads "LARGE PRINT COLORING BOOK / for Seniors & Adults with Alzheimer's". Below are a photo → coloring-page pair and the author's name.
+- **Back.** The message side of a postcard, with a "POST CARD" header, a stamp (the horse) with a postmark, a "Dear Friend" note, address lines, a checklist of what's inside, a photo → page pair, and the barcode box.
+- **Build.**
+  1. `python3 tint.py 01s 08 13 21 25 29` makes `tNN.jpg` from `int2/p2/NN.jpg` (an `s` suffix also tints the sky blue).
+  2. Put the fonts (Anton, Pacifico, Alfa Slab One, Fraunces, Atkinson) in `fonts/`.
+  3. Copy the line art `l13s.png` and `l21s.png` (900 px wide, from `d2/`).
+  4. Run `node render.js`, then set the MediaBox to 1264.38 x 810 pt.

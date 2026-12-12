@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 600; font-style: italic; src: url(fonts/fraunces-latin-600-italic.woff2); }
+@font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
+/* KDP full wrap, 8.5 x 11 trim, 138 pages on white paper: spine 0.3108 in, bleed 0.125 in */
+@page { size: 17.5608in 11.25in; margin: 0; }
+:root { --navy: #0e2638; --navy2: #163650; --gold: #efc04a; --cream: #f8f2e4; --teal: #1c5f6a; --ink: #1b2430; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 17.5608in; height: 11.25in; }
+body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink); overflow: hidden; background: var(--navy); }
+.abs { position: absolute; }
+.num { font-family: Fraunces; font-weight: 700; }
+#back { left: 0; top: 0; width: 8.625in; height: 11.25in; }
+#spine { left: 8.625in; top: 0; width: 0.3108in; height: 11.25in; }
+#front { left: 8.9358in; top: 0; width: 8.625in; height: 11.25in; }
+
+/* ---------- FRONT ---------- */
+.kick { position: absolute; left: 0; right: 0; top: .62in; display: flex; align-items: center; justify-content: center; gap: .25in; color: #fff; font-weight: 700; font-size: 21pt; letter-spacing: .32em; }
+.kick i { display: block; width: 1.1in; border-top: .025in solid var(--gold); }
+.big { position: absolute; left: 0; right: 0; top: 1.02in; text-align: center; font-family: Fraunces; font-weight: 900; font-size: 104pt; line-height: 1; color: var(--gold); letter-spacing: .02em; }
+.sub1 { position: absolute; left: 0; right: 0; top: 2.62in; text-align: center; color: #fff; font-weight: 700; font-size: 17pt; letter-spacing: .02em; }
+.sub2 { position: absolute; left: 0; right: 0; top: 2.98in; text-align: center; color: var(--gold); font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 15pt; }
+.hero { position: absolute; left: 1.28in; top: 3.55in; width: 6.07in; border: .05in solid var(--gold); padding: .07in; background: var(--navy2); }
+.hero img { display: block; width: 100%; }
+.author { position: absolute; left: 0; right: 0; top: 10.42in; text-align: center; color: #fff; font-weight: 700; font-size: 14pt; letter-spacing: .3em; }
+
+/* ---------- SPINE ---------- */
+.spinetext { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); white-space: nowrap; color: var(--gold); font-weight: 700; font-size: 10.5pt; letter-spacing: .18em; }
+.spinetext em { font-style: normal; color: #fff; }
+
+/* ---------- BACK ---------- */
+.card { position: absolute; left: .6in; top: .55in; right: .5in; bottom: .55in; background: var(--cream); border-top: .16in solid var(--teal); padding: .4in .5in; }
+.bk { font-weight: 700; font-size: 11.5pt; letter-spacing: .22em; color: var(--teal); }
+.bh { font-family: Fraunces; font-weight: 900; font-size: 40pt; line-height: 1.05; color: var(--navy); margin-top: .14in; }
+.rule { border-top: .02in solid var(--teal); margin: .2in 0; }
+.copy { font-size: 14pt; line-height: 1.42; }
+.samples { display: flex; gap: .3in; justify-content: center; margin-top: .26in; }
+.samples span { display: block; border: .03in solid var(--ink); padding: .05in; background: #fff; }
+.samples img { width: 2.85in; display: block; }
+.feat { font-family: Fraunces; font-weight: 700; font-size: 19pt; color: var(--navy); }
+.small { font-size: 12.5pt; line-height: 1.4; margin-top: .08in; max-width: 4.4in; }
+.tag { font-weight: 700; font-size: 14.5pt; color: var(--teal); margin-top: .16in; letter-spacing: .02em; }
+.barcode { position: absolute; right: .3in; bottom: .3in; width: 2.1in; height: 1.3in; background: #fff; } /* KDP prints the barcode here */
+</style></head>
+<body>
+<div id="back" class="abs"><div class="card">
+  <div class="bk">MEMORIES OF HOME · VOLUME <span class="num">1</span></div>
+  <div class="bh">Do you remember<br>Main Street?</div>
+  <div class="rule"></div>
+  <p class="copy">The general store. The soda fountain. The barber’s chair and the Saturday crowd at the county fair. Thirty real photographs of small-town America from the <span class="num">1930</span>s and ’<span class="num">40</span>s, each paired with a big, bold page to color.</p>
+  <div class="samples"><span><img src="l13.png"></span><span><img src="l09.png"></span></div>
+  <div class="rule" style="margin-top:.28in"></div>
+  <div class="feat"><span class="num">30</span> real photos. <span class="num">30</span> single-sided pages to color.</div>
+  <p class="small">Large-print conversation starters, a memory page after every picture, and a short guide for family and caregivers.</p>
+  <div class="tag">Look. Remember. Color. Share.</div>
+  <div class="barcode"></div>
+</div></div>
+
+<div id="spine" class="abs"><div class="spinetext">MEMORIES OF HOME&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;VOL. <span class="num">1</span>&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;<em>H. JOSEPH GILLEY</em></div></div>
+
+<div id="front" class="abs">
+  <div class="kick"><i></i>MEMORIES OF<i></i></div>
+  <div class="big">HOME</div>
+  <div class="sub1">A Large-Print, Dementia-Friendly Coloring Book</div>
+  <div class="sub2">Volume <span class="num">1</span> · Main Street &amp; Hometown, <span class="num">1930</span>s–’<span class="num">40</span>s</div>
+  <div class="hero"><img src="p25.jpg"></div>
+  <div class="author">H. JOSEPH GILLEY</div>
+</div>
+</body></html>

@@ -1,10 +1,10 @@
 # Amazon KDP listing — Memories of Home, Volume 1
 
 **Title:** Memories of Home Coloring Book
-**Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors & Adults with Dementia, with 30 Nostalgic Scenes from the 1930s & '40s
+**Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors & Adults with Alzheimer's, with 30 Nostalgic Scenes from the 1930s & '40s
 **Series:** Memories of Home (Volume 1)
-**Author / Publisher:** Memory Lane Books (Moonbeam Manuscripts LLC)
-**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **glossy**, which makes the bright colors pop the way the bestselling bold-and-easy books do.
+**Author:** H. Joseph Gilley · **Publisher:** Moonbeam Manuscripts LLC
+**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **matte**, which suits the vintage postcard look (glossy also works).
 **Price:** $12.99 (Amazon.com); royalty about $5.14 per copy at 138 pages
 
 ## Description
@@ -13,7 +13,7 @@ Step back to Main Street.
 
 *Memories of Home Coloring Book: Main Street & Hometown* brings together 30 real photographs of small-town America from the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair, the railroad station and the one-room schoolroom. Each photo sits right beside a coloring page drawn from it.
 
-**Made for seniors and people living with memory loss:**
+**Made for seniors and people living with Alzheimer's:**
 - Big, bold outlines and large spaces, easy to see and easy to color
 - Real vintage photos, not cartoons, so every page feels familiar and respectful
 - Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
@@ -30,7 +30,7 @@ A thoughtful gift for a parent or grandparent, and a ready-made activity for mem
 3. alzheimers activities for elderly
 4. reminiscence activities memory care
 5. vintage photos nostalgia gifts for elderly
-6. easy coloring book for adults with dementia
+6. easy coloring book for adults with alzheimers
 7. 1940s small town america coloring book
 
 ## Categories (choose 3 in KDP)
