@@ -93,3 +93,9 @@ body { font-family: Atkinson, sans-serif; color: #111; }
 .ed p { font-size: 15.5pt; line-height: 1.42; margin-top: .08in; }
 .copy.ed { justify-content: flex-start; }
 .copy.ed p { font-size: 13pt; }
+
+.title .s3 { font-weight: 700; font-size: 11.5pt; letter-spacing: .22em; margin-top: .14in; }
+.title .tart { margin-top: .35in; width: 3.9in; }
+.title .pub { display: flex; align-items: center; justify-content: center; gap: .1in; margin-top: .12in; }
+.title .pub .car { width: .5in; height: .21in; }
+.title .pub span { font-weight: 700; font-size: 10.5pt; letter-spacing: .2em; }

@@ -2,8 +2,8 @@
 
 **Title:** Memories of Home Coloring Book
 **Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors with Alzheimer's & Dementia, with 30 Nostalgic Scenes from the 1930s & '40s
-**Series:** Memories of Home (Volume 1)
-**Author:** H. Joseph Gilley · **Publisher:** Moonbeam Manuscripts LLC
+**Series:** Postcards from Yesterday (Volume 1)
+**Author:** H. Joseph Gilley · **Imprint (KDP "Publisher" field):** Sunday Drive Press, an imprint of Moonbeam Manuscripts LLC
 **Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **matte**, which suits the vintage postcard look (glossy also works).
 **Price:** $12.99 (Amazon.com); royalty about $5.14 per copy at 138 pages
 

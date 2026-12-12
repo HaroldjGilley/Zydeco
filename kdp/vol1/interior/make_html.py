@@ -19,11 +19,14 @@ page("title", """
   <div class="kick"><i></i>MEMORIES OF<i></i></div>
   <div class="big">HOME</div>
   <div class="s1">A Large-Print Coloring Book of Hometown Memories</div>
-  <div class="s2">Volume <span class="num">1</span> · Main Street &amp; Hometown, <span class="num">1930</span>s–’<span class="num">40</span>s</div>
+  <div class="s2">Main Street &amp; Hometown, <span class="num">1930</span>s–’<span class="num">40</span>s</div>
+  <div class="s3">POSTCARDS FROM YESTERDAY · VOLUME <span class="num">1</span></div>
   <div class="tart"><img src="d/25.png"></div>
-  <div class="t4">H. JOSEPH GILLEY</div>""")
+  <div class="t4">H. JOSEPH GILLEY</div>
+  <div class="pub"><svg class="car" viewBox="0 0 124 52"><path d="M6 40 C6 31 13 28 24 27 L36 25 C42 14 51 9 65 9 C80 9 88 16 94 25 L106 27 C115 28 119 33 119 40 Z" fill="#111"/><path d="M47 24 C51 16 57 13 64 13 L65 24 Z M70 24 L70 13 C78 13 85 17 89 24 Z" fill="#fff"/><circle cx="31" cy="40" r="10" fill="#111" stroke="#fff" stroke-width="3.5"/><circle cx="94" cy="40" r="10" fill="#111" stroke="#fff" stroke-width="3.5"/></svg><span>SUNDAY DRIVE PRESS</span></div>""")
 page("copy ed", f"""<div class="hd">Copyright</div>
   <p>Copyright © <span class="num">2026</span> H. Joseph Gilley<br>All rights reserved.</p>
+  <p><i>Memories of Home</i> is Volume <span class="num">1</span> of the <i>Postcards from Yesterday</i> series.<br>Published by Sunday Drive Press, an imprint of Moonbeam Manuscripts LLC.</p>
   <div class="sh">About the photographs</div>
   <p>The photographs in this book were made between <span class="num">1936</span> and <span class="num">1943</span> by the U.S. Farm Security Administration and Office of War Information. They are held by the Library of Congress, Prints &amp; Photographs Division, and are in the public domain. Full credits begin on page <span class="num">135</span>.</p>
   <div class="sh">About the coloring pages</div>
