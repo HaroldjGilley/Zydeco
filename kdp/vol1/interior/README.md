@@ -26,3 +26,12 @@ v3 build: `python3 fit.py` (writes the preview `crops.png`), upscale into `d2/`,
 Photo pages are full bleed as well. `pfit.py` crops each photo to the page shape and upscales it to 2588 x 3375 px (300 ppi) in `p2/NN.jpg`.
 - The title, place, year and conversation starters sit in one white box at the bottom of the photo.
 - `pov.json` holds the hand-tuned settings: the horizontal crop position for each photo (0–1, default 0.5), and `NNp: "t"` to move the text box to the top (used for 16 and 28).
+
+## v6 coloring pages: full page, with the photos' own words
+`fill.py` replaces `fit.py` and builds every coloring page edge to edge.
+1. **No white padding.** Each drawing is cropped straight to the page shape, so the art runs off all four edges.
+2. **Outdoor scenes get scenery.** Clouds and a sun go in the empty sky, and flowers go on empty ground, all as outlined shapes to color. Indoor scenes (`INDOOR`) are left as drawn.
+3. **Sign words from the photos.** `signs.json` lists each blank sign in a drawing (a seed point at 1408 × 1536 line-art scale) and the words the photo shows: HARDWARE, BARBER, MONTY'S DINER, 'M' SYSTEM BAKERY, CHAMPAIGN COUNTY FAIR GROUNDS. Drawing 13 already had TOURIST WELCOME.
+4. **Print size.** `hires()` writes `d2/NN.png` at 3103 × 4046 px.
+
+Run `python3 fill.py $(seq 1 30)` from a folder that holds `alfa.ttf` (Alfa Slab One), with `../cover4/line/` and `../int2/d2/` beside it.
