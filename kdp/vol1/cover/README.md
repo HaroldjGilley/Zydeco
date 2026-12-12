@@ -49,3 +49,6 @@ Modeled on the layout of top-selling large-print coloring books, built with our 
   - the barcode box.
 - **Build.** `mk5.py` makes the images. In `cover.src.html`, `{PENCIL}` is replaced with the pencil SVG defs (the same defs as `cover-v3`/v4).
 - **Size.** 138 pages, spine 0.3108 in, full cover 17.5608 x 11.25 in (MediaBox 1264.38 x 810 pt).
+
+## v6 (current): one large colored interior page
+The front is the Filling Station coloring page from the interior, fully colored and filling the whole front edge to edge. The sky is extended 301 px so the full "TOURIST WELCOME" sign fits. A teal title band sits over the sky at the top, and the red "Main Street & Hometown" tab sits in the bottom corner. The spine and back are unchanged from v5, which is kept as `cover-v5.src.html`.
