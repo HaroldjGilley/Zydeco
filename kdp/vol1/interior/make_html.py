@@ -18,7 +18,7 @@ def blank(): page("blank", "")
 page("title", """
   <div class="kick"><i></i>MEMORIES OF<i></i></div>
   <div class="big">HOME</div>
-  <div class="s1">A Large-Print, Alzheimer’s-Friendly Coloring Book</div>
+  <div class="s1">A Large-Print Coloring Book of Hometown Memories</div>
   <div class="s2">Volume <span class="num">1</span> · Main Street &amp; Hometown, <span class="num">1930</span>s–’<span class="num">40</span>s</div>
   <div class="tart"><img src="d/25.png"></div>
   <div class="t4">H. JOSEPH GILLEY</div>""")
