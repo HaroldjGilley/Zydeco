@@ -51,7 +51,7 @@ d = Drawing(200, 200, transform=[200 / (b[2] - b[0]), 0, 0, 200 / (b[3] - b[1]),
 renderPDF.draw(d, c, (W - 200) / 2, y - 220)
 c.setFont("Helv-Bold", 15); c.drawCentredString(W / 2, y - 245, "Scan with your phone's camera to order")
 c.setFont("Helv", 12); c.drawCentredString(W / 2, y - 268, SHOP.replace("https://", ""))
-c.setFont("Helv-Italic", 12); c.drawCentredString(W / 2, M, "Memory Lane Books")
+c.setFont("Helv-Italic", 12); c.drawCentredString(W / 2, M, "Memories of Home · H. Joseph Gilley")
 c.showPage()
 # favorite memories page
 y = heading("Our Favorite Memories", H - M - 20)

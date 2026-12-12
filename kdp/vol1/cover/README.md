@@ -55,3 +55,9 @@ The front is the Filling Station coloring page from the interior, fully colored 
 
 ## v7 (current): the horse
 The front now shows the horse-in-the-stall coloring page (scene 25), fully colored. It runs edge to edge below the teal title band, which sits at the top. The red tab moved to the bottom-left so it doesn't cover the horse's face. On the back, the round picture now shows the soda jerk, so the horse isn't repeated.
+
+## v8 (current): editorial style, after the author's *Spot the Scam* cover
+- **Front.** Deep navy. "MEMORIES OF" is set in spaced white caps between thin gold rules, with a huge gold Fraunces "HOME" below. A white subtitle and a gold italic volume line follow. The colored horse page (upscaled 2.4×, 577 ppi) sits in a gold keyline frame, with the author's name in spaced caps at the bottom.
+- **Spine.** Navy, with gold and white text.
+- **Back.** A cream card on navy with a teal top bar. It has a question headline ("Do you remember Main Street?"), a short paragraph, two line-art samples, a bold feature line, a supporting line, the tagline "Look. Remember. Color. Share." and the barcode box.
+- **Build.** `cover.html` is standalone; render it with `render.js`, then set the MediaBox to 1264.38 x 810 pt.

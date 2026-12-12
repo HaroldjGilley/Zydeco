@@ -78,3 +78,18 @@ body { font-family: Atkinson, sans-serif; color: #111; }
 /* coloring pages: one big drawing, nothing else on the page */
 .color { padding: 0; }
 .color img { display: block; width: 8.625in; height: 11.25in; }
+
+/* editorial front matter (after Spot the Scam) */
+.title { padding-top: 1.1in; }
+.title .kick { display: flex; align-items: center; justify-content: center; gap: .22in; font-weight: 700; font-size: 18pt; letter-spacing: .3em; }
+.title .kick i { display: block; width: .9in; border-top: .025in solid #111; }
+.title .big { font-family: Fraunces; font-weight: 900; font-size: 92pt; line-height: 1; margin-top: .1in; }
+.title .s1 { font-weight: 700; font-size: 16pt; margin-top: .2in; }
+.title .s2 { font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 14pt; margin-top: .08in; }
+.title .tart { margin-top: .45in; width: 4.3in; border: .03in solid #111; border-radius: 0; padding: .06in; }
+.title .t4 { font-family: Atkinson; font-weight: 700; font-size: 13pt; letter-spacing: .3em; }
+.ed .hd { font-family: Fraunces; font-weight: 900; font-size: 30pt; padding-bottom: .14in; border-bottom: .02in solid #111; margin-top: .15in; }
+.ed .sh { font-weight: 700; font-size: 17pt; margin-top: .32in; }
+.ed p { font-size: 15.5pt; line-height: 1.42; margin-top: .08in; }
+.copy.ed { justify-content: flex-start; }
+.copy.ed p { font-size: 13pt; }

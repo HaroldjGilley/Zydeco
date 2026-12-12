@@ -16,18 +16,20 @@ def blank(): page("blank", "")
 
 # ---- front matter ----
 page("title", """
-  <div class="lp">LARGE PRINT</div>
-  <div class="t1">Memories of Home</div>
-  <div class="t2">COLORING BOOK</div>
-  <div class="t3">Volume <span class="num">1</span> &nbsp;·&nbsp; Main Street &amp; Hometown</div>
-  <div class="tart"><img src="d/27.png"></div>
-  <div class="t4">Memory Lane Books</div>""")
-page("copy", f"""<div class="cbox">
-  <p><b>Memories of Home Coloring Book</b><br>Volume <span class="num">1</span>: Main Street &amp; Hometown</p>
-  <p>Text, design and arrangement © <span class="num">2026</span> Memory Lane Books.</p>
-  <p>The photographs in this book were made between <span class="num">1936</span> and <span class="num">1943</span> by the U.S. Farm Security Administration and Office of War Information. They are held by the Library of Congress, Prints &amp; Photographs Division, and are in the public domain. Full credits are at the back of the book.</p>
+  <div class="kick"><i></i>MEMORIES OF<i></i></div>
+  <div class="big">HOME</div>
+  <div class="s1">A Large-Print, Dementia-Friendly Coloring Book</div>
+  <div class="s2">Volume <span class="num">1</span> · Main Street &amp; Hometown, <span class="num">1930</span>s–’<span class="num">40</span>s</div>
+  <div class="tart"><img src="d/25.png"></div>
+  <div class="t4">H. JOSEPH GILLEY</div>""")
+page("copy ed", f"""<div class="hd">Copyright</div>
+  <p>Copyright © <span class="num">2026</span> H. Joseph Gilley<br>All rights reserved.</p>
+  <div class="sh">About the photographs</div>
+  <p>The photographs in this book were made between <span class="num">1936</span> and <span class="num">1943</span> by the U.S. Farm Security Administration and Office of War Information. They are held by the Library of Congress, Prints &amp; Photographs Division, and are in the public domain. Full credits begin on page <span class="num">135</span>.</p>
+  <div class="sh">About the coloring pages</div>
   <p>The coloring pages were drawn from those photographs with the help of AI and simplified into large, easy shapes.</p>
-  <p>This book is an activity for enjoyment and conversation. It is not a medical product.</p></div>""")
+  <div class="sh">About this book</div>
+  <p>This book is an activity for enjoyment and conversation. It is not a medical product.</p>""")
 page("owner", """
   <div class="h1">This Book Belongs To</div>
   <div class="fill big"></div>
@@ -35,15 +37,12 @@ page("owner", """
   <div class="lbl">Given with love by</div><div class="fill"></div>
   <div class="lbl">Date</div><div class="fill short"></div>""")
 blank()
-tips = ["Sit side by side in good light. Fifteen or twenty minutes is plenty.",
-        "Start with the photo page. Read the title aloud and look at the picture together.",
-        "Share a memory of your own instead of asking them to remember one. Invite, don’t quiz.",
-        "There are no wrong colors and no need to stay inside the lines.",
-        "Chunky colored pencils and crayons are easiest to hold. Markers are fine too: every coloring page has a blank back.",
-        "If they tire or lose interest, stop. The book will be here another day.",
-        "After each picture there is a memory page. Write down the stories, names and places that come up."]
-page("how", '<div class="kicker">FOR FAMILY AND CAREGIVERS</div><div class="h1">How to Enjoy This Book Together</div><ul class="tips">'
-     + "".join(f"<li>{E(t)}</li>" for t in tips) + "</ul>")
+how = [("Look at the photo", "Each scene starts with a real photograph. Read the title aloud and look at it together."),
+       ("Talk about it", "Use the three conversation starters on the photo page. Share a memory of your own. Invite, don’t quiz."),
+       ("Color the page", "Turn to the big, bold drawing of the same scene. There are no wrong colors. Every coloring page has a blank back, so markers are fine."),
+       ("Write it down", "After each picture there is a memory page. Write down the names, places and stories that come up."),
+       ("Go gently", "Fifteen or twenty minutes is plenty. If they tire, stop. The book will be here another day.")]
+page("how ed", '<div class="hd">How to Use This Book</div>' + "".join(f'<div class="sh">{E(h)}</div><p>{E(t)}</p>' for h, t in how))
 blank()
 page("try", '<div class="h1">Try Your Colors</div><p class="sub">Test your pencils, crayons or markers here first.</p><div class="dots">' + '<i></i>' * 12 + "</div>")
 blank()
