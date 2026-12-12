@@ -52,3 +52,6 @@ Modeled on the layout of top-selling large-print coloring books, built with our 
 
 ## v6 (current): one large colored interior page
 The front is the Filling Station coloring page from the interior, fully colored and filling the whole front edge to edge. The sky is extended 301 px so the full "TOURIST WELCOME" sign fits. A teal title band sits over the sky at the top, and the red "Main Street & Hometown" tab sits in the bottom corner. The spine and back are unchanged from v5, which is kept as `cover-v5.src.html`.
+
+## v7 (current): the horse
+The front now shows the horse-in-the-stall coloring page (scene 25), fully colored. It runs edge to edge below the teal title band, which sits at the top. The red tab moved to the bottom-left so it doesn't cover the horse's face. On the back, the round picture now shows the soda jerk, so the horse isn't repeated.
