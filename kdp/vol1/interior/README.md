@@ -35,3 +35,23 @@ Photo pages are full bleed as well. `pfit.py` crops each photo to the page shape
 4. **Print size.** `hires()` writes `d2/NN.png` at 3103 × 4046 px.
 
 Run `python3 fill.py $(seq 1 30)` from a folder that holds `alfa.ttf` (Alfa Slab One), with `../cover4/line/` and `../int2/d2/` beside it.
+
+## v7: realistic "bold & easy" redraws (all 30 pages)
+
+Each page was redrawn from its Library of Congress photo by vidIQ image generation
+(default model, 9:16, the LOC `...r.jpg` as reference image, 12 credits each,
+about 400 credits in total including the 3 samples and 2 redos: pages 20 and 29 were redrawn with fewer people).
+
+Prompt pattern: "BOLD AND EASY adult coloring book for seniors ... very thick, smooth,
+uniform black outlines on pure white, no shading/gray/hatching/texture lines ...
+realistic and grown-up, not cartoon ... keep everything important in the middle
+three-quarters of the tall frame ... [only words: SIGN] / no writing. Scene: ..."
+Sign words kept: HARDWARE (04), BARBER (10), TOURIST WELCOME (13), MONTY'S DINER (15),
+'M' SYSTEM BAKERY (18), CHAMPAIGN COUNTY FAIR GROUNDS (24).
+
+`realistic_pages.py` crops each 1152x2048 drawing to the page shape (auto crop top =
+least ink cut away; overrides used: 07:40 19:230 20:240 26:250 29:150, and earlier
+01:200 15:330 21:262), keeps ink <150, drops specks <25 px, thickens lines
+2 px, and upscales to 3103x4046 (300 ppi full-bleed), written to `int2/d2/NN.png`.
+fill.py's clouds and flowers are no longer used. Interior output: 138 pages,
+621x810 pt, images 300 ppi, fonts embedded.
