@@ -40,7 +40,7 @@ Run `python3 fill.py $(seq 1 30)` from a folder that holds `alfa.ttf` (Alfa Slab
 
 Each page was redrawn from its Library of Congress photo by vidIQ image generation
 (default model, 9:16, the LOC `...r.jpg` as reference image, 12 credits each,
-about 400 credits in total including the 3 samples and 2 redos: pages 20 and 29 were redrawn with fewer people).
+420 credits in total: 6 sample images, 27 pages, and 2 redos of pages 20 and 29 with fewer people).
 
 Prompt pattern: "BOLD AND EASY adult coloring book for seniors ... very thick, smooth,
 uniform black outlines on pure white, no shading/gray/hatching/texture lines ...
