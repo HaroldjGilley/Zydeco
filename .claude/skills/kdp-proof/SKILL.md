@@ -46,4 +46,4 @@ Add the book's own proper nouns to `proof.words`, not to a global list.
 6. Typography: numbers match the weight of the words around them; quotes are curly; ranges use an en dash.
 
 ## 3. Report
-Give the user a short table with each page or element, the problem, and the fix made or the decision needed. Then rebuild and run step 1 again until it has no FAIL. The ISBN FAIL stays open until the user supplies the number. Say so rather than hiding it.
+Give the user a short table with each page or element, the problem, and the fix made or the decision needed. Then rebuild and run step 1 again until it has no FAIL. The ISBN FAIL stays open until the user supplies the number, or sets "isbn": "omit" in order.json to leave the line out (KDP allows that). Say so rather than hiding it.

@@ -107,3 +107,4 @@ b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 .title .tart img { height: 3.7in; object-fit: cover; object-position: center 35%; }
 .dots { grid-template-columns: repeat(2, 1fr); gap: .45in .5in; width: 5.2in; margin-top: .55in; }
 .dots i { width: 2.2in; height: 2.1in; border: .05in solid #111; border-radius: .25in; }
+.ed .gq { font-weight: 700; font-size: 18pt; font-style: italic; margin-top: .14in; }

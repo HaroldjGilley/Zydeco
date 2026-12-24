@@ -24,13 +24,14 @@ page("title", """
   <div class="tart"><img src="d3/25.png"></div>
   <div class="t4">JUNE HOLLIS</div>
   <div class="pub"><span>MOONBEAM MANUSCRIPTS LLC</span></div>""")
-ISBN = order.get("isbn") or "[from KDP]"  # the proof check stops the build while this placeholder is here
+ISBN = order.get("isbn") or "[from KDP]"  # "omit" leaves the line out (KDP allows it); the proof check stops the build on the placeholder
+ISBN_LINE = "" if ISBN == "omit" else f"<p>ISBN {num(E(ISBN))} (paperback)</p>"
 page("copy ed", f"""<div class="hd">Copyright</div>
   <p>Copyright © <span class="num">2026</span> June Hollis<br>All rights reserved.</p>
-  <p>ISBN {num(E(ISBN))} (paperback)</p>
+  {ISBN_LINE}
   <p><i>Memories of Home</i> is Volume <span class="num">1</span> of the <i>Postcards from Yesterday</i> series.<br>Published by Moonbeam Manuscripts LLC.</p>
   <div class="sh">About the photographs</div>
-  <p>The photographs in this book were made between <span class="num">1936</span> and <span class="num">1943</span> by the U.S. Farm Security Administration and Office of War Information. They are held by the Library of Congress, Prints &amp; Photographs Division, and are in the public domain. Full credits begin on page <span class="num">135</span>.</p>
+  <p>These photographs were taken from <span class="num">1936</span> to <span class="num">1943</span> and are held in the Library of Congress Farm Security Administration/Office of War Information Photograph Collection. The Library of Congress lists no known restrictions on them. Full credits begin on page <span class="num">135</span>.</p>
   <div class="sh">About the coloring pages</div>
   <p>The coloring pages were drawn from those photographs with the help of AI and simplified into large, easy shapes.</p>
   <div class="sh">About this book</div>
@@ -44,10 +45,10 @@ page("owner", """
 blank()
 how = [("Look at the photo", "Each scene starts with a real photograph. Read the title aloud and look at it together."),
        ("Talk about it", "Use the three conversation starters on the photo page. Share a memory of your own. Invite, don’t quiz."),
-       ("Color the page", "Turn to the big, bold drawing of the same scene. There are no wrong colors. Every coloring page has a blank back, so markers are fine."),
+       ("Color the page", "Turn to the big, bold drawing of the same scene. There are no wrong colors. Each coloring page has a blank back. If you use markers, test them first and place a scrap sheet behind the page."),
        ("Write it down", "After each picture there is a memory page. Write down the names, places and stories that come up."),
        ("Go gently", "Fifteen or twenty minutes is plenty. If they tire, stop. The book will be here another day.")]
-page("how ed", '<div class="hd">How to Use This Book</div>' + "".join(f'<div class="sh">{E(h)}</div><p>{E(t)}</p>' for h, t in how))
+page("how ed", '<div class="hd">How to Use This Book</div><div class="gq">A quick guide for caregivers</div>' + "".join(f'<div class="sh">{E(h)}</div><p>{E(t)}</p>' for h, t in how))
 blank()
 page("try", '<div class="h1">Try Your Colors</div><p class="sub">Try your pencils, crayons or markers in these big boxes first.</p><div class="dots">' + '<i></i>' * 6 + "</div>")
 blank()

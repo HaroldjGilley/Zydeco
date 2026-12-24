@@ -16,7 +16,7 @@
  "extras": {
   "family": false
  },
- "blurb": "Step back to Main Street. Thirty real photographs from small towns across America in the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair and the schoolroom. Each photo sits beside a coloring page drawn from it, with big, bold outlines and large spaces. Gentle conversation starters on every photo page help family and caregivers share stories, not quiz memories. Printed on one side only, so markers won't bleed through.",
+ "blurb": "Step back to Main Street. Thirty real photographs from small towns across America in the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair and the schoolroom. Each photo sits beside a coloring page drawn from it, with big, bold outlines and large spaces. Gentle conversation starters on every photo page help family and caregivers share stories, not quiz memories. Printed on one side only, with a blank back behind every picture.",
  "text": {
   "badge": [
    "REAL",
@@ -28,14 +28,14 @@
    "Big, bold outlines and large spaces, easy to see and color",
    "30 real 1930s–40s photos, each beside its coloring page",
    "Gentle conversation starters on every photo page",
-   "One-sided pages, so markers won't bleed through"
+   "One-sided pages, with a blank back behind every picture"
   ],
   "tips": [
    "Sit side by side in good light. Fifteen or twenty minutes is plenty.",
    "Start with the photo page. Read the title aloud and look at the picture together.",
    "Share a memory of your own instead of asking them to remember one. Invite, don't quiz.",
    "There are no wrong colors and no need to stay inside the lines.",
-   "Chunky colored pencils and crayons are easiest to hold. Markers are fine too: every coloring page has a blank back.",
+   "Chunky colored pencils and crayons are easiest to hold. Every coloring page has a blank back. If you use markers, test them first and slip a scrap sheet behind the page.",
    "If they tire or lose interest, stop. The book will be here another day.",
    "Write the date and who colored together on each finished page. It becomes a keepsake."
   ]
@@ -313,7 +313,7 @@
   }
  },
  "sharpen": false,
- "isbn": "",
+ "isbn": "omit",
  "promo": false,
  "proof": {
   "banned": [
@@ -351,5 +351,6 @@
    "potlucks",
    "fairgrounds"
   ]
- }
+ },
+ "tips": null
 }

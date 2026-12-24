@@ -70,7 +70,9 @@ ALL = [(f"p{i}", t) for i, t in enumerate(P, 1)] + [(f"cover", t) for t in C]
 bad = re.compile(r"&#?\w+;|\{|\}|\bNone\b|\bundefined\b|\bTODO\b|\bNaN\b|\[from KDP\]|lorem", re.I)
 hits = [(w, m.group(0)) for w, t in ALL for m in bad.finditer(t)]
 add("FAIL" if hits else "PASS", "leaks", "; ".join(f"{w}: {h}" for w, h in hits[:20]) or "none")
-if not order.get("isbn"): add("FAIL", "isbn", "order.json has no isbn: the copyright page shows a placeholder")
+if order.get("isbn") == "omit":
+    add("FAIL" if any("ISBN" in t for w, t in ALL if not w.startswith("cover")) else "PASS", "isbn", "line left out on purpose (KDP does not require it on the copyright page)")
+elif not order.get("isbn"): add("FAIL", "isbn", "order.json has no isbn: the copyright page shows a placeholder")
 
 # spelling
 caps = order["captions"]
@@ -140,7 +142,7 @@ for i, t in enumerate(txt, 1):
 
 # claims
 for w, t in ALL:
-    for m in re.finditer(r"between (\d{4}) and (\d{4})", flat(t)):
+    for m in re.finditer(r"(?:between|from) (\d{4}) (?:and|to) (\d{4})", flat(t)):
         ok = years and (int(m.group(1)), int(m.group(2))) == (min(years), max(years))
         add("PASS" if ok else "FAIL", "claims", f"{w}: '{m.group(0)}' vs photos {min(years)}–{max(years)}")
     for m in re.finditer(r"\b(\d+) (?:real |historic |big, bold |nostalgic )?(photographs|photos|pages to color|pages|scenes)\b", flat(t)):

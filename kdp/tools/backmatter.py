@@ -30,7 +30,7 @@ for f, v in order["captions"].items():
     last, _, first = x["photographer"].partition(", ")
     entries.append((v["name"], v["relation"], cap(first + " " + last).strip(), x["id"].rstrip("/").split("/")[-1]))
 y = heading("About the Photographs", H - M - 20)
-y = para("Every photograph in this book was taken between 1936 and 1943 by photographers of the U.S. Farm Security Administration and Office of War Information, who traveled the country recording everyday American life. The originals are kept at the Library of Congress, Prints & Photographs Division, FSA/OWI Collection, and have no known restrictions on use. The coloring pages were drawn from these photographs with the help of AI, simplified into large, easy shapes.", y, 14)
+y = para("These photographs were taken from 1936 to 1943 by government photographers who traveled the country recording everyday American life. They are held in the Library of Congress Farm Security Administration/Office of War Information Photograph Collection, and the Library of Congress lists no known restrictions on them. The coloring pages were drawn from these photographs with the help of AI, simplified into large, easy shapes.", y, 14)
 y = para("Photograph credits (title, place and year · photographer · Library of Congress number):", y, 12, font="Helv-Bold")
 half = (len(entries) + 1) // 2
 def credits(rows, y):

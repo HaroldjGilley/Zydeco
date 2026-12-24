@@ -18,12 +18,12 @@ Step back to Main Street.
 - Large print throughout: every prompt, instruction and guide page is set at 16 pt or larger
 - Real vintage photos, not cartoons, so every page feels familiar and respectful
 - Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
-- Printed on one side only, so markers won't bleed through to the next picture
+- Printed on one side only, with a blank back behind every picture (if you use markers, test them first and slip a scrap sheet behind the page)
 - A short guide for families and caregivers, a color test page, a bold warm-up page ("Home Sweet Home") and closing page ("The Good Old Days"), and a memory page after every picture to write down the stories that come up
 
 A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.
 
-*Photographs: Library of Congress, FSA/OWI Collection (no known restrictions). Coloring pages created with the help of AI from these photographs.*
+*Photographs taken from 1936 to 1943, held in the Library of Congress Farm Security Administration/Office of War Information Photograph Collection (the Library lists no known restrictions). Coloring pages created with the help of AI from these photographs.*
 
 ## 7 keyword boxes
 1. dementia activities for seniors
@@ -40,7 +40,7 @@ A thoughtful gift for a parent or grandparent, and a ready-made activity for mem
 - Health, Fitness & Dieting > Diseases & Physical Ailments > Alzheimer's Disease
 
 ## KDP questions
-- **AI-generated content: YES.** Images: "Coloring pages generated with AI tools from public-domain photographs; edited." Text: **YES**. The captions, conversation prompts and guide were drafted with AI, then checked and edited (KDP counts AI-drafted text as AI-generated even after editing).
-- **Public domain content:** The photographs are public domain. The book is differentiated by original coloring illustrations, original conversation prompts and caregiver guide. Say so if KDP asks.
+- **AI-generated content: YES.** Images: "Interior coloring pages, and the colored-in example on the front cover (made from one of those pages), generated with AI tools from historic Library of Congress photographs; edited." Tick AI images for both the interior and the cover. Text: **YES**. The captions, conversation prompts and guide were drafted with AI, then checked and edited (KDP counts AI-drafted text as AI-generated even after editing).
+- **Public domain content:** The photographs are U.S. government photographs from 1936 to 1943, and the Library of Congress lists no known restrictions on any of the 30. The book is differentiated by original coloring illustrations, original conversation prompts and caregiver guide. Say so if KDP asks.
 - Low-content book: **No** (it has prompts and a guide). Large print: **Yes** (all reader text is 16 pt or larger; the prompts are 18 pt and the guide 17 pt; only the photo credits are smaller).
 - Adult content: No.
