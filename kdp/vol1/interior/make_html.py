@@ -21,12 +21,12 @@ page("title", """
   <div class="s1">A Large-Print Coloring Book of Hometown Memories</div>
   <div class="s2">Main Street &amp; Hometown, <span class="num">1930</span>s–’<span class="num">40</span>s</div>
   <div class="s3">POSTCARDS FROM YESTERDAY · VOLUME <span class="num">1</span></div>
-  <div class="tart"><img src="d/25.png"></div>
-  <div class="t4">H. JOSEPH GILLEY</div>
-  <div class="pub"><svg class="car" viewBox="0 0 124 52"><path d="M6 40 C6 31 13 28 24 27 L36 25 C42 14 51 9 65 9 C80 9 88 16 94 25 L106 27 C115 28 119 33 119 40 Z" fill="#111"/><path d="M47 24 C51 16 57 13 64 13 L65 24 Z M70 24 L70 13 C78 13 85 17 89 24 Z" fill="#fff"/><circle cx="31" cy="40" r="10" fill="#111" stroke="#fff" stroke-width="3.5"/><circle cx="94" cy="40" r="10" fill="#111" stroke="#fff" stroke-width="3.5"/></svg><span>SUNDAY DRIVE PRESS</span></div>""")
+  <div class="tart"><img src="d3/25.png"></div>
+  <div class="t4">JUNE HOLLIS</div>
+  <div class="pub"><span>MOONBEAM MANUSCRIPTS LLC</span></div>""")
 page("copy ed", f"""<div class="hd">Copyright</div>
-  <p>Copyright © <span class="num">2026</span> H. Joseph Gilley<br>All rights reserved.</p>
-  <p><i>Memories of Home</i> is Volume <span class="num">1</span> of the <i>Postcards from Yesterday</i> series.<br>Published by Sunday Drive Press, an imprint of Moonbeam Manuscripts LLC.</p>
+  <p>Copyright © <span class="num">2026</span> June Hollis<br>All rights reserved.</p>
+  <p><i>Memories of Home</i> is Volume <span class="num">1</span> of the <i>Postcards from Yesterday</i> series.<br>Published by Moonbeam Manuscripts LLC.</p>
   <div class="sh">About the photographs</div>
   <p>The photographs in this book were made between <span class="num">1936</span> and <span class="num">1943</span> by the U.S. Farm Security Administration and Office of War Information. They are held by the Library of Congress, Prints &amp; Photographs Division, and are in the public domain. Full credits begin on page <span class="num">135</span>.</p>
   <div class="sh">About the coloring pages</div>
@@ -47,7 +47,7 @@ how = [("Look at the photo", "Each scene starts with a real photograph. Read the
        ("Go gently", "Fifteen or twenty minutes is plenty. If they tire, stop. The book will be here another day.")]
 page("how ed", '<div class="hd">How to Use This Book</div>' + "".join(f'<div class="sh">{E(h)}</div><p>{E(t)}</p>' for h, t in how))
 blank()
-page("try", '<div class="h1">Try Your Colors</div><p class="sub">Test your pencils, crayons or markers here first.</p><div class="dots">' + '<i></i>' * 12 + "</div>")
+page("try", '<div class="h1">Try Your Colors</div><p class="sub">Try your pencils, crayons or markers in these big boxes first.</p><div class="dots">' + '<i></i>' * 6 + "</div>")
 blank()
 def lettering(words, cls):
     page("letter " + cls, f"""<svg viewBox="0 0 730 950" class="lsvg">
@@ -66,7 +66,8 @@ def lettering(words, cls):
         <circle cx="240" cy="820" r="22"/><circle cx="490" cy="820" r="22"/><circle cx="240" cy="820" r="8"/><circle cx="490" cy="820" r="8"/>
       </g></svg>""")
     blank()
-lettering(["Home", "Sweet", "Home"], "l1")
+page("color", '<img src="d3/W.png">')
+blank()
 
 # ---- 30 scenes: memory page (for the scene before), photo page, coloring page, blank back ----
 def memory(title, sub):
@@ -82,10 +83,10 @@ for k, (f, c) in enumerate(caps, 1):
         pf, pc = caps[k - 2]
         page("memory", memory("Your Memories", f"{E(pc['name'])} &nbsp;·&nbsp; {num(E(pc['relation']))}<br>Write down a story, a name or a place it brought to mind."))
     pos = POV.get(f[:2] + "p", "b")
-    page("photo", f"""<img class="bg" src="p2/{f[:2]}.jpg">
+    page("photo", f"""<img class="bg" src="p3/{f[:2]}.jpg">
       <div class="tbox {'top' if pos == 't' else ''}"><div class="pt">{E(c['name'])}</div><div class="pr">{num(E(c['relation']))}</div>
       <div class="talk"><b>Things to talk about together</b><ul>{''.join(f'<li>{num(E(p))}</li>' for p in c['prompts'])}</ul></div></div>""")
-    page("color", f'<img src="d2/{k:02d}.png">')
+    page("color", f'<img src="d3/{k:02d}.png">')
     blank()
 lf, lc = caps[-1]
 page("memory", memory("Your Memories", f"{E(lc['name'])} &nbsp;·&nbsp; {num(E(lc['relation']))}<br>Write down a story, a name or a place it brought to mind."))

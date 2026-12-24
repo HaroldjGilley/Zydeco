@@ -51,6 +51,13 @@ no patterns, no texture, no shading. Realistic and grown-up, not cartoon.
 Busiest by measure: #04 Hardware, #30 Schoolroom, #27 Depot, #23 Picnic,
 #13 Tourist Welcome, #11 Barber Shop.
 
+**Result (v9):** all 22 clean-up and redraw pages were redrawn as close-ups (24 vidIQ
+images in all, 2 of them redos: #17 baker refit, #18 bakery-truck sign). With pockets
+under 0.04 sq in and slivers under 1/8 in wide filled, all 30 pages pass: regions 27 to 86 (was up to 496), median
+line 2.8 to 4.0 mm. Tight-area share is 20 to 46%; it runs high only where the gaps
+are the paths between bold outlines (#02, #04, #24), not small pockets, so that number
+is a guide, not a gate. Pages are made with `kdp/vol1/interior/bold_pages.py`.
+
 ## Pages before the first coloring page
 Text is already large print (body 15 to 17 pt, writing lines 1/2 in apart). Changes:
 - **Title page:** swap the cartoon horse for a bold drawing in the book's own style.
@@ -68,6 +75,11 @@ Text is already large print (body 15 to 17 pt, writing lines 1/2 in apart). Chan
    to a close-up before drawing.
 2. Draw with the prompt pattern above. Run `check_coloring.py`, redraw what fails,
    then look over a contact sheet.
-3. Trace lines with `kdp/vol1/interior/vectorize_pages.py`, then fill small pockets.
-4. Build, then check every image with `pdfimages -list` (at least 300 ppi of real
+3. Crop, trace and fill small pockets with `kdp/vol1/interior/bold_pages.py`
+   (it uses the same potrace settings as `vectorize_pages.py`). Check each crop
+   on a contact sheet: no cut-off heads or signs.
+4. Photo pages: take the LOC TIFF master (`/master/...u.tif`), register it to the
+   page crop and, only where the master is short of 300 ppi, sharpen with Real-ESRGAN
+   (`kdp/tools/remaster_photo.py`).
+5. Build, then check every image with `pdfimages -list` (at least 300 ppi of real
    detail) and look at a 300 dpi render at 100%.

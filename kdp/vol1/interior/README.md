@@ -66,3 +66,18 @@ redraws them anti-aliased straight at 3103x4046 (360 ppi). No enlarging step is 
 Usage: `python3 vectorize_pages.py <dir with sNN.jpg> <out dir> '{"NN": crop_top, ...}'`
 (needs `apt-get install potrace`). Interior output: 138 pages, 621x810 pt, every
 image 300 ppi or more, fonts embedded.
+
+## v9: Bold & Easy close-ups, June Hollis / Moonbeam Manuscripts LLC
+- 22 pages (01 02 03 04 05 06 08 10 11 12 13 15 17 18 20 23 24 26 27 28 29 30) were
+  redrawn as close-ups by the `kdp/BOLD-EASY-STANDARD.md` prompt; 07 09 14 16 19 21 22 25 kept.
+  `python3 bold_pages.py <dir of sNN.jpg> d3 "$(cat bold_tops.json)"` crops, traces
+  (potrace, 3103 x 4046 at 360 ppi) and fills pockets under 0.04 sq in and slivers
+  under 1/8 in black. `W` is the warm-up "Home Sweet Home" porch page.
+- Photo pages come from the LOC TIFF masters: `kdp/tools/remaster_photo.py` registers
+  each old page to its master and resamples it. 19 masters give 314 to 1081 ppi of real
+  detail; 11 (04 07 08 13 14 19 20 21 23 24 29) give 188 to 270
+  and get one Real-ESRGAN x4 pass first. Tones are matched to the earlier pages.
+- Front matter: title art is drawing 25, byline JUNE HOLLIS, MOONBEAM MANUSCRIPTS LLC;
+  copyright "© 2026 June Hollis, Published by Moonbeam Manuscripts LLC"; Try Your Colors
+  has 6 big boxes. Cover: pen name on front and spine, moon mark and MOONBEAM MANUSCRIPTS
+  on the back.

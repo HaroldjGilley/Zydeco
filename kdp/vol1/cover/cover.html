@@ -75,9 +75,9 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
 .cap2 { position: absolute; left: .65in; top: 8.42in; font-family: Script; font-size: 16pt; color: var(--navy); }
 .tag { position: absolute; left: .65in; bottom: 1.22in; font-family: Fraunces; font-weight: 900; font-size: 19pt; color: var(--navy); }
 .logo { position: absolute; left: .65in; bottom: .62in; display: flex; align-items: center; gap: .1in; color: var(--red); }
-.logo svg { width: .62in; height: .26in; --hole: var(--cream); }
+.logo svg { width: .3in; height: .3in; --hole: var(--cream); }
 .logo span { font-weight: 700; font-size: 11.5pt; letter-spacing: .2em; color: var(--navy); }
-.spinecar { position: absolute; left: .0554in; bottom: .62in; width: .2in; height: .085in; color: #fff; --hole: var(--red); }
+.spinecar { position: absolute; left: .0554in; bottom: .58in; width: .2in; height: .2in; color: #fff; --hole: var(--red); }
 .barcode { position: absolute; right: .62in; bottom: .62in; width: 2.1in; height: 1.3in; background: #fff; } /* KDP prints the barcode here */
 </style></head>
 <body>
@@ -94,6 +94,7 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
     <text x="75" y="70" text-anchor="middle" font-family="Slab" font-size="17" fill="#1f3550">VOL. 1</text>
     <text x="75" y="91" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="17" fill="#1f3550">1930–49</text>
   </symbol>
+  <symbol id="moon" viewBox="0 0 52 52"><path d="M34 4 A22 22 0 1 0 48 36 A17 17 0 1 1 34 4 Z" fill="currentColor"/></symbol>
   <symbol id="car" viewBox="0 0 124 52">
     <path d="M6 40 C6 31 13 28 24 27 L36 25 C42 14 51 9 65 9 C80 9 88 16 94 25 L106 27 C115 28 119 33 119 40 Z" fill="currentColor"/>
     <path d="M47 24 C51 16 57 13 64 13 L65 24 Z M70 24 L70 13 C78 13 85 17 89 24 Z" fill="var(--hole, #f3e8cf)"/>
@@ -132,11 +133,11 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
   </div>
   <div class="cap2">Look at the photo, then color the page.</div>
   <div class="tag">Look. Remember. Color. Share.</div>
-  <div class="logo"><svg><use href="#car"/></svg><span>SUNDAY DRIVE PRESS</span></div>
+  <div class="logo"><svg viewBox="0 0 52 52"><use href="#moon"/></svg><span>MOONBEAM MANUSCRIPTS</span></div>
   <div class="barcode"></div>
 </div>
 
-<div id="spine" class="abs"><svg class="spinecar"><use href="#car"/></svg><div class="spinetext">MEMORIES OF HOME&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;<em>VOL. <span class="num">1</span></em>&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;H. JOSEPH GILLEY</div></div>
+<div id="spine" class="abs"><svg class="spinecar" viewBox="0 0 52 52"><use href="#moon"/></svg><div class="spinetext">MEMORIES OF HOME&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;<em>VOL. <span class="num">1</span></em>&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;JUNE HOLLIS</div></div>
 
 <div id="front" class="abs linen">
   <div class="band"><div class="l1">LARGE PRINT COLORING BOOK</div><div class="l2">for Seniors with Alzheimer’s &amp; Dementia</div></div>
@@ -149,7 +150,7 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
     <div class="btxt"><div class="a"><span class="num">30</span> real photos from your hometown days</div>
       <div class="b">Big, bold pages to color, one picture per page.</div></div>
   </div>
-  <div class="author">H. JOSEPH GILLEY</div>
+  <div class="author">JUNE HOLLIS</div>
 </div>
 
 <script>
