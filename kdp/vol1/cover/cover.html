@@ -12,7 +12,7 @@
 @font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
 /* KDP full wrap, 8.5 x 11 trim, 138 pages on white paper: spine 0.3108 in, bleed 0.125 in */
 @page { size: 17.5608in 11.25in; margin: 0; }
-:root { --red: #b8322a; --red2: #7a1e18; --navy: #1f3550; --mustard: #f0b63a; --cream: #f3e8cf; --ink: #2a2a33; --sky: #8cc3e4; }
+:root { --red: #c8342a; --red2: #7a1e18; --navy: #1d3a63; --mustard: #f0b63a; --yellow: #ffd34f; --cream: #fbf2de; --air: #5b80a8; --ink: #2a2a33; --sky: #8cc3e4; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 17.5608in; height: 11.25in; }
 body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink); overflow: hidden; background: var(--cream); }
@@ -26,25 +26,40 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
 #spine { left: 8.625in; top: 0; width: 0.3108in; height: 11.25in; background: var(--red); }
 #front { left: 8.9358in; top: 0; width: 8.625in; height: 11.25in; background-color: var(--cream); }
 
-/* ---------- FRONT ---------- */
-.band { position: absolute; left: 0; right: 0; top: 0; height: 1.62in; background: var(--red); text-align: center; color: #fff; }
-.band .l1 { position: absolute; left: 0; right: 0; top: .52in; font-family: Slab; font-size: 28pt; letter-spacing: .04em; line-height: 1; }
-.band .l2 { position: absolute; left: 0; right: 0; top: 1.04in; font-weight: 700; font-size: 16.5pt; color: var(--mustard); letter-spacing: .02em; }
-.card { position: absolute; left: .58in; top: 1.98in; width: 7.47in; height: 5.86in; background: #fffdf6; padding: .17in; transform: rotate(-1.4deg);
-  box-shadow: .03in .07in .16in rgba(60,40,20,.38); }
-.card svg { display: block; width: 100%; height: 100%; }
-.pm { position: absolute; left: 5.85in; top: 7.05in; width: 2.3in; height: 1.5in; transform: rotate(-8deg); opacity: .82; }
-.below { position: absolute; left: .62in; right: .62in; top: 8.55in; display: flex; align-items: center; gap: .26in; }
-.snap { background: #fff; padding: .07in .07in .07in; box-shadow: .02in .04in .09in rgba(60,40,20,.35); }
-.snap img { display: block; height: 1.33in; }
+
+/* ---------- FRONT (v11: large print, bold & easy) ---------- */
+/* airmail stripes round both covers; the spine fold side has no bleed */
+.air { background: repeating-linear-gradient(45deg, var(--red) 0 .28in, var(--cream) .28in .4in, var(--air) .4in .68in, var(--cream) .68in .8in); }
+#front .air { inset: 0; } #front .fcard { position: absolute; left: .2in; right: .375in; top: 0; bottom: .375in; background: var(--cream); }
+#back .air { inset: 0; } #back .bcard { position: absolute; left: .375in; right: .2in; top: .375in; bottom: .375in; background-color: var(--cream); }
+.fband { left: 0; right: 0; top: 0; height: 2.05in; background: var(--red); }
+.fc { left: 0; right: .125in; text-align: center; }       /* centred on the trim, not the bleed */
+.fser { top: .44in; font-weight: 700; font-size: 10pt; letter-spacing: .28em; color: #fff; opacity: .92; }
+.fk1 { top: .72in; white-space: nowrap; font-family: Slab; font-size: 31.5pt; color: #fff; letter-spacing: .02em; }
+.fk2 { top: 1.38in; font-weight: 700; font-size: 18.5pt; color: var(--yellow); }
+.fmof { top: 2.08in; font-family: Script; font-size: 46pt; color: var(--red); -webkit-text-stroke: 9px #fff; paint-order: stroke fill; transform: rotate(-4deg); }
+.fhome { top: 3.18in; font-family: Slab; font-size: 118pt; line-height: 1; color: var(--navy); letter-spacing: .04em; text-shadow: .06in .06in 0 var(--red); }
+.fgift { left: .55in; width: 2.5in; top: 4.86in; font-family: Script; font-size: 16pt; line-height: 1.1; text-align: center; color: var(--red); transform: rotate(-6deg); }
+.fshot { background: #fff; padding: .1in; box-shadow: .03in .05in .12in rgba(0,0,0,.28); }
+.fshot img { display: block; width: 100%; }
+.fp09 { left: 5.2in; top: 5.35in; width: 2.55in; transform: rotate(7deg); }
+.fp13 { left: 3.17in; top: 4.96in; width: 3.12in; transform: rotate(-2deg); }
+.fph  { left: .58in; top: 5.75in; width: 2.3in; transform: rotate(-6deg); }
+.fph img { height: 2.95in; object-fit: cover; object-position: 50% 40%; }
+.ftag { font-weight: 700; font-size: 11pt; color: var(--navy); text-align: center; margin-top: .05in; letter-spacing: .04em; }
+.farrow { left: 2.67in; top: 7.05in; width: .72in; height: .72in; border-radius: 50%; background: var(--red); color: #fff; text-align: center; font-family: Slab; font-size: 30pt; line-height: .66in; box-shadow: .02in .04in .08in rgba(0,0,0,.3); z-index: 3; }
+.fbadge { left: 6.57in; top: 4.62in; z-index: 4; width: 1.42in; height: 1.42in; border-radius: 50%; background: var(--yellow); border: .05in solid var(--red); text-align: center; color: var(--red); box-shadow: .02in .04in .08in rgba(0,0,0,.25); transform: rotate(-10deg); }
+.fbadge b { display: block; font-family: Slab; font-size: 40pt; line-height: 1; margin-top: .2in; font-weight: 400; }
+.fbadge span { font-family: Slab; font-size: 13pt; letter-spacing: .05em; }
+.frib { left: .45in; right: .575in; top: 9.52in; height: .56in; background: var(--navy); color: #fff; text-align: center; line-height: .56in; font-weight: 700; font-size: 15.5pt; letter-spacing: .03em; clip-path: polygon(0 0, 100% 0, 97.5% 50%, 100% 100%, 0 100%, 2.5% 50%); }
+.ffeat { top: 10.17in; font-weight: 700; font-size: 13.5pt; color: var(--navy); }
+.ffeat i { font-style: normal; color: var(--red); padding: 0 .08in; }
+.fauth { top: 10.54in; font-weight: 700; font-size: 13pt; letter-spacing: .3em; color: var(--red); }
+/* back: framed snapshots */
+.snap { background: #fff; padding: .07in; box-shadow: .02in .04in .09in rgba(60,40,20,.35); }
 .s1 { transform: rotate(-4deg); } .s2 { transform: rotate(3deg); }
 .snap.s2 { border: .025in solid #d9cdb2; }
 .arrow { font-family: Slab; font-size: 30pt; color: var(--red); margin: 0 -.06in; }
-.btxt { flex: 1; padding-left: .08in; }
-.btxt .a { font-family: Fraunces; font-weight: 900; font-size: 22pt; line-height: 1.08; color: var(--navy); }
-.btxt .b { font-size: 13.5pt; line-height: 1.35; margin-top: .07in; }
-.author { position: absolute; left: 0; right: 0; top: 10.42in; text-align: center; color: var(--navy); font-weight: 700; font-size: 14pt; letter-spacing: .3em; }
-
 /* ---------- SPINE ---------- */
 .spinetext { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); white-space: nowrap; color: #fff; font-weight: 700; font-size: 10.5pt; letter-spacing: .18em; }
 .spinetext em { font-style: normal; color: var(--mustard); }
@@ -103,7 +118,7 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
     <circle cx="94" cy="40" r="10" fill="currentColor" stroke="var(--hole, #f3e8cf)" stroke-width="3.5"/>
   </symbol></defs></svg>
 
-<div id="back" class="abs linen">
+<div id="back" class="abs"><div class="abs air"></div><div class="bcard linen"></div>
   <div class="bk-top">POSTCARDS FROM YESTERDAY · VOLUME <span class="num">1</span></div>
   <div class="pc">POST CARD</div>
   <div class="stamp"><div class="in"><div class="v">3¢</div><div class="cap">HOMETOWN POST</div></div></div>
@@ -140,76 +155,22 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
 
 <div id="spine" class="abs"><svg class="spinecar" viewBox="0 0 52 52"><use href="#moon"/></svg><div class="spinetext">MEMORIES OF HOME&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;<em>VOL. <span class="num">1</span></em>&nbsp;&nbsp;<em>·</em>&nbsp;&nbsp;JUNE HOLLIS</div></div>
 
-<div id="front" class="abs linen">
-  <div class="band"><div class="l1">LARGE PRINT COLORING BOOK</div><div class="l2">for Seniors with Alzheimer’s &amp; Dementia</div></div>
-  <div class="card"><svg id="pc" viewBox="0 0 713 552" preserveAspectRatio="none"></svg></div>
-  <svg class="pm"><use href="#postmark"/></svg>
-  <div class="below">
-    <div class="snap s1"><img src="t13.jpg"></div>
-    <div class="arrow">→</div>
-    <div class="snap s2"><img src="l13s.png"></div>
-    <div class="btxt"><div class="a"><span class="num">30</span> real photos from your hometown days</div>
-      <div class="b">Big, bold pages to color, one picture per page.</div></div>
-  </div>
-  <div class="author">JUNE HOLLIS</div>
+<div id="front" class="abs">
+  <div class="abs air"></div><div class="fcard"></div><div class="abs fband"></div>
+  <div class="abs fc fser">POSTCARDS FROM YESTERDAY · VOLUME <span class="num">1</span></div>
+  <div class="abs fc fk1">LARGE PRINT · BOLD &amp; EASY</div>
+  <div class="abs fc fk2">Coloring Book for Seniors with Alzheimer’s &amp; Dementia</div>
+  <div class="abs fc fmof">Memories of</div>
+  <div class="abs fc fhome">HOME</div>
+  <div class="abs fgift">A gift for parents<br>&amp; grandparents</div>
+  <div class="abs fshot fp09"><img src="c09w.jpg"></div>
+  <div class="abs fshot fp13"><img src="c13w.jpg"><div class="ftag">COLOR THE PAGE</div></div>
+  <div class="abs fshot fph"><img src="ph13.jpg"><div class="ftag">THE REAL PHOTO</div></div>
+  <div class="abs farrow">→</div>
+  <div class="abs fbadge"><b>30</b><span>SCENES</span></div>
+  <div class="abs frib">REAL <span class="num">1930</span>s–<span class="num">40</span>s PHOTOS + MATCHING PAGES TO COLOR</div>
+  <div class="abs fc ffeat">Thick lines<i>★</i>Big spaces<i>★</i>Caregiver guide inside</div>
+  <div class="abs fc fauth">JUNE HOLLIS</div>
 </div>
 
-<script>
-// The front is a "large-letter" postcard: each letter of HOME is filled with a hand-tinted photo from the book.
-const LET = [ ['H','t01.jpg',.55,.5,1.0], ['O','t21.jpg',.5,.45,1.0], ['M','t29.jpg',.5,.4,1.0], ['E','t15.jpg',.66,.62,1.3] ];
-const NS = 'http://www.w3.org/2000/svg';
-function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
-async function build() {
-  await document.fonts.ready; await document.fonts.load('100px Block'); await document.fonts.load('84px Script');
-  const svg = document.getElementById('pc'), W = 713, H = 552;
-  const defs = el('defs', {}, svg);
-  const g1 = el('linearGradient', { id: 'sky', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-  el('stop', { offset: 0, 'stop-color': '#3f86c4' }, g1); el('stop', { offset: .62, 'stop-color': '#a9d3ec' }, g1); el('stop', { offset: 1, 'stop-color': '#f1dca6' }, g1);
-  const pat = el('pattern', { id: 'lin', width: 4, height: 4, patternUnits: 'userSpaceOnUse' }, defs);
-  el('path', { d: 'M0 .5H4M.5 0V4', stroke: 'rgba(255,255,255,.18)', 'stroke-width': .6 }, pat);
-  el('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#sky)' }, svg);
-  // soft clouds
-  for (const [cx, cy, rx, ry] of [[110, 70, 90, 26], [170, 52, 60, 22], [560, 92, 110, 28], [630, 70, 60, 22], [380, 40, 70, 16]])
-    el('ellipse', { cx, cy, rx, ry, fill: '#fff', opacity: .75 }, svg);
-  // a strip of green lawn under the letters
-  el('path', { d: `M0 ${H-34} Q ${W/2} ${H-60} ${W} ${H-34} V ${H} H 0 Z`, fill: '#7aa860' }, svg);
-  // measure the letters (Anton, a tall block face like the old large-letter cards)
-  const FS = 100, gap = 9;
-  const ctx = document.createElement('canvas').getContext('2d'); ctx.font = `${FS}px Block`;
-  const widths = LET.map(([c]) => ctx.measureText(c).width);
-  const capH = ctx.measureText('H').actualBoundingBoxAscent;
-  const total = widths.reduce((a, b) => a + b, 0) + gap * (LET.length - 1);
-  const s = 650 / total, fs = FS * s, CAP = 298, ky = Math.min(CAP / (capH * s), 1.5);
-  let x = (W - total * s) / 2 - 7; const top = 150, base = top + capH * s * ky;
-  const tf = `translate(0 ${base}) scale(1 ${ky}) translate(0 ${-base})`;
-  LET.forEach(([c, img, fx, fy, zoom], i) => {
-    const x0 = x, w = widths[i] * s, bh = capH * s * ky;
-    const common = { x: x0, y: base, 'font-family': 'Block', 'font-size': fs, transform: tf };
-    for (let k = 15; k >= 1; k--) el('text', { ...common, x: x0 + k * 1.05, y: base + k * 1.05 / ky, fill: k > 13 ? '#3b0e0b' : '#7a1e18' }, svg).textContent = c;
-    el('text', { ...common, fill: '#fff', stroke: '#fff', 'stroke-width': 12, 'stroke-linejoin': 'round' }, svg).textContent = c;
-    const cp = el('clipPath', { id: 'c' + i }, defs); el('text', common, cp).textContent = c;
-    const gI = el('g', { 'clip-path': `url(#c${i})` }, svg);
-    const image = el('image', { href: img, preserveAspectRatio: 'none' }, gI);
-    const im = new Image();
-    im.onload = () => {
-      const sc = Math.max(w / im.naturalWidth, bh / im.naturalHeight) * zoom, iw = im.naturalWidth * sc, ih = im.naturalHeight * sc;
-      image.setAttribute('x', x0 - (iw - w) * fx); image.setAttribute('y', top - (ih - bh) * fy);
-      image.setAttribute('width', iw); image.setAttribute('height', ih); window.__n = (window.__n || 0) + 1;
-    };
-    im.src = img;
-    el('text', { ...common, fill: 'none', stroke: '#3b0e0b', 'stroke-width': 1.8 }, svg).textContent = c;
-    x += w + gap * s;
-  });
-  // "Memories of" in script across the top
-  const t0 = el('text', { x: 30, y: 118, 'font-family': 'Script', 'font-size': 84, fill: '#b8322a', stroke: '#fff', 'stroke-width': 11, 'paint-order': 'stroke', 'stroke-linejoin': 'round', transform: 'rotate(-5 30 118)' }, svg);
-  t0.textContent = 'Memories of';
-  // ribbon under the letters
-  const ry = base + 22;
-  el('path', { d: `M88 ${ry} H625 L608 ${ry+21} L625 ${ry+42} H88 L105 ${ry+21} Z`, fill: '#1f3550' }, svg);
-  const t2 = el('text', { x: W / 2, y: ry + 29, 'text-anchor': 'middle', 'font-family': 'Atkinson', 'font-weight': 700, 'font-size': 19, fill: '#fff', 'letter-spacing': 1.1 }, svg);
-  t2.innerHTML = 'MAIN STREET &amp; HOMETOWN · 1930s–’40s';
-  el('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#lin)' }, svg);
-}
-build();
-</script>
 </body></html>
