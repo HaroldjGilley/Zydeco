@@ -96,5 +96,5 @@ image 300 ppi or more, fonts embedded.
 ## v15: large print
 All reader text is 16 pt or larger, so the cover's "Large-Print" claim and KDP's Large Print box hold:
 conversation prompts 18 pt, tips 18 pt, guide 17 pt, place/date lines 17 pt, title, copyright and
-"Colored by" lines 16 pt. Only the photo credits (12 pt, back matter) are smaller.
+"Colored by" lines 16 pt, and the introduction on the photo credits page 16 pt. Only the credit entries themselves (12 pt) are smaller.
 Title page subtitle: "A Large-Print Coloring Book for Seniors" (same on the cover and in the listing).
