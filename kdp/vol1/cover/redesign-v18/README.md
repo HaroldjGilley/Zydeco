@@ -1,0 +1,11 @@
+# Cover v18 mock-up (not the book's cover yet)
+
+The user's layout: the large postcard photo of the two boys alone on the front (subtitle kept in its cream band so
+"Coloring Book" reads at thumbnail size), and on the back the same scene as the blank coloring page and colored in.
+
+- Front photo 21 (Washington, Indiana, 1941): cropped from the 3200 px LOC copy at x 520-2800, y 460-2020
+  (2280 x 1560 px, 325 ppi of real detail as printed), sepia toned with midtones lifted (gamma 0.85), saved as ph21w.jpg.
+- Back cards: l21.png is the interior's page 21 line art and c21w.jpg the same page colored in, both 1300 x 1695
+  from the full 3103 x 4046 page (482 ppi as printed).
+- Front card 0.52 in inside the right trim, 0.535 in above the bottom trim; spine unchanged.
+- An A+ Content draft (970 x 600: photo, page, colored in) was made alongside it.
