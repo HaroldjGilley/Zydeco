@@ -71,3 +71,9 @@ A cover in the style of the linen "large-letter" postcards of the 1930s–50s, w
   2. Put the fonts (Anton, Pacifico, Alfa Slab One, Fraunces, Atkinson) in `fonts/`.
   3. Copy the line art `l13s.png` and `l21s.png` (900 px wide, from `d2/`).
   4. Run `node render.js`, then set the MediaBox to 1264.38 x 810 pt.
+
+## Current cover: v17 (chosen 2026-12-24)
+`cover.html` is v17: v16 with a large front photo (photo 21, 344 ppi of real detail) and the colored-in page as an
+overlapping card. Details and the photo crop recipe are in `redesign-v17/README.md`. v16 is kept as `cover-v16.html`,
+v12 as `cover-v12.html`. Build: put the images and fonts beside cover.html, `node render.js`, then reset the
+MediaBox/CropBox to 1264.38 x 810 pt for KDP, and run `kdp/tools/proof_book.py`.

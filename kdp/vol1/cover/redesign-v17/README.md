@@ -1,5 +1,7 @@
 # Cover v17 mock-up (not the book's cover yet)
 
+**Chosen as the book's cover on 2026-12-24** (now `../cover.html`).
+
 v16 with the large front photo from ChatGPT's v14 design, and the colored-in page as a smaller card overlapping
 the lower right, so the front still says "coloring book" at Amazon thumbnail size.
 

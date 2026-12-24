@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <style>
 /* KDP full wrap, 8.5 x 11 trim, 138 pages on white paper: spine 0.3108 in, bleed 0.125 in.
-   v15: v13 revised from the designer punch list. Fraunces (headings, every digit) + Atkinson Hyperlegible (text).
+   v17: v16 with the large front photo from the v14 design and the colored page as an overlapping card. Fraunces (headings, every digit) + Atkinson Hyperlegible (text).
    Navy carries all key type; brick red is a small accent only. */
 @font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
 @font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
@@ -31,12 +31,14 @@ body { position: relative; overflow: hidden; font-family: Atkinson, sans-serif; 
 .subband { position: absolute; left: .5in; width: 7.5in; top: 3.36in; height: .66in; background: var(--cream); border-radius: .06in;
   text-align: center; line-height: .66in; font-family: Fraunces; font-weight: 900; font-size: 23.5pt; color: var(--navy); white-space: nowrap; }
 .feat { top: 4.2in; font-weight: 700; font-size: 19pt; color: var(--gold); }
-.fp { top: 4.78in; width: 3.3in; }
-.fp img { height: 3.62in; object-position: 50% 0; }
-.f1 { left: .825in; } .f2 { left: 4.375in; }
-.b1 { top: 9.14in; font-weight: 700; font-size: 18pt; color: var(--cream); }
-#front .rule { left: 3.85in; width: .8in; top: 9.72in; background: var(--gold); }
-.au { top: 9.92in; font-weight: 700; font-size: 16pt; letter-spacing: .3em; color: var(--cream); }
+.big { left: .5in; top: 4.78in; width: 6.35in; transform: rotate(-1.6deg); box-shadow: .06in .08in 0 var(--navy2); }
+.big img { height: 4.2in; object-position: 50% 50%; }
+.big .cap { text-align: left; padding: 0 .12in; font-size: 13pt; }
+.big .cap .pl { font-weight: 400; }
+.col { left: 5.2in; top: 6.72in; width: 2.8in; transform: rotate(2.6deg); box-shadow: .06in .08in 0 var(--navy2); border: .02in solid #e3d3b0; }
+.col img { height: 3.15in; object-position: 50% 0; }
+.b1 { position: absolute; left: .78in; top: 9.72in; width: 4.3in; font-weight: 700; font-size: 18pt; line-height: 1.2; color: var(--cream); }
+.au { left: .78in; top: 10.24in; font-weight: 700; font-size: 16pt; letter-spacing: .3em; color: var(--cream); }
 
 /* ---------- SPINE: reads top to bottom; glyphs stay 1/16 in clear of each fold ---------- */
 .sp { position: absolute; left: 50%; top: 50%; width: 10.2in; transform: translate(-50%, -50%) rotate(90deg);
@@ -82,10 +84,9 @@ body { position: relative; overflow: hidden; font-family: Atkinson, sans-serif; 
   <div class="c home">HOME</div>
   <div class="subband">A Large-Print Coloring Book for Seniors</div>
   <div class="c feat">Bold outlines · Easy to color · One picture per page</div>
-  <div class="card fp f1"><img src="ph21s.jpg"><div class="cap">Original photograph</div></div>
-  <div class="card fp f2"><img src="c21w.jpg"><div class="cap">Example colored in</div></div>
-  <div class="c b1"><span class="num">30</span> historic photos, each with a matching page to color</div>
-  <div class="rule"></div>
-  <div class="c au">JUNE HOLLIS</div>
+  <div class="card big"><img src="ph21w.jpg"><div class="cap">Original photograph <span class="pl">· Washington, Indiana, <span class="num">1941</span></span></div></div>
+  <div class="card col"><img src="c21w.jpg"><div class="cap">Example colored in</div></div>
+  <div class="b1"><span class="num">30</span> photos · <span class="num">30</span> pages to color</div>
+  <div class="au" style="position:absolute">JUNE HOLLIS</div>
 </div>
 </body></html>
