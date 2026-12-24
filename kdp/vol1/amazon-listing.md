@@ -1,20 +1,21 @@
 # Amazon KDP listing — Memories of Home, Volume 1
 
-**Title:** Memories of Home Coloring Book
-**Subtitle:** Main Street & Hometown: Large Print, Bold & Easy Pages for Seniors with Alzheimer's & Dementia, with 30 Nostalgic Scenes from the 1930s & '40s
+**Title:** Memories of Home
+**Subtitle:** A Large-Print Coloring Book for Seniors (the same wording is on the cover and the title page; the dementia and Alzheimer's search terms go in the keyword boxes and the description, not the subtitle)
 **Series:** Postcards from Yesterday (Volume 1)
 **Author (pen name):** June Hollis · **Publisher (KDP "Publisher" field):** Moonbeam Manuscripts LLC
-**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **matte**, which suits the flat red, cream and navy design (glossy also works).
+**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **matte**, which suits the navy and cream design (glossy also works).
 **Price:** $12.99 (Amazon.com); royalty about $5.14 per copy at 138 pages
 
 ## Description
 
 Step back to Main Street.
 
-*Memories of Home Coloring Book: Main Street & Hometown* brings together 30 real photographs of small-town America from the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair, the railroad station and the one-room schoolroom. Each photo sits right beside a coloring page drawn from it.
+*Memories of Home: A Large-Print Coloring Book for Seniors* brings together 30 historic photographs of small-town America, taken from 1936 to 1943: the general store, the soda fountain, the barber shop, the county fair, the railroad station and the country schoolroom. Each photo sits right beside a coloring page drawn from it. The coloring pages inside are black-and-white line art, ready for your own colors (the cover shows one example colored in).
 
 **Made for seniors living with Alzheimer's, dementia or memory loss:**
 - Big, bold outlines and large spaces, easy to see and easy to color
+- Large print throughout: every prompt, instruction and guide page is set at 16 pt or larger
 - Real vintage photos, not cartoons, so every page feels familiar and respectful
 - Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
 - Printed on one side only, so markers won't bleed through to the next picture
@@ -41,5 +42,5 @@ A thoughtful gift for a parent or grandparent, and a ready-made activity for mem
 ## KDP questions
 - **AI-generated content: YES.** Images: "Coloring pages generated with AI tools from public-domain photographs; edited." Text: **YES**. The captions, conversation prompts and guide were drafted with AI, then checked and edited (KDP counts AI-drafted text as AI-generated even after editing).
 - **Public domain content:** The photographs are public domain. The book is differentiated by original coloring illustrations, original conversation prompts and caregiver guide. Say so if KDP asks.
-- Low-content book: **No** (it has prompts and a guide). Large print: **Yes**.
+- Low-content book: **No** (it has prompts and a guide). Large print: **Yes** (all reader text is 16 pt or larger; the prompts are 18 pt and the guide 17 pt; only the photo credits are smaller).
 - Adult content: No.

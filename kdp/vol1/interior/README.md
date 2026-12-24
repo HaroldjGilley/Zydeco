@@ -92,3 +92,9 @@ image 300 ppi or more, fonts embedded.
     and `-400-italic` from `@fontsource/fraunces` to `fonts/`).
 - The copyright page has an ISBN line from `order.json` → `isbn`. The custom-book order/QR page is
   off unless `order.json` sets `"promo": true`; a blank page keeps the count at 138.
+
+## v15: large print
+All reader text is 16 pt or larger, so the cover's "Large-Print" claim and KDP's Large Print box hold:
+conversation prompts 18 pt, tips 18 pt, guide 17 pt, place/date lines 17 pt, title, copyright and
+"Colored by" lines 16 pt. Only the photo credits (12 pt, back matter) are smaller.
+Title page subtitle: "A Large-Print Coloring Book for Seniors" (same on the cover and in the listing).

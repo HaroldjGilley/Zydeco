@@ -15,7 +15,7 @@ body { font-family: Atkinson, sans-serif; color: #111; }
 b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 .page { width: 8.625in; height: 11.25in; padding: .725in; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
 .h1 { font-family: Fraunces; font-weight: 900; font-size: 34pt; line-height: 1.1; text-align: center; }
-.sub { text-align: center; font-size: 15pt; line-height: 1.4; margin-top: .12in; }
+.sub { text-align: center; font-size: 17pt; line-height: 1.4; margin-top: .12in; }
 .fill { border-bottom: .025in solid #111; height: .55in; }
 .fill.short { width: 3in; }
 
@@ -31,7 +31,7 @@ b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 
 /* copyright */
 .copy { justify-content: flex-end; }
-.cbox p { font-size: 11.5pt; line-height: 1.45; margin-top: .12in; max-width: 6in; }
+.cbox p { font-size: 16pt; line-height: 1.45; margin-top: .12in; max-width: 6in; }
 
 /* owner */
 .owner { padding: 1.2in 1in; }
@@ -40,10 +40,10 @@ b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 .owner .lbl { font-size: 17pt; font-weight: 700; margin-top: .35in; }
 
 /* how to */
-.how .kicker { text-align: center; font-weight: 700; font-size: 13pt; letter-spacing: .16em; margin-top: .2in; }
+.how .kicker { text-align: center; font-weight: 700; font-size: 16pt; letter-spacing: .16em; margin-top: .2in; }
 .how .h1 { margin-top: .08in; }
 .tips { list-style: none; margin-top: .4in; }
-.tips li { position: relative; font-size: 16.5pt; line-height: 1.38; padding-left: .5in; margin-bottom: .2in; }
+.tips li { position: relative; font-size: 18pt; line-height: 1.38; padding-left: .5in; margin-bottom: .2in; }
 .tips li::before { content: ""; position: absolute; left: .05in; top: .1in; width: .22in; height: .22in; border: .035in solid #111; border-radius: 50%; }
 
 /* try colors */
@@ -60,7 +60,7 @@ b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 /* memory pages */
 .memory .h1 { margin-top: .1in; }
 .memory .ln { border-bottom: .02in solid #777; height: .58in; }
-.memory .sig { margin-top: auto; display: flex; align-items: flex-end; gap: .15in; font-size: 14pt; font-weight: 700; }
+.memory .sig { margin-top: auto; display: flex; align-items: flex-end; gap: .15in; font-size: 16pt; font-weight: 700; }
 .memory .sig .fill { flex: 1; height: .4in; }
 .memory .sig .fill.short { flex: 0 0 1.6in; }
 .hometown .q { font-size: 17pt; font-weight: 700; margin-top: .32in; }
@@ -72,10 +72,10 @@ b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 .tbox { position: absolute; left: .72in; right: .72in; bottom: .72in; background: rgba(255,255,255,.95); border: .035in solid #111; border-radius: .2in; padding: .18in .32in .12in; box-shadow: 0 .03in .12in rgba(0,0,0,.35); }
 .tbox.top { top: .72in; bottom: auto; }
 .pt { font-family: Fraunces; font-weight: 900; font-size: 30pt; line-height: 1.05; text-align: center; }
-.pr { text-align: center; font-size: 15pt; margin-top: .05in; padding-bottom: .12in; border-bottom: .02in solid #999; margin-bottom: .1in; }
-.talk b { font-size: 16pt; }
+.pr { text-align: center; font-size: 17pt; margin-top: .05in; padding-bottom: .12in; border-bottom: .02in solid #999; margin-bottom: .1in; }
+.talk b { font-size: 18pt; }
 .talk ul { list-style: none; margin-top: .05in; }
-.talk li { position: relative; font-size: 15.5pt; line-height: 1.28; padding-left: .3in; margin-bottom: .06in; }
+.talk li { position: relative; font-size: 18pt; line-height: 1.28; padding-left: .3in; margin-bottom: .06in; }
 .talk li::before { content: ""; position: absolute; left: .02in; top: .1in; width: .13in; height: .13in; background: #111; border-radius: 50%; }
 
 /* coloring pages: one big drawing, nothing else on the page */
@@ -87,21 +87,21 @@ b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 .title .kick { display: flex; align-items: center; justify-content: center; gap: .22in; font-weight: 700; font-size: 18pt; letter-spacing: .3em; }
 .title .kick i { display: block; width: .9in; border-top: .025in solid #111; }
 .title .big { font-family: Fraunces; font-weight: 900; font-size: 92pt; line-height: 1; margin-top: .1in; }
-.title .s1 { font-weight: 700; font-size: 16pt; margin-top: .2in; }
-.title .s2 { font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 14pt; margin-top: .08in; }
+.title .s1 { font-weight: 700; font-size: 20pt; margin-top: .2in; }
+.title .s2 { font-family: Fraunces; font-style: italic; font-weight: 600; font-size: 16pt; margin-top: .08in; }
 .title .tart { margin-top: .45in; width: 4.3in; border: .03in solid #111; border-radius: 0; padding: .06in; }
-.title .t4 { font-family: Atkinson; font-weight: 700; font-size: 13pt; letter-spacing: .3em; }
+.title .t4 { font-family: Atkinson; font-weight: 700; font-size: 16pt; letter-spacing: .3em; }
 .ed .hd { font-family: Fraunces; font-weight: 900; font-size: 30pt; padding-bottom: .14in; border-bottom: .02in solid #111; margin-top: .15in; }
-.ed .sh { font-weight: 700; font-size: 17pt; margin-top: .32in; }
-.ed p { font-size: 15.5pt; line-height: 1.42; margin-top: .08in; }
+.ed .sh { font-weight: 700; font-size: 19pt; margin-top: .32in; }
+.ed p { font-size: 17pt; line-height: 1.4; margin-top: .08in; }
 .copy.ed { justify-content: flex-start; }
-.copy.ed p { font-size: 13pt; }
+.copy.ed p { font-size: 16pt; }
 
-.title .s3 { font-weight: 700; font-size: 11.5pt; letter-spacing: .22em; margin-top: .14in; }
+.title .s3 { font-weight: 700; font-size: 16pt; letter-spacing: .22em; margin-top: .14in; }
 .title .tart { margin-top: .35in; width: 3.9in; }
 .title .pub { display: flex; align-items: center; justify-content: center; gap: .1in; margin-top: .12in; }
 .title .pub .car { width: .5in; height: .21in; }
-.title .pub span { font-weight: 700; font-size: 10.5pt; letter-spacing: .2em; }
+.title .pub span { font-weight: 700; font-size: 16pt; letter-spacing: .2em; }
 
 /* v9 bold & easy front matter */
 .title .tart img { height: 3.7in; object-fit: cover; object-position: center 35%; }

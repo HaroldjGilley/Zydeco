@@ -8,7 +8,7 @@
 #   captions     each photo page and memory page matches order.json; year and place agree with the LOC record
 #   credits      every caption appears in the credits with the right LOC number
 #   page refs    "page N" points at the page that holds what the sentence names
-#   claims       "between YYYY and YYYY" equals the earliest and latest photo; counts ("30 real photos",
+#   claims       "between YYYY and YYYY" equals the earliest and latest photo; counts ("30 real/historic photos",
 #                "three conversation starters") equal the real counts
 #   era          every way the book writes its date range, so they can be made the same
 #   typography   doubled words, double spaces, prompts without end punctuation
@@ -143,7 +143,7 @@ for w, t in ALL:
     for m in re.finditer(r"between (\d{4}) and (\d{4})", flat(t)):
         ok = years and (int(m.group(1)), int(m.group(2))) == (min(years), max(years))
         add("PASS" if ok else "FAIL", "claims", f"{w}: '{m.group(0)}' vs photos {min(years)}–{max(years)}")
-    for m in re.finditer(r"\b(\d+) (?:real |big, bold |nostalgic )?(photographs|photos|pages to color|scenes)\b", flat(t)):
+    for m in re.finditer(r"\b(\d+) (?:real |historic |big, bold |nostalgic )?(photographs|photos|pages to color|pages|scenes)\b", flat(t)):
         ok = int(m.group(1)) == len(caps)
         add("PASS" if ok else "FAIL", "claims", f"{w}: '{m.group(0)}' vs {len(caps)} scenes")
 NUM = {"two": 2, "three": 3, "four": 4, "five": 5}

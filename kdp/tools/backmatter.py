@@ -30,18 +30,18 @@ for f, v in order["captions"].items():
     last, _, first = x["photographer"].partition(", ")
     entries.append((v["name"], v["relation"], cap(first + " " + last).strip(), x["id"].rstrip("/").split("/")[-1]))
 y = heading("About the Photographs", H - M - 20)
-y = para("Every photograph in this book was taken between 1936 and 1943 by photographers of the U.S. Farm Security Administration and Office of War Information, who traveled the country recording everyday American life. The originals are kept at the Library of Congress, Prints & Photographs Division, FSA/OWI Collection, and have no known restrictions on use. The coloring pages were drawn from these photographs with the help of AI, simplified into large, easy shapes.", y, 13)
+y = para("Every photograph in this book was taken between 1936 and 1943 by photographers of the U.S. Farm Security Administration and Office of War Information, who traveled the country recording everyday American life. The originals are kept at the Library of Congress, Prints & Photographs Division, FSA/OWI Collection, and have no known restrictions on use. The coloring pages were drawn from these photographs with the help of AI, simplified into large, easy shapes.", y, 14)
 y = para("Photograph credits (title, place and year · photographer · Library of Congress number):", y, 12, font="Helv-Bold")
 half = (len(entries) + 1) // 2
 def credits(rows, y):
     for n, (name, rel, ph, lccn) in rows:
-        c.setFont("Helv-Bold", 11); c.drawString(M, y, f"{n}. {name}")
-        c.setFont("Helv", 11); c.drawString(M + 18, y - 14, f"{rel}  ·  {ph}  ·  LC {lccn}"); y -= 34
+        c.setFont("Helv-Bold", 12); c.drawString(M, y, f"{n}. {name}")
+        c.setFont("Helv", 12); c.drawString(M + 18, y - 15, f"{rel}  ·  {ph}  ·  LC {lccn}"); y -= 35
     return y
-credits(list(enumerate(entries, 1))[:12], y)
+credits(list(enumerate(entries, 1))[:13], y)
 c.showPage()
 y = heading("Photograph Credits (continued)", H - M - 20)
-credits(list(enumerate(entries, 1))[12:], y)
+credits(list(enumerate(entries, 1))[13:], y)
 c.showPage()
 # the custom-book order page is off unless order.json sets "promo": true
 if order.get("promo"):
@@ -58,7 +58,7 @@ if order.get("promo"):
 
 # favorite memories page
 y = heading("Our Favorite Memories", H - M - 20)
-y = para("Write down the stories that came up while you colored together.", y, 13)
+y = para("Write down the stories that came up while you colored together.", y, 16)
 c.setLineWidth(0.8)
 while y > M + 10: y -= 34; c.line(M, y, W - M, y)
 c.showPage()
