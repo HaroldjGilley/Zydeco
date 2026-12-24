@@ -51,7 +51,7 @@ no patterns, no texture, no shading. Realistic and grown-up, not cartoon.
 Busiest by measure: #04 Hardware, #30 Schoolroom, #27 Depot, #23 Picnic,
 #13 Tourist Welcome, #11 Barber Shop.
 
-**Result (v9):** all 22 clean-up and redraw pages were redrawn as close-ups (24 vidIQ
+**Result (v9):** all 22 clean-up and redraw pages were redrawn as close-ups (25 vidIQ
 images in all, 2 of them redos: #17 baker refit, #18 bakery-truck sign). With pockets
 under 0.04 sq in and slivers under 1/8 in wide filled, all 30 pages pass: regions 27 to 86 (was up to 496), median
 line 2.8 to 4.0 mm. Tight-area share is 20 to 46%; it runs high only where the gaps
