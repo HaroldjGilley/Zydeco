@@ -55,3 +55,14 @@ least ink cut away; overrides used: 07:40 19:230 20:240 26:250 29:150, and earli
 2 px, and upscales to 3103x4046 (300 ppi full-bleed), written to `int2/d2/NN.png`.
 fill.py's clouds and flowers are no longer used. Interior output: 138 pages,
 621x810 pt, images 300 ppi, fonts embedded.
+
+## v8: traced lines, true print resolution
+
+The v7 pages had enough pixels (3103x4046 = 360 ppi) but were enlarged from 1152 px
+drawings, so line edges showed stair-steps at print size. `vectorize_pages.py` now
+does the same crop, speck removal and 2 px thickening at the drawing's own size,
+then traces the lines into smooth curves with potrace (`-a 1.2 -O 0.6 -t 10`) and
+redraws them anti-aliased straight at 3103x4046 (360 ppi). No enlarging step is left.
+Usage: `python3 vectorize_pages.py <dir with sNN.jpg> <out dir> '{"NN": crop_top, ...}'`
+(needs `apt-get install potrace`). Interior output: 138 pages, 621x810 pt, every
+image 300 ppi or more, fonts embedded.
