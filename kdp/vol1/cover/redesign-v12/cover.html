@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* KDP full wrap, 8.5 x 11 trim, 138 pages on white paper: spine 0.3108 in, bleed 0.125 in.
+   Two typefaces only: Alfa Slab One (headings, digits) and Atkinson Hyperlegible (text); the script is used once, for "Memories of". */
+@font-face { font-family: Slab; src: url(fonts/alfa-slab-one-latin-400-normal.woff2); }
+@font-face { font-family: Script; src: url(fonts/pacifico-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
+@page { size: 17.5608in 11.25in; margin: 0; }
+:root { --red: #c8342a; --navy: #1d3a63; --yellow: #ffd34f; --cream: #fbf3e2; --ink: #26262e; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 17.5608in; height: 11.25in; }
+body { position: relative; overflow: hidden; background: var(--cream); font-family: Atkinson, sans-serif; color: var(--ink); }
+.abs { position: absolute; }
+.num { font-family: Slab; font-weight: 400; letter-spacing: .01em; }   /* Atkinson's zero is slashed */
+.panel { position: absolute; top: 0; height: 11.25in; }
+#back { left: 0; width: 8.625in; } #spine { left: 8.625in; width: .3108in; background: var(--navy); } #front { left: 8.9358in; width: 8.625in; }
+.top { position: absolute; left: 0; right: 0; top: 0; height: 2.05in; background: var(--red); }
+.bot { position: absolute; left: 0; right: 0; bottom: 0; height: 1.85in; background: var(--navy); }
+.frame { position: absolute; background: #fff; padding: .09in .09in 0; box-shadow: 0 .02in .06in rgba(40,30,20,.22); }
+.frame img { display: block; width: 100%; }
+.frame .cap { font-weight: 700; font-size: 12pt; letter-spacing: .08em; color: var(--navy); text-align: center; height: .36in; line-height: .36in; }
+.go svg { display: block; width: 100%; height: 100%; }
+.go { position: absolute; width: .62in; height: .62in; border-radius: 50%; background: var(--red); }
+
+/* ---------- FRONT: trim runs x 0-8.5 in, bleed on the right ---------- */
+#front .c { position: absolute; left: 0; width: 8.5in; text-align: center; }
+.k1 { top: .62in; font-family: Slab; font-size: 33pt; color: #fff; letter-spacing: .02em; white-space: nowrap; }
+.k2 { top: 1.3in; font-weight: 700; font-size: 18.5pt; color: var(--yellow); }
+.mof { top: 2.12in; font-family: Script; font-size: 46pt; line-height: 1.2; color: var(--red); transform: rotate(-3deg); }
+.home { top: 2.98in; font-family: Slab; font-size: 120pt; line-height: 1; color: var(--navy); letter-spacing: .04em; text-shadow: .055in .055in 0 var(--red); }
+.fp { top: 4.82in; width: 3.2in; }
+.fp img { height: 4.0in; object-fit: cover; object-position: 50% 0; }
+.f1 { left: .6in; } .f2 { left: 4.7in; }
+#front .go { left: 3.94in; top: 6.55in; }
+.b1 { top: 9.78in; font-weight: 700; font-size: 17pt; color: #fff; letter-spacing: .02em; }
+.b2 { top: 10.28in; font-weight: 700; font-size: 15pt; color: var(--yellow); letter-spacing: .32em; }
+
+/* ---------- SPINE: reads top to bottom ---------- */
+.sp { position: absolute; left: 50%; top: 50%; width: 10.2in; transform: translate(-50%, -50%) rotate(90deg);
+  display: flex; align-items: center; justify-content: space-between; white-space: nowrap; color: #fff; }
+.sp .t { font-family: Slab; font-size: 14pt; letter-spacing: .06em; }
+.sp .v { font-weight: 700; font-size: 11pt; letter-spacing: .14em; color: var(--yellow); }
+.sp .a { font-weight: 700; font-size: 11pt; letter-spacing: .2em; }
+
+/* ---------- BACK: trim runs x 0.125-8.625 in, bleed on the left ---------- */
+.hd { left: .625in; top: .5in; width: 5.9in; font-family: Slab; font-size: 29pt; line-height: 1.18; color: #fff; }
+.stamp { right: .55in; top: .42in; width: 1.18in; height: 1.42in; padding: .08in; background: #fff; transform: rotate(4deg);
+  border: .05in dotted var(--cream); box-shadow: 0 .02in .06in rgba(0,0,0,.3); }
+.stamp .in { width: 100%; height: 100%; background: url(t25.jpg) center 30% / cover; position: relative; border: .02in solid #7a1e18; }
+.stamp .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 6.5pt; letter-spacing: .1em; text-align: center; padding: .025in 0; }
+.lede { left: .625in; top: 2.35in; width: 7.5in; font-size: 14.5pt; line-height: 1.45; }
+.bp { top: 3.95in; width: 1.95in; }
+.bp img { height: 2.55in; object-fit: cover; }
+.p1 { left: .625in; } .p2 { left: 3.16in; }
+#back .go { left: 2.65in; top: 5.0in; width: .5in; height: .5in; }
+.list { left: 5.45in; top: 3.95in; width: 2.95in; list-style: none; }
+.list li { font-size: 14.5pt; font-weight: 700; color: var(--navy); line-height: 1.2; padding: .1in 0 .1in .38in; position: relative; }
+.list li::before { content: ""; position: absolute; left: 0; top: .12in; width: .22in; height: .22in; border-radius: .04in; background: var(--red); }
+.list li::after { content: ""; position: absolute; left: .075in; top: .135in; width: .06in; height: .13in; border: solid #fff; border-width: 0 .03in .03in 0; transform: rotate(40deg); }
+.pf { left: .625in; width: 7.5in; top: 7.35in; text-align: center; font-weight: 700; font-size: 16pt; color: var(--red); }
+.gift { left: .625in; width: 7.5in; top: 7.78in; text-align: center; font-size: 14.5pt; }
+.tag { left: .625in; width: 7.5in; top: 8.45in; text-align: center; font-family: Slab; font-size: 22pt; color: var(--navy); letter-spacing: .02em; }
+.pub { left: .625in; top: 10.08in; font-weight: 700; font-size: 13pt; letter-spacing: .2em; color: #fff; }
+.ser { left: .625in; top: 10.42in; font-weight: 700; font-size: 12pt; letter-spacing: .12em; color: var(--yellow); }
+.barcode { right: .375in; bottom: .375in; width: 2.0in; height: 1.2in; background: #fff; } /* KDP prints the barcode here */
+</style></head>
+<body>
+
+<div id="back" class="panel">
+  <div class="top"></div><div class="bot"></div>
+  <div class="abs hd">Bring back the good old days, one page at a time.</div>
+  <div class="abs stamp"><div class="in"><div class="cap">HOMETOWN POST</div></div></div>
+  <div class="abs lede">Real photographs of small-town America from the years many of us grew up in, each one paired with a big, bold page to color. Look at the photo, remember, then color and talk. Made for people living with memory loss, and for the families and caregivers who share the time with them.</div>
+  <div class="frame bp p1"><img src="t21.jpg"><div class="cap">THE PHOTO</div></div>
+  <div class="go"><svg viewBox="0 0 10 10"><path d="M2.3 5H7.2M5.2 3L7.4 5L5.2 7" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="frame bp p2"><img src="l21.png"><div class="cap">THE PAGE</div></div>
+  <ul class="abs list">
+    <li><span class="num">30</span> real photographs</li>
+    <li><span class="num">30</span> big, bold pages</li>
+    <li>One picture per page</li>
+    <li>Printed on one side</li>
+    <li>Talk-about questions</li>
+    <li>Caregiver guide inside</li>
+  </ul>
+  <div class="abs pf">Perfect for family visits, memory care and activity groups.</div>
+  <div class="abs gift">A thoughtful gift for parents and grandparents.</div>
+  <div class="abs tag">Look. Remember. Color. Share.</div>
+  <div class="abs pub">MOONBEAM MANUSCRIPTS</div>
+  <div class="abs ser">Postcards from Yesterday · Volume <span class="num">1</span></div>
+  <div class="abs barcode"></div>
+</div>
+
+<div id="spine" class="panel"><div class="sp"><span class="t">MEMORIES OF HOME</span><span class="v">VOL. <span class="num">1</span></span><span class="a">JUNE HOLLIS</span></div></div>
+
+<div id="front" class="panel">
+  <div class="top"></div><div class="bot"></div>
+  <div class="c k1">LARGE PRINT · BOLD &amp; EASY</div>
+  <div class="c k2">Coloring Book for Seniors with Alzheimer’s &amp; Dementia</div>
+  <div class="c mof">Memories of</div>
+  <div class="c home">HOME</div>
+  <div class="frame fp f1"><img src="ph13s.jpg"><div class="cap">THE REAL PHOTO</div></div>
+  <div class="go"><svg viewBox="0 0 10 10"><path d="M2.3 5H7.2M5.2 3L7.4 5L5.2 7" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="frame fp f2"><img src="c13w.jpg"><div class="cap">COLOR THE PAGE</div></div>
+  <div class="c b1"><span class="num">30</span> REAL <span class="num">1930</span>s–<span class="num">40</span>s PHOTOS + MATCHING PAGES TO COLOR</div>
+  <div class="c b2">JUNE HOLLIS</div>
+</div>
+</body></html>
