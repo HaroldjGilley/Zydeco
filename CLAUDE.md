@@ -7,3 +7,7 @@
   full size (`kdp/vol1/interior/vectorize_pages.py`); photos are sharpened with
   Real-ESRGAN (see README). Check every PDF with `pdfimages -list` before delivery,
   and look at a 300 dpi render of a coloring page at 100% for jagged edges.
+- **Proof every book before delivery:** run the `kdp-proof` skill (`.claude/skills/kdp-proof`,
+  `kdp/tools/proof_book.py`) on the interior and cover after every build. No FAIL may be open,
+  and the word-by-word read covers every page, every caption against its photo, and every
+  word drawn in a coloring page.

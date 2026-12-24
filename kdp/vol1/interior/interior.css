@@ -1,5 +1,7 @@
 @font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
 @font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 400; src: url(fonts/fraunces-latin-400-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 400; font-style: italic; src: url(fonts/fraunces-latin-400-italic.woff2); }
 @font-face { font-family: Fraunces; font-weight: 600; font-style: italic; src: url(fonts/fraunces-latin-600-italic.woff2); }
 @font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
 @font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
@@ -9,7 +11,8 @@
 @page { size: 8.625in 11.25in; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Atkinson, sans-serif; color: #111; }
-.num { font-family: Fraunces; font-weight: 700; }
+.num { font-family: Fraunces; font-weight: inherit; }  /* digits match the weight of the words around them */
+b .num, strong .num, .h1 .num, .hd .num, .pt .num { font-weight: 700; }
 .page { width: 8.625in; height: 11.25in; padding: .725in; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
 .h1 { font-family: Fraunces; font-weight: 900; font-size: 34pt; line-height: 1.1; text-align: center; }
 .sub { text-align: center; font-size: 15pt; line-height: 1.4; margin-top: .12in; }

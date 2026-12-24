@@ -6,6 +6,7 @@
 @font-face { font-family: Script; src: url(fonts/pacifico-latin-400-normal.woff2); }
 @font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
 @font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 400; src: url(fonts/fraunces-latin-400-normal.woff2); }
 @font-face { font-family: Fraunces; font-weight: 600; font-style: italic; src: url(fonts/fraunces-latin-600-italic.woff2); }
 @font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
 @font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
@@ -16,7 +17,7 @@
 html, body { width: 17.5608in; height: 11.25in; }
 body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink); overflow: hidden; background: var(--cream); }
 .abs { position: absolute; }
-.num { font-family: Fraunces; font-weight: 700; }
+.num { font-family: Fraunces; font-weight: inherit; }
 /* linen texture, like the postcards of the 1930s and '40s */
 .linen { background-image:
   repeating-linear-gradient(0deg, rgba(120,90,50,.07) 0 1px, transparent 1px 4px),
@@ -56,7 +57,7 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
 .stamp .in { width: 100%; height: 100%; background: url(t25.jpg) center 30% / cover; position: relative; border: .02in solid var(--red2); }
 .stamp .v { position: absolute; left: .04in; top: .02in; font-family: Slab; color: #fff; font-size: 17pt; text-shadow: 0 0 .04in rgba(0,0,0,.6); }
 .stamp .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 7.5pt; letter-spacing: .12em; text-align: center; padding: .03in 0; }
-.pm2 { position: absolute; right: 1.5in; top: .95in; width: 2.2in; height: 1.4in; transform: rotate(-10deg); opacity: .75; }
+.pm2 { position: absolute; z-index: 5; right: 1.05in; top: .98in; width: 2.0in; height: 1.3in; transform: rotate(-10deg); opacity: .75; }
 .divider { position: absolute; left: 4.62in; top: 2.25in; bottom: 2.4in; border-left: .025in solid #9c8a6a; }
 .msg { position: absolute; left: .65in; top: 2.25in; width: 3.7in; }
 .hi { font-family: Script; font-size: 23pt; color: var(--red); line-height: 1.2; }
@@ -86,13 +87,13 @@ body { position: relative; font-family: Atkinson, sans-serif; color: var(--ink);
   <symbol id="postmark" viewBox="0 0 230 150">
     <g fill="none" stroke="#1f3550" stroke-width="3">
       <circle cx="75" cy="75" r="64"/><circle cx="75" cy="75" r="44"/>
-      <path d="M140 45 q12 -8 24 0 t24 0 t24 0 t24 0"/><path d="M140 65 q12 -8 24 0 t24 0 t24 0 t24 0"/>
-      <path d="M140 85 q12 -8 24 0 t24 0 t24 0 t24 0"/><path d="M140 105 q12 -8 24 0 t24 0 t24 0 t24 0"/>
+      <path d="M148 45 q12 -8 24 0 t24 0 t24 0 t24 0"/><path d="M148 65 q12 -8 24 0 t24 0 t24 0 t24 0"/>
+      <path d="M148 85 q12 -8 24 0 t24 0 t24 0 t24 0"/><path d="M148 105 q12 -8 24 0 t24 0 t24 0 t24 0"/>
     </g>
     <path id="arc" d="M75 75 m-54 0 a54 54 0 1 1 108 0 a54 54 0 1 1 -108 0" fill="none"/>
     <text font-family="Atkinson" font-weight="700" font-size="16" fill="#1f3550"><textPath href="#arc" startOffset="0" textLength="334" lengthAdjust="spacing">POSTCARDS FROM YESTERDAY ★</textPath></text>
     <text x="75" y="70" text-anchor="middle" font-family="Slab" font-size="17" fill="#1f3550">VOL. 1</text>
-    <text x="75" y="91" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="17" fill="#1f3550">1930–49</text>
+    <text x="75" y="91" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="15" fill="#1f3550">1930s–40s</text>
   </symbol>
   <symbol id="moon" viewBox="0 0 52 52"><path d="M34 4 A22 22 0 1 0 48 36 A17 17 0 1 1 34 4 Z" fill="currentColor"/></symbol>
   <symbol id="car" viewBox="0 0 124 52">
@@ -204,8 +205,8 @@ async function build() {
   t0.textContent = 'Memories of';
   // ribbon under the letters
   const ry = base + 22;
-  el('path', { d: `M120 ${ry} H593 L578 ${ry+21} L593 ${ry+42} H120 L135 ${ry+21} Z`, fill: '#1f3550' }, svg);
-  const t2 = el('text', { x: W / 2, y: ry + 29, 'text-anchor': 'middle', 'font-family': 'Atkinson', 'font-weight': 700, 'font-size': 20.5, fill: '#fff', 'letter-spacing': 1.4 }, svg);
+  el('path', { d: `M88 ${ry} H625 L608 ${ry+21} L625 ${ry+42} H88 L105 ${ry+21} Z`, fill: '#1f3550' }, svg);
+  const t2 = el('text', { x: W / 2, y: ry + 29, 'text-anchor': 'middle', 'font-family': 'Atkinson', 'font-weight': 700, 'font-size': 19, fill: '#fff', 'letter-spacing': 1.1 }, svg);
   t2.innerHTML = 'MAIN STREET &amp; HOMETOWN · 1930s–’40s';
   el('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#lin)' }, svg);
 }

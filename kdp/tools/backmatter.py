@@ -1,5 +1,6 @@
 # Usage: python3 backmatter.py <order.json> <sources.json> <width_pt> <height_pt> <out.pdf>
-# Four back pages: photo credits (2), the custom-book page, and a "favorite memories" writing page.
+# Back pages: photo credits (2), a "favorite memories" writing page, then either the
+# custom-book order page (order.json "promo": true) or a blank page.
 import json, sys, re
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import simpleSplit
@@ -42,20 +43,24 @@ c.showPage()
 y = heading("Photograph Credits (continued)", H - M - 20)
 credits(list(enumerate(entries, 1))[12:], y)
 c.showPage()
-# the custom book
-y = heading("Make One From Your Own Family Photos", H - M - 30)
-y = para("Loved this book? We can make one just like it from your family's own pictures: parents, grandchildren, the old house, a wedding day, a favorite pet. Every photo sits beside its own large-print coloring page, with your loved one's name on the cover.", y - 10, 15)
-y = para("Send us 10 to 30 photos from your phone. We draw the pages, you approve a proof, and you receive a ready-to-print PDF of your family's own book.", y, 15)
-w = qr.QrCodeWidget(SHOP); b = w.getBounds()
-d = Drawing(200, 200, transform=[200 / (b[2] - b[0]), 0, 0, 200 / (b[3] - b[1]), 0, 0]); d.add(w)
-renderPDF.draw(d, c, (W - 200) / 2, y - 220)
-c.setFont("Helv-Bold", 15); c.drawCentredString(W / 2, y - 245, "Scan with your phone's camera to order")
-c.setFont("Helv", 12); c.drawCentredString(W / 2, y - 268, SHOP.replace("https://", ""))
-c.setFont("Helv-Italic", 12); c.drawCentredString(W / 2, M, "Memories of Home · June Hollis")
-c.showPage()
+# the custom-book order page is off unless order.json sets "promo": true
+if order.get("promo"):
+    y = heading("Make One From Your Own Family Photos", H - M - 30)
+    y = para("Loved this book? We can make one just like it from your family's own pictures: parents, grandchildren, the old house, a wedding day, a favorite pet. Every photo sits beside its own large-print coloring page, with your loved one's name on the cover.", y - 10, 15)
+    y = para("Send us 10 to 30 photos from your phone. We draw the pages, you approve a proof, and you receive a ready-to-print PDF of your family's own book.", y, 15)
+    w = qr.QrCodeWidget(SHOP); b = w.getBounds()
+    d = Drawing(200, 200, transform=[200 / (b[2] - b[0]), 0, 0, 200 / (b[3] - b[1]), 0, 0]); d.add(w)
+    renderPDF.draw(d, c, (W - 200) / 2, y - 220)
+    c.setFont("Helv-Bold", 15); c.drawCentredString(W / 2, y - 245, "Scan with your phone's camera to order")
+    c.setFont("Helv", 12); c.drawCentredString(W / 2, y - 268, SHOP.replace("https://", ""))
+    c.setFont("Helv-Italic", 12); c.drawCentredString(W / 2, M, "Memories of Home · June Hollis")
+    c.showPage()
+
 # favorite memories page
 y = heading("Our Favorite Memories", H - M - 20)
 y = para("Write down the stories that came up while you colored together.", y, 13)
 c.setLineWidth(0.8)
 while y > M + 10: y -= 34; c.line(M, y, W - M, y)
-c.showPage(); c.save()
+c.showPage()
+if not order.get("promo"): c.showPage()  # blank last page keeps the page count even
+c.save()

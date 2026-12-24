@@ -81,3 +81,14 @@ image 300 ppi or more, fonts embedded.
   copyright "© 2026 June Hollis, Published by Moonbeam Manuscripts LLC"; Try Your Colors
   has 6 big boxes. Cover: pen name on front and spine, moon mark and MOONBEAM MANUSCRIPTS
   on the back.
+
+## v10: proofed
+- Proofed word by word with the `kdp-proof` skill (`kdp/tools/proof_book.py`). Fixed:
+  - the `&#x27;` misprint on page 108 (from the escaping in `make_html.py`);
+  - 13 captions that didn't match their photos or the LOC record (#19 is now "Choosing the Fruit");
+  - the #12 drawing, now showing the photo's P.O. BOTTO sign;
+  - the cartoon "Good Old Days" page, redrawn in the bold style (`d3/G.png`);
+  - digits in body text now use the same weight as the words (add `fraunces-latin-400-normal.woff2`
+    and `-400-italic` from `@fontsource/fraunces` to `fonts/`).
+- The copyright page has an ISBN line from `order.json` → `isbn`. The custom-book order/QR page is
+  off unless `order.json` sets `"promo": true`; a blank page keeps the count at 138.

@@ -5,7 +5,7 @@ order = json.load(open(sys.argv[1])); PH = sys.argv[2]; OUT = sys.argv[3]
 caps = sorted(order["captions"].items())
 import os
 POV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pov.json")))
-E = html.escape
+E = lambda s: html.escape(s, quote=False)  # no &#x27; entities: num() would split their digits
 def num(s):  # Atkinson's zero is slashed; set digits in Fraunces
     import re
     return re.sub(r"(\d+)", r'<span class="num">\1</span>', s)
@@ -24,8 +24,10 @@ page("title", """
   <div class="tart"><img src="d3/25.png"></div>
   <div class="t4">JUNE HOLLIS</div>
   <div class="pub"><span>MOONBEAM MANUSCRIPTS LLC</span></div>""")
+ISBN = order.get("isbn") or "[from KDP]"  # the proof check stops the build while this placeholder is here
 page("copy ed", f"""<div class="hd">Copyright</div>
   <p>Copyright © <span class="num">2026</span> June Hollis<br>All rights reserved.</p>
+  <p>ISBN {num(E(ISBN))} (paperback)</p>
   <p><i>Memories of Home</i> is Volume <span class="num">1</span> of the <i>Postcards from Yesterday</i> series.<br>Published by Moonbeam Manuscripts LLC.</p>
   <div class="sh">About the photographs</div>
   <p>The photographs in this book were made between <span class="num">1936</span> and <span class="num">1943</span> by the U.S. Farm Security Administration and Office of War Information. They are held by the Library of Congress, Prints &amp; Photographs Division, and are in the public domain. Full credits begin on page <span class="num">135</span>.</p>
@@ -91,7 +93,8 @@ for k, (f, c) in enumerate(caps, 1):
 lf, lc = caps[-1]
 page("memory", memory("Your Memories", f"{E(lc['name'])} &nbsp;·&nbsp; {num(E(lc['relation']))}<br>Write down a story, a name or a place it brought to mind."))
 blank()
-lettering(["The Good", "Old Days"], "l2")
+page("color", '<img src="d3/G.png">')  # closing page, same bold style
+blank()
 # back matter (4 pages) is appended from backmatter.py by the build step
 
 css = open(__file__.replace("make_html.py", "interior.css")).read()

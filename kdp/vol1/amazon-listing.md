@@ -18,7 +18,7 @@ Step back to Main Street.
 - Real vintage photos, not cartoons, so every page feels familiar and respectful
 - Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
 - Printed on one side only, so markers won't bleed through to the next picture
-- A short guide for families and caregivers, a color test page, two hand-lettered bonus pages ("Home Sweet Home" and "The Good Old Days"), and a memory page after every picture to write down the stories that come up
+- A short guide for families and caregivers, a color test page, a bold warm-up page ("Home Sweet Home") and closing page ("The Good Old Days"), and a memory page after every picture to write down the stories that come up
 
 A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.
 
@@ -39,7 +39,7 @@ A thoughtful gift for a parent or grandparent, and a ready-made activity for mem
 - Health, Fitness & Dieting > Diseases & Physical Ailments > Alzheimer's Disease
 
 ## KDP questions
-- **AI-generated content: YES.** Images: "Coloring pages generated with AI tools from public-domain photographs; edited." Text: no (written by the author).
+- **AI-generated content: YES.** Images: "Coloring pages generated with AI tools from public-domain photographs; edited." Text: **YES**. The captions, conversation prompts and guide were drafted with AI, then checked and edited (KDP counts AI-drafted text as AI-generated even after editing).
 - **Public domain content:** The photographs are public domain. The book is differentiated by original coloring illustrations, original conversation prompts and caregiver guide. Say so if KDP asks.
 - Low-content book: **No** (it has prompts and a guide). Large print: **Yes**.
 - Adult content: No.
