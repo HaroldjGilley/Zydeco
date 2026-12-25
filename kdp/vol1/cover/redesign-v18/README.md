@@ -16,3 +16,9 @@ The user's layout: the large postcard photo of the two boys alone on the front (
 Card labels removed; cards widened to 3.2 in (images 3.6 in tall, 433 ppi) with a red arrow between them;
 "Look. Color. Share." and the publisher moved down to level with the barcode area, which stays clear
 (checked on a render); the second paragraph narrowed to 7.2 in so it no longer ends on a one-word line.
+
+## Front photo rebuilt from the LOC master (2026-12-25)
+The front photo is now cut from the 5000 x 4132 TIFF master (tile.loc.gov .../8c36908u.tif) at x 812-4375,
+y 719-3156: 3563 x 2437 px, 507 ppi of real detail as printed (was 325 ppi from a 3200 px copy). Small bright dust
+specks (under 40 px, well above the local median) were replaced with the local median, then the same sepia toning
+(gamma 0.85) and a light unsharp mask (radius 2, 50%). Checked at 300 dpi, 100%.
