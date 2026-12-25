@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* KDP full wrap, 8.5 x 11 trim, 138 pages on white paper: spine 0.3108 in, bleed 0.125 in.
+   v18: large postcard photo alone on the front; the back shows that scene as a blank page and colored in. Fraunces (headings, every digit) + Atkinson Hyperlegible (text).
+   Navy carries all key type; brick red is a small accent only. */
+@font-face { font-family: Fraunces; font-weight: 900; src: url(fonts/fraunces-latin-900-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 400; src: url(fonts/fraunces-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
+@page { size: 17.5608in 11.25in; margin: 0; }
+:root { --navy: #1f4260; --navy2: #183449; --cream: #f8edd8; --paper: #fffaf0; --gold: #e3b553; --red: #a9342c; --ink: #1f2a36; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 17.5608in; height: 11.25in; }
+body { position: relative; overflow: hidden; font-family: Atkinson, sans-serif; color: var(--navy); }
+.num { font-family: Fraunces; font-weight: inherit; }   /* Atkinson's zero is slashed */
+.panel { position: absolute; top: 0; height: 11.25in; }
+#back { left: 0; width: 8.625in; background: var(--cream); }
+#spine { left: 8.625in; width: .3108in; background: var(--navy2); }
+#front { left: 8.9358in; width: 8.625in; background: var(--navy); }
+.card { position: absolute; background: var(--paper); padding: .09in .09in 0; }
+.card img { display: block; width: 100%; object-fit: cover; }
+.card .cap { height: .42in; line-height: .42in; text-align: center; font-weight: 700; font-size: 14pt; color: var(--navy); }
+.rule { position: absolute; height: .03in; }
+
+/* ---------- FRONT: trim runs x 0-8.5 in, bleed on the right ---------- */
+#front .c { position: absolute; left: 0; width: 8.5in; text-align: center; }
+.mof { top: .62in; font-family: Fraunces; font-weight: 700; font-size: 46pt; line-height: 1.1; color: var(--cream); }
+.home { top: 1.2in; font-family: Fraunces; font-weight: 900; font-size: 142pt; line-height: 1; letter-spacing: .02em; color: var(--cream); text-shadow: .05in .05in 0 var(--navy2); }
+.subband { position: absolute; left: .5in; width: 7.5in; top: 3.36in; height: .66in; background: var(--cream); border-radius: .06in;
+  text-align: center; line-height: .66in; font-family: Fraunces; font-weight: 900; font-size: 23.5pt; color: var(--navy); white-space: nowrap; }
+.feat { top: 4.2in; font-weight: 700; font-size: 19pt; color: var(--gold); }
+.big { left: .65in; top: 4.78in; width: 7.2in; transform: rotate(-1.4deg); box-shadow: .07in .09in 0 var(--navy2); }
+.big img { height: 4.8in; object-position: 50% 45%; }
+.big .cap { display: flex; justify-content: space-between; padding: 0 .16in; font-size: 14pt; }
+.big .cap .pl { font-weight: 400; }
+.au { position: absolute; left: 0; width: 8.5in; text-align: center; top: 10.4in; font-weight: 700; font-size: 16pt; letter-spacing: .3em; color: var(--cream); }
+/* ---------- SPINE: reads top to bottom; glyphs stay 1/16 in clear of each fold ---------- */
+.sp { position: absolute; left: 50%; top: 50%; width: 10.2in; transform: translate(-50%, -50%) rotate(90deg);
+  display: flex; align-items: center; justify-content: space-between; white-space: nowrap; color: var(--cream); }
+.sp .t { font-family: Fraunces; font-weight: 900; font-size: 13pt; letter-spacing: .06em; }
+.sp .v { font-weight: 700; font-size: 11pt; letter-spacing: .14em; color: var(--gold); }
+.sp .a { font-weight: 700; font-size: 11pt; letter-spacing: .2em; }
+
+/* ---------- BACK: trim runs x 0.125-8.625 in, bleed on the left ---------- */
+#back .l { position: absolute; left: .625in; width: 7.5in; }
+.ser { top: .62in; font-weight: 700; font-size: 12pt; letter-spacing: .2em; color: var(--red); }
+.hd { top: .98in; font-family: Fraunces; font-weight: 900; font-size: 32pt; line-height: 1.12; }
+#back .rule { left: .625in; width: .8in; top: 2.3in; background: var(--red); }
+.p { font-size: 17pt; line-height: 24pt; color: var(--ink); }
+.p2 { width: 7.2in !important; }
+.p1 { top: 2.5in; } .p2 { top: 3.56in; }
+.strip { top: 4.78in; height: .52in; line-height: .52in; background: var(--navy); color: var(--cream); text-align: center; font-weight: 700; font-size: 15pt; }
+.bp { top: 5.55in; width: 3.2in; border: .015in solid #e2c98f; padding-bottom: .09in; }
+.bp img { height: 3.6in; object-position: 50% 0; }
+.q1 { left: .825in; } .q2 { left: 4.725in; }
+.arr { position: absolute; left: 4.125in; top: 7.18in; width: .5in; height: .5in; }
+.tag { top: 9.66in; width: 5in !important; font-family: Fraunces; font-weight: 900; font-size: 24pt; }
+.pub { top: 10.3in; width: 5in !important; font-weight: 700; font-size: 12pt; letter-spacing: .2em; }
+/* KDP prints the barcode in the bottom-right 2 x 1.2 in; nothing is placed there */
+</style></head>
+<body>
+
+<div id="back" class="panel">
+  <div class="l ser">POSTCARDS FROM YESTERDAY · VOLUME <span class="num">1</span></div>
+  <div class="l hd">Small-town days.<br>Stories to share.</div>
+  <div class="rule"></div>
+  <div class="l p p1">Explore small-town America through <span class="num">30</span> historic photographs taken from <span class="num">1936</span> to <span class="num">1943</span>. Each photograph has a matching, easy-to-color page and questions to talk about together.</div>
+  <div class="l p p2">Designed for older adults, including people living with Alzheimer’s disease or other forms of dementia, and for the people who spend time with them.</div>
+  <div class="l strip">Single-sided coloring pages · Conversation prompts · Caregiver guide</div>
+  <div class="card bp q1"><img src="l21.png"></div>
+  <div class="card bp q2"><img src="c21w.jpg"></div>
+  <svg class="arr" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#a9342c"/><path d="M13 25h20M25 15l10 10-10 10" stroke="#fffaf0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="l tag">Look. Color. Share.</div>
+  <div class="l pub">MOONBEAM MANUSCRIPTS LLC</div>
+</div>
+
+<div id="spine" class="panel"><div class="sp"><span class="t">MEMORIES OF HOME</span><span class="v">VOL. <span class="num">1</span></span><span class="a">JUNE HOLLIS</span></div></div>
+
+<div id="front" class="panel">
+  <div class="c mof">Memories of</div>
+  <div class="c home">HOME</div>
+  <div class="subband">A Large-Print Coloring Book for Seniors</div>
+  <div class="c feat">Bold outlines · Easy to color · One picture per page</div>
+  <div class="card big"><img src="ph21w.jpg"><div class="cap"><span>Original photograph</span><span class="pl">Washington, Indiana · <span class="num">1941</span></span></div></div>
+  <div class="au">JUNE HOLLIS</div>
+</div>
+</body></html>

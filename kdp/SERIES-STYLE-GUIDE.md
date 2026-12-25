@@ -1,7 +1,7 @@
 # Postcards from Yesterday: series style guide
 
 Publisher: Moonbeam Manuscripts LLC. Author (pen name): June Hollis. Series started with
-Vol. 1, *Memories of Home* (cover v19 mock-up, December 2026).
+Vol. 1, *Memories of Home* (cover v19, chosen 2026-12-25).
 
 Every volume is built from this guide so the books read as one set on a shelf or in an
 Amazon results list. Change it only on purpose, and record the date and the change at the end.

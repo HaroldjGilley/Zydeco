@@ -81,3 +81,7 @@ MediaBox/CropBox to 1264.38 x 810 pt for KDP, and run `kdp/tools/proof_book.py`.
 ## Current cover: v18 (chosen 2026-12-25)
 `cover.html` is v18: the large postcard photo of the two boys alone on the front, and that scene as a blank page and
 colored in on the back. Details in `redesign-v18/README.md`. v17 is kept as `cover-v17.html`.
+
+## Current cover: v19 (chosen 2026-12-25)
+`cover.html` is v19: v18 plus the Postcards from Yesterday series seal (front, back, gold volume disc on the spine).
+Details in `redesign-v19/README.md`; series rules in `kdp/SERIES-STYLE-GUIDE.md`. v18 is kept as `cover-v18.html`.

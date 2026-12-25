@@ -1,5 +1,7 @@
 # Cover v19 mock-up (not the book's cover yet)
 
+**Chosen as the book's cover on 2026-12-25** (now `../cover.html`).
+
 v18 plus the "Postcards from Yesterday" series seal:
 - Front: red postmark (ink #a3271f, ring 1.41 in) stamped on the photo's top-right corner, with cancellation waves.
 - Back: the same seal without waves, top right, in brick red #a9342c.
