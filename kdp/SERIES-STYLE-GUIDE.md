@@ -1,0 +1,85 @@
+# Postcards from Yesterday: series style guide
+
+Publisher: Moonbeam Manuscripts LLC. Author (pen name): June Hollis. Series started with
+Vol. 1, *Memories of Home* (cover v19 mock-up, December 2026).
+
+Every volume is built from this guide so the books read as one set on a shelf or in an
+Amazon results list. Change it only on purpose, and record the date and the change at the end.
+
+## 1. The series seal (the brand mark)
+
+- An original postmark: double ring, "POSTCARDS FROM" arched over the top, "YESTERDAY" under
+  the bottom, a dot at 3 and 9 o'clock, "VOL." and the volume number in the middle.
+- Lettering: Atkinson Hyperlegible Bold (ring text, tracked), Fraunces Black (the number).
+- Proportions (viewBox units): outer ring r 57, stroke 3.4; inner ring r 35, stroke 2.2;
+  ring text 11.5, "VOL." 9, number 34.
+- Artwork: `kdp/brand/series-seal-red.png`, `-navy.png`, `-black.png` (1289 px square,
+  transparent), rebuilt with `node seal.js` from `seal-red.html` (change the number for each volume).
+- Keep it vector on covers (inline SVG). Don't add texture filters: Chromium turns them into a
+  300 ppi picture and the lettering softens.
+- Never stretch, recolor outside the palette, outline, or put the seal on a busy area where
+  the ring text can't be read.
+
+| Where | How |
+| --- | --- |
+| Front | Red #a3271f, ring 1.41 in across, rotated about -8 degrees, stamped on the top-right corner of the postcard photo, with four cancellation waves running left onto the photo. Must sit inside the photo and at least 0.375 in from the trim. |
+| Back | Brick red #a9342c, no waves, top right beside the series line, rotated about +8 degrees. |
+| Spine | The ring can't fit (spine about 0.31 in): the volume number in a 0.23 in gold disc. |
+
+## 2. Fixed layout (every volume)
+
+Full wrap for 8.5 x 11 in trim with 0.125 in bleed; spine width from the page count.
+
+- **Front:** "Memories of"-style kicker (Fraunces Bold 46 pt) over the one-word title
+  (Fraunces Black 142 pt, cream, with a darker drop shadow); a cream subtitle band
+  "A Large-Print Coloring Book for Seniors" (Fraunces Black, navy text); a gold feature line
+  "Bold outlines · Easy to color · One picture per page" (Atkinson Bold 19 pt); one large
+  postcard photo in a cream frame, tilted about -1.4 degrees, caption "Original photograph" left
+  and place · year right; the seal; author name tracked at the bottom.
+- **Back:** series line (red, tracked caps), two-line headline (Fraunces Black 32 pt, navy),
+  red rule, two short paragraphs at 17 pt on 24 pt, the navy feature strip, the same scene as
+  a blank coloring page and colored in with the red arrow between them, then
+  "Look. Color. Share." and MOONBEAM MANUSCRIPTS LLC level with the barcode area.
+  The barcode area (2 x 1.2 in, lower right) stays empty.
+- **Spine:** title in Fraunces Black caps, the gold volume disc, author in tracked caps;
+  every glyph at least 1/16 in from each fold.
+
+## 3. Color
+
+| Role | Value |
+| --- | --- |
+| Front and spine ground (Vol. 1) | Navy #1f4260 (spine #183449) |
+| Cream type and bands | #f8edd8; card paper #fffaf0 |
+| Gold accents | #e3b553 |
+| Red accents and seal | #a9342c (front seal #a3271f) |
+| Body text on the back | #1f2a36 |
+
+Each new volume changes only the ground color, keeping the muted vintage family and enough
+contrast for cream type: for example forest green, oxblood or slate. Everything else stays.
+Avoid bright pastels, which look like the big mass-market coloring brands.
+
+## 4. Type
+
+Fraunces (headings and every digit) and Atkinson Hyperlegible (all other text). Atkinson's
+zero is slashed, so numbers are always set in Fraunces. Interior reader text is 16 pt or larger.
+
+## 5. Images
+
+- Photos come from public-domain archives (Library of Congress), cut from the master file and
+  at least 300 ppi of real detail as printed (Vol. 1 front: 507 ppi). Check every cover photo at
+  300 dpi and 100% before calling a cover ready.
+- Coloring pages follow `kdp/BOLD-EASY-STANDARD.md`.
+
+## 6. Protecting the brand (to confirm with an IP attorney)
+
+- What is distinctive and ownable is the series name, the seal and this consistent design.
+  The archive photos are public domain, and AI-generated images may carry little or no
+  copyright on their own.
+- Before relying on it, have a trademark clearance search done for "Postcards from Yesterday"
+  (and the seal), then consider registering both, and "Moonbeam Manuscripts".
+- Register each volume's copyright (text, cover design, selection and arrangement).
+- Keep this guide and the dated cover files in the repo as a record of the design.
+
+## Change log
+
+- 2026-12-25: guide written; seal designed (v19 mock-up of Vol. 1).
