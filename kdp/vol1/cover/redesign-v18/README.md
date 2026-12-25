@@ -1,5 +1,7 @@
 # Cover v18 mock-up (not the book's cover yet)
 
+**Chosen as the book's cover on 2026-12-25** (now `../cover.html`).
+
 The user's layout: the large postcard photo of the two boys alone on the front (subtitle kept in its cream band so
 "Coloring Book" reads at thumbnail size), and on the back the same scene as the blank coloring page and colored in.
 

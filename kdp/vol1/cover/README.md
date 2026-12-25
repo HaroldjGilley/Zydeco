@@ -77,3 +77,7 @@ A cover in the style of the linen "large-letter" postcards of the 1930s–50s, w
 overlapping card. Details and the photo crop recipe are in `redesign-v17/README.md`. v16 is kept as `cover-v16.html`,
 v12 as `cover-v12.html`. Build: put the images and fonts beside cover.html, `node render.js`, then reset the
 MediaBox/CropBox to 1264.38 x 810 pt for KDP, and run `kdp/tools/proof_book.py`.
+
+## Current cover: v18 (chosen 2026-12-25)
+`cover.html` is v18: the large postcard photo of the two boys alone on the front, and that scene as a blank page and
+colored in on the back. Details in `redesign-v18/README.md`. v17 is kept as `cover-v17.html`.
