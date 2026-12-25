@@ -49,13 +49,15 @@ body { position: relative; overflow: hidden; font-family: Atkinson, sans-serif; 
 .hd { top: .98in; font-family: Fraunces; font-weight: 900; font-size: 32pt; line-height: 1.12; }
 #back .rule { left: .625in; width: .8in; top: 2.3in; background: var(--red); }
 .p { font-size: 17pt; line-height: 24pt; color: var(--ink); }
+.p2 { width: 7.2in !important; }
 .p1 { top: 2.5in; } .p2 { top: 3.56in; }
 .strip { top: 4.78in; height: .52in; line-height: .52in; background: var(--navy); color: var(--cream); text-align: center; font-weight: 700; font-size: 15pt; }
-.bp { top: 5.55in; width: 2.9in; border: .015in solid #e2c98f; padding-bottom: .09in; }
-.bp img { height: 3.2in; object-position: 50% 0; }
-.q1 { left: 1.35in; } .q2 { left: 4.5in; }
-.tag { top: 9.48in; width: 5in !important; font-family: Fraunces; font-weight: 900; font-size: 24pt; }
-.pub { top: 10.12in; width: 5in !important; font-weight: 700; font-size: 12pt; letter-spacing: .2em; }
+.bp { top: 5.55in; width: 3.2in; border: .015in solid #e2c98f; padding-bottom: .09in; }
+.bp img { height: 3.6in; object-position: 50% 0; }
+.q1 { left: .825in; } .q2 { left: 4.725in; }
+.arr { position: absolute; left: 4.125in; top: 7.18in; width: .5in; height: .5in; }
+.tag { top: 9.66in; width: 5in !important; font-family: Fraunces; font-weight: 900; font-size: 24pt; }
+.pub { top: 10.3in; width: 5in !important; font-weight: 700; font-size: 12pt; letter-spacing: .2em; }
 /* KDP prints the barcode in the bottom-right 2 x 1.2 in; nothing is placed there */
 </style></head>
 <body>
@@ -69,6 +71,7 @@ body { position: relative; overflow: hidden; font-family: Atkinson, sans-serif; 
   <div class="l strip">Single-sided coloring pages · Conversation prompts · Caregiver guide</div>
   <div class="card bp q1"><img src="l21.png"></div>
   <div class="card bp q2"><img src="c21w.jpg"></div>
+  <svg class="arr" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#a9342c"/><path d="M13 25h20M25 15l10 10-10 10" stroke="#fffaf0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div class="l tag">Look. Color. Share.</div>
   <div class="l pub">MOONBEAM MANUSCRIPTS LLC</div>
 </div>

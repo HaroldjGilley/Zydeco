@@ -11,3 +11,8 @@ The user's layout: the large postcard photo of the two boys alone on the front (
   from the full 3103 x 4046 page (482 ppi as printed).
 - Front card 0.52 in inside the right trim, 0.535 in above the bottom trim; spine unchanged.
 - An A+ Content draft (970 x 600: photo, page, colored in) was made alongside it.
+
+## Back cover revision (2026-12-25)
+Card labels removed; cards widened to 3.2 in (images 3.6 in tall, 433 ppi) with a red arrow between them;
+"Look. Color. Share." and the publisher moved down to level with the barcode area, which stays clear
+(checked on a render); the second paragraph narrowed to 7.2 in so it no longer ends on a one-word line.
