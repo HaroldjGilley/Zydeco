@@ -85,3 +85,8 @@ colored in on the back. Details in `redesign-v18/README.md`. v17 is kept as `cov
 ## Current cover: v19 (chosen 2026-12-25)
 `cover.html` is v19: v18 plus the Postcards from Yesterday series seal (front, back, gold volume disc on the spine).
 Details in `redesign-v19/README.md`; series rules in `kdp/SERIES-STYLE-GUIDE.md`. v18 is kept as `cover-v18.html`.
+
+## Current cover: v21 (chosen 2026-12-26)
+`cover.html` is Mock-up A (`redesign-v20a/`) with the volume number taken off the spine: scalloped snapshot edge on the
+front photo, "Memories of" in Yellowtail, "HOME" in Ultra with a red 3D shadow, Art Deco rules with stars, series seal on
+the front and back. Spine: title and author only. New font files and licenses in `fonts/`. v19 kept as `cover-v19.html`.

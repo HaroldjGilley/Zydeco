@@ -4,7 +4,7 @@
 **Subtitle:** A Large-Print Coloring Book for Seniors (the same wording is on the cover and the title page; the dementia and Alzheimer's search terms go in the keyword boxes and the description, not the subtitle)
 **Series:** Postcards from Yesterday (Volume 1)
 **Author (pen name):** June Hollis · **Publisher (KDP "Publisher" field):** Moonbeam Manuscripts LLC
-**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **matte**, which suits the navy and cream design and the sepia photo (glossy also works). Cover file: v19 (large postcard photo with the Postcards from Yesterday seal on the front; the same scene as a blank page and colored in on the back). After the book is live, add the A+ Content image (photo, coloring page, colored in) under Marketing > A+ Content.
+**Trim:** 8.5 × 11 in, black & white interior, white paper, **Bleed: YES** (the coloring pages run to the edge; the interior PDF is 8.625 × 11.25 in). Cover: **matte**, which suits the navy and cream design and the sepia photo (glossy also works). Cover file: v21 (large postcard photo with a scalloped snapshot edge, script and block title, and the Postcards from Yesterday seal on the front; the same scene as a blank page and colored in on the back). After the book is live, add the A+ Content image (photo, coloring page, colored in) under Marketing > A+ Content.
 **Price:** $12.99 (Amazon.com); royalty about $5.14 per copy at 138 pages
 
 ## Description

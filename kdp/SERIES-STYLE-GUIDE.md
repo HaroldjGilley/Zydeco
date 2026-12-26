@@ -1,7 +1,7 @@
 # Postcards from Yesterday: series style guide
 
 Publisher: Moonbeam Manuscripts LLC. Author (pen name): June Hollis. Series started with
-Vol. 1, *Memories of Home* (cover v19, chosen 2026-12-25).
+Vol. 1, *Memories of Home* (cover v21, chosen 2026-12-26).
 
 Every volume is built from this guide so the books read as one set on a shelf or in an
 Amazon results list. Change it only on purpose, and record the date and the change at the end.
@@ -24,24 +24,27 @@ Amazon results list. Change it only on purpose, and record the date and the chan
 | --- | --- |
 | Front | Red #a3271f, ring 1.41 in across, rotated about -8 degrees, stamped on the top-right corner of the postcard photo, with four cancellation waves running left onto the photo. Must sit inside the photo and at least 0.375 in from the trim. |
 | Back | Brick red #a9342c, no waves, top right beside the series line, rotated about +8 degrees. |
-| Spine | The ring can't fit (spine about 0.31 in): the volume number in a 0.23 in gold disc. |
+| Spine | None. The spine carries only the title and author (decided 2026-12-26); the volume shows on the front and back seals and the back series line. |
 
 ## 2. Fixed layout (every volume)
 
 Full wrap for 8.5 x 11 in trim with 0.125 in bleed; spine width from the page count.
 
-- **Front:** "Memories of"-style kicker (Fraunces Bold 46 pt) over the one-word title
-  (Fraunces Black 142 pt, cream, with a darker drop shadow); a cream subtitle band
+- **Front:** "Memories of"-style kicker in Yellowtail script (gold, 66 pt) between two Art Deco
+  double rules with a star at the inner end; the one-word title in Ultra (118 pt, cream) with a
+  stepped 3D shadow in red (#a9342c into #8c2a23, 15 steps of 0.006 in); a cream subtitle band
   "A Large-Print Coloring Book for Seniors" (Fraunces Black, navy text); a gold feature line
   "Bold outlines · Easy to color · One picture per page" (Atkinson Bold 19 pt); one large
-  postcard photo in a cream frame, tilted about -1.4 degrees, caption "Original photograph" left
+  postcard photo on white snapshot paper (#fbf8f0) with a scalloped deckle edge (vector outline,
+  scallops about 0.13 in apart and 0.028 in deep) and a navy shadow of the same shape, tilted
+  about -1.4 degrees, caption "Original photograph" left
   and place · year right; the seal; author name tracked at the bottom.
 - **Back:** series line (red, tracked caps), two-line headline (Fraunces Black 32 pt, navy),
   red rule, two short paragraphs at 17 pt on 24 pt, the navy feature strip, the same scene as
   a blank coloring page and colored in with the red arrow between them, then
   "Look. Color. Share." and MOONBEAM MANUSCRIPTS LLC level with the barcode area.
   The barcode area (2 x 1.2 in, lower right) stays empty.
-- **Spine:** title in Fraunces Black caps, the gold volume disc, author in tracked caps;
+- **Spine:** title in Fraunces Black caps and author in tracked caps, nothing else;
   every glyph at least 1/16 in from each fold.
 
 ## 3. Color
@@ -60,7 +63,10 @@ Avoid bright pastels, which look like the big mass-market coloring brands.
 
 ## 4. Type
 
-Fraunces (headings and every digit) and Atkinson Hyperlegible (all other text). Atkinson's
+Period display faces, front cover only: Yellowtail (script kicker, Apache 2.0) and Ultra (block
+title, SIL OFL), files and licenses in `kdp/vol1/cover/fonts/`. Keep scripts large and short; never
+use them for reader text. Everything else: Fraunces (headings and every digit) and Atkinson
+Hyperlegible (all other text). Atkinson's
 zero is slashed, so numbers are always set in Fraunces. Interior reader text is 16 pt or larger.
 
 ## 5. Images
@@ -83,3 +89,4 @@ zero is slashed, so numbers are always set in Fraunces. Interior reader text is 
 ## Change log
 
 - 2026-12-25: guide written; seal designed (v19 mock-up of Vol. 1).
+- 2026-12-26: period look adopted (v21): deckle-edged photo, Yellowtail + Ultra title, Deco rules; volume number removed from the spine.
