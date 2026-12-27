@@ -40,7 +40,7 @@ A thoughtful gift for a parent or grandparent, and a ready-made activity for mem
 - Health, Fitness & Dieting > Diseases & Physical Ailments > Alzheimer's Disease
 
 ## KDP questions
-- **AI-generated content: YES.** Images: "Interior coloring pages, and the colored-in example on the front cover (made from one of those pages), generated with AI tools from historic Library of Congress photographs; edited." Tick AI images for both the interior and the cover. Text: **YES**. The captions, conversation prompts and guide were drafted with AI, then checked and edited (KDP counts AI-drafted text as AI-generated even after editing).
+- **AI-generated content: YES.** Images: "Interior coloring pages, and the blank and colored-in example on the back cover (made from one of those pages), generated with AI tools from historic Library of Congress photographs; edited." Tick AI images for both the interior and the cover. Text: **YES**. The captions, conversation prompts and guide were drafted with AI, then checked and edited (KDP counts AI-drafted text as AI-generated even after editing).
 - **Public domain content:** The photographs are U.S. government photographs from 1936 to 1943, and the Library of Congress lists no known restrictions on any of the 30. The book is differentiated by original coloring illustrations, original conversation prompts and caregiver guide. Say so if KDP asks.
 - Low-content book: **No** (it has prompts and a guide). Large print: **Yes** (all reader text is 16 pt or larger; the prompts are 18 pt and the guide 17 pt; only the photo credits are smaller).
 - Adult content: No.
