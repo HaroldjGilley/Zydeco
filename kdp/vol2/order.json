@@ -1,0 +1,383 @@
+{
+ "orderId": "KDP-V2",
+ "title": "Memories of the Farm",
+ "subtitle": "Volume 2: Farm Life",
+ "forName": "",
+ "fromName": "",
+ "lang": "en",
+ "theme": "teal",
+ "layout": "markersafe",
+ "trim": "8.5x11",
+ "stage": "middle",
+ "coverPhoto": "",
+ "brand": "Moonbeam Manuscripts LLC",
+ "author": "June Hollis",
+ "extraBackPages": 4,
+ "extras": {
+  "family": false
+ },
+ "blurb": "Step back to Main Street. Thirty real photographs from small towns across America in the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair and the schoolroom. Each photo sits beside a coloring page drawn from it, with big, bold outlines and large spaces. Gentle conversation starters on every photo page help family and caregivers share stories, not quiz memories. Printed on one side only, with a blank back behind every picture.",
+ "text": {
+  "badge": [
+   "REAL",
+   "VINTAGE",
+   "PHOTOS"
+  ],
+  "tagline": "LARGE PRINT  ·  BIG, BOLD PAGES  ·  REAL VINTAGE PHOTOS",
+  "points": [
+   "Big, bold outlines and large spaces, easy to see and color",
+   "30 real 1930s–40s photos, each beside its coloring page",
+   "Gentle conversation starters on every photo page",
+   "One-sided pages, with a blank back behind every picture"
+  ],
+  "tips": [
+   "Sit side by side in good light. Fifteen or twenty minutes is plenty.",
+   "Start with the photo page. Read the title aloud and look at the picture together.",
+   "Share a memory of your own instead of asking them to remember one. Invite, don't quiz.",
+   "There are no wrong colors and no need to stay inside the lines.",
+   "Chunky colored pencils and crayons are easiest to hold. Every coloring page has a blank back. If you use markers, test them first and slip a scrap sheet behind the page.",
+   "If they tire or lose interest, stop. The book will be here another day.",
+   "Write the date and who colored together on each finished page. It becomes a keepsake."
+  ]
+ },
+ "sharpen": false,
+ "isbn": "omit",
+ "promo": false,
+ "proof": {
+  "banned": [
+   "Sunday Drive",
+   "H. Joseph Gilley",
+   "Gilley",
+   "Memory Lane Books"
+  ],
+  "words": [
+   "Bardstown",
+   "Blackduck",
+   "Botto",
+   "Brandtjen",
+   "Brookeville",
+   "Chamisal",
+   "Collier",
+   "FARMALL",
+   "FSA",
+   "Farmall",
+   "Fenno",
+   "Fuquay",
+   "Granville",
+   "Guernsey",
+   "Guilford",
+   "Haymarket",
+   "Hersch",
+   "Hollis",
+   "Irwinville",
+   "Jaroso",
+   "Kirby",
+   "LC",
+   "Lamoille",
+   "Lee",
+   "Locke",
+   "McIntosh",
+   "Meeker",
+   "Monty's",
+   "Moonbeam",
+   "Morganza",
+   "Mydans",
+   "OWI",
+   "Oswego",
+   "Rosebud",
+   "Rothstein",
+   "Sabine",
+   "Shahn",
+   "Southington",
+   "Sublette",
+   "Taylor",
+   "Transylvania",
+   "Vachon",
+   "WEILAND'S",
+   "Walla",
+   "Weiland",
+   "Wilkins",
+   "Winton",
+   "Wolcott",
+   "druggist",
+   "fairgrounds",
+   "potlucks",
+   "sundries",
+   "washtubs"
+  ]
+ },
+ "tips": null,
+ "years": "1935 to 1942",
+ "captions": {
+  "01-1.jpg": {
+   "name": "Barn and Windmill",
+   "relation": "Dawson County, Nebraska · 1938",
+   "prompts": [
+    "A tall windmill stands beside the barn. Can you hear it creak as it turns in the wind?",
+    "What color would you paint this barn?",
+    "Tell about a barn, a shed or a big old building you knew as a child."
+   ]
+  },
+  "02-2.jpg": {
+   "name": "Fresh Water from the Pump",
+   "relation": "Marshall, Texas · 1939",
+   "prompts": [
+    "He works a tall iron hand pump to fill his bucket.",
+    "How cold and fresh do you think that water tasted?",
+    "Where did your family get its water when you were young?"
+   ]
+  },
+  "03-3.jpg": {
+   "name": "Milking Time",
+   "relation": "Vernon County, Wisconsin · 1942",
+   "prompts": [
+    "A smiling boy milks a Jersey cow by hand.",
+    "Think of the sound of milk ringing into the pail.",
+    "Who did the milking in your family, or who brought the milk?"
+   ]
+  },
+  "04-4.jpg": {
+   "name": "A Gentle Guernsey",
+   "relation": "Dakota County, Minnesota · 1939",
+   "prompts": [
+    "Look at her big, soft eyes and her curved horns.",
+    "If she were yours, what would you name her?",
+    "Did you ever pet a cow, a calf or a horse? How did it feel?"
+   ]
+  },
+  "05-5.jpg": {
+   "name": "Milk Cans on the Sled",
+   "relation": "Oswego County, New York · 1937",
+   "prompts": [
+    "Two horses and a sled wait in the snow beside the milk cans.",
+    "How cold does this winter morning look to you?",
+    "What was winter like where you grew up?"
+   ]
+  },
+  "06-6.jpg": {
+   "name": "A Farm Wife at Work",
+   "relation": "Burlington County, New Jersey · 1938",
+   "prompts": [
+    "She holds a big pan beside a can of Weiland's lard.",
+    "What did the cooks in your family make with lard or butter?",
+    "Tell about a hardworking woman you admired."
+   ]
+  },
+  "07-7.jpg": {
+   "name": "Gathering Eggs",
+   "relation": "Fort Kent, Maine · 1942",
+   "prompts": [
+    "Two helpers gather eggs from the hen house.",
+    "Imagine a warm, smooth egg resting in your hand.",
+    "How do you like your eggs cooked?"
+   ]
+  },
+  "08-8.jpg": {
+   "name": "Pigs Taking a Nap",
+   "relation": "Prince George's County, Maryland · 1935",
+   "prompts": [
+    "Two big pigs are fast asleep in the farmyard.",
+    "What names would you give these sleepy pigs?",
+    "Where is your favorite place to rest?"
+   ]
+  },
+  "09-9.jpg": {
+   "name": "Shearing Sheep",
+   "relation": "Rosebud County, Montana · 1939",
+   "prompts": [
+    "He holds a sheep steady to clip off its wool.",
+    "Think of how thick and soft that wool must feel.",
+    "Did you ever knit, or have a favorite wool sweater or blanket?"
+   ]
+  },
+  "10-10.jpg": {
+   "name": "The Mule and His Driver",
+   "relation": "Walla Walla County, Washington · 1941",
+   "prompts": [
+    "This mule was one of a team of twenty that pulled a big harvester.",
+    "Look at those long ears! What would you name him?",
+    "Tell about an animal that was a good worker or a good friend."
+   ]
+  },
+  "11-11.jpg": {
+   "name": "Farm Boy and Friend",
+   "relation": "Guilford County, North Carolina · 1938",
+   "prompts": [
+    "A boy in a cap rests his hand on a big white work animal.",
+    "Look at the harness and the blinders beside its eyes.",
+    "Did you ever ride a horse, a pony or a bicycle you loved?"
+   ]
+  },
+  "12-12.jpg": {
+   "name": "Father's Wooden Plow",
+   "relation": "Chamisal, New Mexico · 1940",
+   "prompts": [
+    "This wooden plow once belonged to the farmer's father.",
+    "What tools or treasures have been handed down in your family?",
+    "Imagine the smell of freshly turned earth in spring."
+   ]
+  },
+  "13-13.jpg": {
+   "name": "Horse and Tractor",
+   "relation": "Jasper County, Iowa · 1940",
+   "prompts": [
+    "A horse stands right beside a Farmall tractor.",
+    "Which would you rather drive, the horse or the tractor?",
+    "Did you ever ride on a tractor, a wagon or a hay ride?"
+   ]
+  },
+  "14-14.jpg": {
+   "name": "At the Tractor Wheel",
+   "relation": "Harrison County, Iowa · 1940",
+   "prompts": [
+    "A young farmer sits up high at the big steering wheel.",
+    "What was the first thing you learned to drive?",
+    "Imagine the rumble of the engine across the field."
+   ]
+  },
+  "15-15.jpg": {
+   "name": "Haying Time",
+   "relation": "Brookeville, Maryland · 1937",
+   "prompts": [
+    "He lifts a big forkful of hay high into the air.",
+    "Imagine the sweet smell of fresh-cut hay on a summer day.",
+    "What hard work made you proud when you were young?"
+   ]
+  },
+  "16-16.jpg": {
+   "name": "Wheat Harvest Hand",
+   "relation": "Walla Walla County, Washington · 1941",
+   "prompts": [
+    "He works on the wheat harvest under a wide sky.",
+    "Harvest days were long and hot. How did you cool off in summer?",
+    "Tell about a job you were proud to do."
+   ]
+  },
+  "17-17.jpg": {
+   "name": "A Crate of Cauliflower",
+   "relation": "Jaroso, Colorado · 1939",
+   "prompts": [
+    "A farm boy holds up a full crate of cauliflower.",
+    "Which vegetable did you like best, and which one least?",
+    "Who in your family grew a garden?"
+   ]
+  },
+  "18-18.jpg": {
+   "name": "Pumpkin Harvest",
+   "relation": "Red River Valley Farms, North Dakota · 1940",
+   "prompts": [
+    "Mr. Hersch crouches beside a big pile of pumpkins he grew.",
+    "Pumpkin pie, pumpkin bread or a jack-o'-lantern: which do you like?",
+    "What does autumn smell like to you?"
+   ]
+  },
+  "19-19.jpg": {
+   "name": "Pouring Sorghum Syrup",
+   "relation": "Fuquay Springs, North Carolina · 1935",
+   "prompts": [
+    "He pours thick, sweet sorghum syrup into a barrel.",
+    "What did you like on your biscuits or pancakes?",
+    "Tell about a sweet treat from when you were young."
+   ]
+  },
+  "20-20.jpg": {
+   "name": "Churning Butter",
+   "relation": "Granville County, North Carolina · 1939",
+   "prompts": [
+    "Mrs. Wilkins churns butter in her kitchen, next to the stove.",
+    "Imagine fresh butter melting on warm bread.",
+    "Who made the best biscuits or bread you ever ate?"
+   ]
+  },
+  "21-21.jpg": {
+   "name": "Wood for the Stove",
+   "relation": "Meeker County, Minnesota · 1940",
+   "prompts": [
+    "A girl puts wood into the big kitchen stove.",
+    "Imagine how warm the kitchen feels on a cold morning.",
+    "What was often cooking on the stove in your house?"
+   ]
+  },
+  "22-22.jpg": {
+   "name": "Ironing Day",
+   "relation": "Kirby, Vermont · 1937",
+   "prompts": [
+    "She irons at a board in the kitchen, with a calendar on the wall.",
+    "Imagine the smell of warm, freshly ironed cotton.",
+    "Which day was wash day or baking day at your house?"
+   ]
+  },
+  "23-23.jpg": {
+   "name": "Wash Day",
+   "relation": "Near Morganza, Louisiana · 1938",
+   "prompts": [
+    "She scrubs the laundry in a big washtub.",
+    "What does clean laundry drying in the sun smell like to you?",
+    "Tell about wash day where you grew up."
+   ]
+  },
+  "24-24.jpg": {
+   "name": "Quilting",
+   "relation": "Transylvania, Louisiana · 1940",
+   "prompts": [
+    "She stitches a big patchwork quilt by hand.",
+    "What colors would you choose for a quilt of your own?",
+    "Did someone in your family sew, quilt or knit?"
+   ]
+  },
+  "25-25.jpg": {
+   "name": "A Glass of Milk",
+   "relation": "Lancaster County, Nebraska · 1942",
+   "prompts": [
+    "A little boy holds up a tall glass of milk.",
+    "Imagine a cold glass of milk with a fresh cookie.",
+    "What did you like to drink when you were small?"
+   ]
+  },
+  "26-26.jpg": {
+   "name": "Resting on the Fence",
+   "relation": "San Augustine County, Texas · 1939",
+   "prompts": [
+    "A farm boy leans on an old split-rail fence.",
+    "What do you think he is looking at?",
+    "Where was your favorite spot to sit and watch the world?"
+   ]
+  },
+  "27-27.jpg": {
+   "name": "By the Wagon Wheel",
+   "relation": "Near Morganza, Louisiana · 1938",
+   "prompts": [
+    "A barefoot girl leans against the big wheel of a wagon.",
+    "Did you like to go barefoot in summer?",
+    "Tell about a ride in a wagon, a truck or a family car."
+   ]
+  },
+  "28-28.jpg": {
+   "name": "Mailbox and Hollyhocks",
+   "relation": "Morgan County, Indiana · 1941",
+   "prompts": [
+    "Tall hollyhocks bloom beside a country mailbox.",
+    "What was the best letter or package you ever got?",
+    "Which flowers grew near the home you remember?"
+   ]
+  },
+  "29-29.jpg": {
+   "name": "The Parlor Organ",
+   "relation": "McIntosh County, North Dakota · 1940",
+   "prompts": [
+    "A girl plays the organ at home, with music on the stand.",
+    "What songs did your family sing or play?",
+    "Did you ever play an instrument, or wish you could?"
+   ]
+  },
+  "30-30.jpg": {
+   "name": "Singing Together",
+   "relation": "Irwinville Farms, Georgia · 1938",
+   "prompts": [
+    "A girl plays the guitar while she and a boy sing.",
+    "What song would you like to sing along to right now?",
+    "Tell about music, a dance or a sing-along you enjoyed."
+   ]
+  }
+ }
+}

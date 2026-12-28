@@ -14,9 +14,9 @@ Every volume uses the same subtitle: **A Large-Print Coloring Book for Seniors**
 | Vol. | Title | Cover's big word | Ground color | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Memories of Home | HOME | Navy #1f4260 | Files final (cover v21); KDP draft in progress |
-| 2 | Memories of the Farm | FARM | Forest green (exact value to set when the cover is built) | Title chosen 2026-12-27; not started |
+| 2 | Memories of the Farm | FARM | Forest green #2f4a34 (dark band #263c2a) | Built 2026-12-28: 30 photos 1935 to 1942, line art, interior, cover; awaiting owner approval and a printed proof |
 
-Vol. 2 subject: farm life from the same Library of Congress FSA/OWI collection (1936 to 1943):
+Vol. 2 subject: farm life from the same Library of Congress FSA/OWI collection (the chosen photos run from 1935 to 1942):
 barns, tractors and horses, chickens, gardens, canning, harvest, the farm kitchen. Check the photos
 against Vol. 1 so no scene repeats.
 
@@ -105,3 +105,4 @@ zero is slashed, so numbers are always set in Fraunces. Interior reader text is 
 - 2026-12-25: guide written; seal designed (v19 mock-up of Vol. 1).
 - 2026-12-26: period look adopted (v21): deckle-edged photo, Yellowtail + Ultra title, Deco rules; volume number removed from the spine.
 - 2026-12-27: Vol. 2 title chosen: Memories of the Farm (same subtitle, forest green ground).
+- 2026-12-28: Vol. 2 ground set to #2f4a34 / #263c2a; front photo is the barn and windmill (Dawson County, Nebraska, 1938); the back pair is the same scene's page.

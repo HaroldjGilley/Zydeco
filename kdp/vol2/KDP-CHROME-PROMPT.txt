@@ -1,0 +1,68 @@
+Please set up a new KDP paperback in this tab using exactly the values below. Fill in every field, click Save and Continue between pages, and STOP before ordering proofs or clicking Publish. If a field or option doesn't match, pick the closest match and tell me. When you reach the file uploads, tell me and I'll pick the files.
+
+Start: click "+ Create new title or series", then "Paperback" > Create paperback.
+
+PAGE 1 - PAPERBACK DETAILS
+- Language: English
+- Book Title: Memories of the Farm
+- Subtitle: A Large-Print Coloring Book for Seniors
+- Series: Add series > choose the existing series Postcards from Yesterday. Number: 2. (If it doesn't exist yet, create it: name Postcards from Yesterday, Ordered.)
+- Edition number: leave blank
+- Author: First name June, Last name Hollis
+- Contributors: none
+- Description (paste exactly, keep the bullet list):
+Come on back to the farm.
+
+Memories of the Farm: A Large-Print Coloring Book for Seniors brings together 30 historic photographs of American farm life, taken from 1935 to 1942: the barn and the windmill, milking time, gathering eggs, the horse and the tractor, haying and harvest, churning butter, wash day and the parlor organ. Each photo sits right beside a coloring page drawn from it. The coloring pages inside are black-and-white line art, ready for your own colors (the cover shows one example colored in).
+
+Made for seniors living with Alzheimer's, dementia or memory loss:
+• Big, bold outlines and large spaces, easy to see and easy to color
+• Large print throughout: every prompt, instruction and guide page is set at 16 pt or larger
+• Real vintage photos, not cartoons, so every page feels familiar and respectful
+• Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
+• Printed on one side only, with a blank back behind every picture (if you use markers, test them first and slip a scrap sheet behind the page)
+• A short guide for families and caregivers, a color test page, a bold warm-up page (a barn door with a big FARM sign) and a closing page (a front porch at sunset), and a memory page after every picture to write down the stories that come up
+
+A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.
+
+Photographs taken from 1935 to 1942, held in the Library of Congress Farm Security Administration/Office of War Information Photograph Collection (the Library lists no known restrictions). Coloring pages created with the help of AI from these photographs.
+
+- Publishing rights: I own the copyright and I hold the necessary publishing rights
+- Sexually explicit images or title: No. Reading age: leave blank.
+- Primary marketplace: Amazon.com
+- Categories (choose 3): Self-Help > Aging; Crafts, Hobbies & Home > Coloring Books for Grown-Ups > General; Health, Fitness & Dieting > Diseases & Physical Ailments > Alzheimer's Disease
+- Low-content book: No
+- Large-print book: Yes
+- Keywords, one per box:
+1 dementia activities for seniors
+2 large print coloring book for seniors
+3 alzheimers activities for elderly
+4 reminiscence activities memory care
+5 vintage farm photos nostalgia gifts
+6 easy coloring book for adults with dementia
+7 farm life coloring book 1930s 1940s
+
+PAGE 2 - PAPERBACK CONTENT
+- Print ISBN: Get a free KDP ISBN > Assign
+- Imprint: Moonbeam Manuscripts LLC
+- Publication date: leave blank
+- Ink and paper: Black & white interior with white paper
+- Trim size: 8.5 x 11 in
+- Bleed: Bleed (PDF only)
+- Cover finish: Matte
+- Reading direction: Left to right
+- Manuscript: upload memories-of-the-farm-interior-FINAL-kdp.pdf (ask me)
+- Book cover: "Upload a cover you already have", upload memories-of-the-farm-cover-FINAL-kdp.pdf (ask me). Do not tick "cover includes barcode".
+- AI-generated content: Yes.
+  Text: Yes, some sections with extensive edits (captions, conversation prompts and guide drafted with AI, then edited).
+  Images: Yes, many AI-generated images with extensive edits. Description: Interior coloring pages and the blank and colored-in example on the back cover, generated with AI tools from historic Library of Congress photographs, then edited.
+  Translations: No.
+- Launch Previewer, tell me what it shows, and wait for me before approving.
+- If asked about public-domain content: the 30 photographs are U.S. government photographs with no known restrictions; the book adds original coloring illustrations, conversation prompts and a caregiver guide.
+
+PAGE 3 - RIGHTS & PRICING
+- Territories: All territories (worldwide rights)
+- Primary marketplace: Amazon.com
+- List price: 12.99 USD; let the other marketplaces follow the US price
+- Expanded Distribution: off
+- Click Save as Draft. Do NOT order proofs and do NOT click Publish.
