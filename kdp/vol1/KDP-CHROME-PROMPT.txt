@@ -44,7 +44,7 @@ Photographs taken from 1936 to 1943, held in the Library of Congress Farm Securi
 
 PAGE 2 - PAPERBACK CONTENT
 - Print ISBN: Get a free KDP ISBN > Assign
-- Imprint: Moonbeam Manuscripts LLC
+- Imprint: leave blank (it will show "Independently published")
 - Publication date: leave blank
 - Ink and paper: Black & white interior with white paper
 - Trim size: 8.5 x 11 in

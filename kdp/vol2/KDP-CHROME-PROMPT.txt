@@ -43,8 +43,8 @@ Photographs taken from 1935 to 1942, held in the Library of Congress Farm Securi
 7 1930s 1940s rural america old photos
 
 PAGE 2 - PAPERBACK CONTENT
-- Print ISBN: STOP and ask me which ISBN to use (free KDP ISBN, or my own Bowker ISBN for Moonbeam Manuscripts LLC)
-- Imprint: Moonbeam Manuscripts LLC (only if I give you my own ISBN)
+- Print ISBN: Get a free KDP ISBN > Assign
+- Imprint: leave blank (it will show "Independently published")
 - Publication date: leave blank
 - Ink and paper: Black & white interior with white paper
 - Trim size: 8.5 x 11 in

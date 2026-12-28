@@ -52,8 +52,8 @@ Photographs taken from 1935 to 1942, held in the Library of Congress Farm Securi
 
 | Field | Enter |
 | --- | --- |
-| Print ISBN | **Owner decision pending.** Free KDP ISBN: Assign; the book then lists "Independently published" as publisher, the Imprint box can't be set, and the ISBN works only on KDP. Own ISBN (Bowker, registered to Moonbeam Manuscripts LLC): enter it and the imprint below. (The book prints no ISBN inside; KDP prints it in the barcode.) |
-| Imprint | `Moonbeam Manuscripts LLC` (only with your own ISBN) |
+| Print ISBN | **Get a free KDP ISBN** > Assign (owner decision). Amazon will list the publisher as "Independently published"; the ISBN can be used only on KDP. (The book prints no ISBN inside; KDP prints it in the barcode.) |
+| Imprint | Leave blank: KDP sets it to "Independently published" with a free ISBN. The copyright page still names Moonbeam Manuscripts LLC. |
 | Publication date | leave blank |
 | Print options | Ink and paper: **Black & white interior with white paper**. Trim size: **8.5 x 11 in**. Bleed: **Bleed (PDF only)**. Cover finish: **Matte**. |
 | Reading direction | Left to right |

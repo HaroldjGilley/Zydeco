@@ -52,8 +52,8 @@ Photographs taken from 1936 to 1943, held in the Library of Congress Farm Securi
 
 | Field | Enter |
 | --- | --- |
-| Print ISBN | **Get a free KDP ISBN** > Assign. (The book prints no ISBN inside; KDP prints it in the barcode.) |
-| Imprint | `Moonbeam Manuscripts LLC` |
+| Print ISBN | **Get a free KDP ISBN** > Assign (owner decision). Amazon will list the publisher as "Independently published"; the ISBN can be used only on KDP. (The book prints no ISBN inside; KDP prints it in the barcode.) |
+| Imprint | Leave blank: KDP sets it to "Independently published" with a free ISBN. The copyright page still names Moonbeam Manuscripts LLC. |
 | Publication date | leave blank |
 | Print options | Ink and paper: **Black & white interior with white paper**. Trim size: **8.5 x 11 in**. Bleed: **Bleed (PDF only)**. Cover finish: **Matte**. |
 | Reading direction | Left to right |
@@ -70,7 +70,7 @@ Then **Save and Continue**. If KDP asks about public-domain content: the 30 phot
 | --- | --- |
 | Territories | All territories (worldwide rights) |
 | Primary marketplace | Amazon.com |
-| Price | Amazon.com: `12.99` USD (royalty about $5.14). Let KDP fill the other marketplaces from the US price. |
+| Price | Amazon.com: `12.99` USD (royalty about $4.45; print cost $3.35 at 138 pages). Let KDP fill the other marketplaces from the US price. |
 | Expanded Distribution | leave off for now |
 | Proof copy | **Request printed proofs** (top of the page): order 1, check it, then come back and click **Publish Your Paperback Book**. |
 
