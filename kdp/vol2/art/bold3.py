@@ -14,7 +14,7 @@ def page(src,out,top=None,tmp='.'):
     if top is None: top=autotop(m,H)
     m=m[top:top+H]
     lab,k=ndimage.label(m); sz=ndimage.sum(m,lab,range(1,k+1))
-    keep=ndimage.binary_dilation(np.isin(lab,np.nonzero(sz>=25)[0]+1),iterations=2)
+    keep=ndimage.binary_dilation(np.isin(lab,np.nonzero(sz>=25)[0]+1),iterations=int(os.environ.get('DIL','2')))
     # protect small enclosed white spaces (eye whites, catchlights) that thickening would close
     wl,wk=ndimage.label(~m); wsz=np.bincount(wl.ravel())
     pid=np.nonzero((wsz>=PMIN)&(wsz<=PMAX))[0]; pid=pid[pid>0]
