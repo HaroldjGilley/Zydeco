@@ -20,7 +20,7 @@ Made for seniors living with Alzheimer's, dementia or memory loss:
 • Large print throughout: every prompt, instruction and guide page is set at 16 pt or larger
 • Real vintage photos, not cartoons, so every page feels familiar and respectful
 • Three gentle conversation starters on every photo page, so family and caregivers can share stories without quizzing
-• Printed on one side only, with a blank back behind every picture (if you use markers, test them first and slip a scrap sheet behind the page)
+• Every coloring page is printed on one side, with a blank back (if you use markers, test them first and slip a scrap sheet behind the page)
 • A short guide for families and caregivers, a color test page, a bold warm-up page (a barn door with a big FARM sign) and a closing page (a front porch at sunset), and a memory page after every picture to write down the stories that come up
 
 A thoughtful gift for a parent or grandparent, and a ready-made activity for memory care, assisted living and adult day programs.
@@ -34,17 +34,17 @@ Photographs taken from 1935 to 1942, held in the Library of Congress Farm Securi
 - Low-content book: No
 - Large-print book: Yes
 - Keywords, one per box:
-1 dementia activities for seniors
-2 large print coloring book for seniors
-3 alzheimers activities for elderly
-4 reminiscence activities memory care
-5 vintage farm photos nostalgia gifts
-6 easy coloring book for adults with dementia
-7 farm life coloring book 1930s 1940s
+1 dementia activities for elderly adults
+2 alzheimers gifts for grandma grandpa
+3 reminiscence therapy memory care activity
+4 nursing home assisted living activities
+5 vintage americana country life nostalgia
+6 low vision activity gifts for elderly
+7 1930s 1940s rural america old photos
 
 PAGE 2 - PAPERBACK CONTENT
-- Print ISBN: Get a free KDP ISBN > Assign
-- Imprint: Moonbeam Manuscripts LLC
+- Print ISBN: STOP and ask me which ISBN to use (free KDP ISBN, or my own Bowker ISBN for Moonbeam Manuscripts LLC)
+- Imprint: Moonbeam Manuscripts LLC (only if I give you my own ISBN)
 - Publication date: leave blank
 - Ink and paper: Black & white interior with white paper
 - Trim size: 8.5 x 11 in
@@ -55,7 +55,7 @@ PAGE 2 - PAPERBACK CONTENT
 - Book cover: "Upload a cover you already have", upload memories-of-the-farm-cover-FINAL-kdp.pdf (ask me). Do not tick "cover includes barcode".
 - AI-generated content: Yes.
   Text: Yes, some sections with extensive edits (captions, conversation prompts and guide drafted with AI, then edited).
-  Images: Yes, many AI-generated images with extensive edits. Description: Interior coloring pages and the blank and colored-in example on the back cover, generated with AI tools from historic Library of Congress photographs, then edited.
+  Images: Yes, many AI-generated images with extensive edits. Description: Interior coloring pages (30 drawn from historic Library of Congress photographs, plus a warm-up page and a closing page), a small title-page drawing, and the blank and colored-in example on the back cover, all generated with AI tools, then traced and edited.
   Translations: No.
 - Launch Previewer, tell me what it shows, and wait for me before approving.
 - If asked about public-domain content: the 30 photographs are U.S. government photographs with no known restrictions; the book adds original coloring illustrations, conversation prompts and a caregiver guide.

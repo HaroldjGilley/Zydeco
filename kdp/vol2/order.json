@@ -1,7 +1,7 @@
 {
  "orderId": "KDP-V2",
  "title": "Memories of the Farm",
- "subtitle": "Volume 2: Farm Life",
+ "subtitle": "A Large-Print Coloring Book for Seniors",
  "forName": "",
  "fromName": "",
  "lang": "en",
@@ -16,7 +16,7 @@
  "extras": {
   "family": false
  },
- "blurb": "Step back to Main Street. Thirty real photographs from small towns across America in the 1930s and 1940s: the general store, the soda fountain, the barber shop, the county fair and the schoolroom. Each photo sits beside a coloring page drawn from it, with big, bold outlines and large spaces. Gentle conversation starters on every photo page help family and caregivers share stories, not quiz memories. Printed on one side only, with a blank back behind every picture.",
+ "blurb": "Come on back to the farm. Thirty real photographs of American farm life from 1935 to 1942, each beside a bold, easy coloring page drawn from it, with gentle conversation starters.",
  "text": {
   "badge": [
    "REAL",
@@ -33,7 +33,7 @@
   "tips": [
    "Sit side by side in good light. Fifteen or twenty minutes is plenty.",
    "Start with the photo page. Read the title aloud and look at the picture together.",
-   "Share a memory of your own instead of asking them to remember one. Invite, don't quiz.",
+   "Share a memory of your own instead of asking them to remember one. Invite, don’t quiz.",
    "There are no wrong colors and no need to stay inside the lines.",
    "Chunky colored pencils and crayons are easiest to hold. Every coloring page has a blank back. If you use markers, test them first and slip a scrap sheet behind the page.",
    "If they tire or lose interest, stop. The book will be here another day.",
@@ -48,62 +48,44 @@
    "Sunday Drive",
    "H. Joseph Gilley",
    "Gilley",
-   "Memory Lane Books"
+   "Memory Lane Books",
+   "Main Street",
+   "small-town",
+   "1936 to 1943",
+   "Volume 1",
+   "Memories of Home"
   ],
   "words": [
-   "Bardstown",
-   "Blackduck",
-   "Botto",
-   "Brandtjen",
    "Brookeville",
    "Chamisal",
    "Collier",
    "FARMALL",
-   "FSA",
    "Farmall",
-   "Fenno",
    "Fuquay",
    "Granville",
    "Guernsey",
    "Guilford",
-   "Haymarket",
    "Hersch",
    "Hollis",
    "Irwinville",
    "Jaroso",
    "Kirby",
    "LC",
-   "Lamoille",
    "Lee",
    "Locke",
    "McIntosh",
    "Meeker",
-   "Monty's",
    "Moonbeam",
    "Morganza",
    "Mydans",
-   "OWI",
    "Oswego",
    "Rosebud",
    "Rothstein",
-   "Sabine",
-   "Shahn",
-   "Southington",
-   "Sublette",
-   "Taylor",
    "Transylvania",
    "Vachon",
-   "WEILAND'S",
    "Walla",
-   "Weiland",
    "Wilkins",
-   "Winton",
-   "Wolcott",
-   "druggist",
-   "fairgrounds",
-   "potlucks",
-   "sundries",
-   "washtubs"
+   "Wolcott"
   ]
  },
  "tips": null,
@@ -113,7 +95,7 @@
    "name": "Barn and Windmill",
    "relation": "Dawson County, Nebraska · 1938",
    "prompts": [
-    "A tall windmill stands beside the barn. Can you hear it creak as it turns in the wind?",
+    "Look for the windmill’s shadow on the barn wall. Can you hear it creak as it turns?",
     "What color would you paint this barn?",
     "Tell about a barn, a shed or a big old building you knew as a child."
    ]
@@ -122,7 +104,7 @@
    "name": "Fresh Water from the Pump",
    "relation": "Marshall, Texas · 1939",
    "prompts": [
-    "He works a tall iron hand pump to fill his bucket.",
+    "He works a tall iron hand pump with one strong arm.",
     "How cold and fresh do you think that water tasted?",
     "Where did your family get its water when you were young?"
    ]
@@ -146,10 +128,10 @@
    ]
   },
   "05-5.jpg": {
-   "name": "Milk Cans on the Sled",
+   "name": "Horses in the Snow",
    "relation": "Oswego County, New York · 1937",
    "prompts": [
-    "Two horses and a sled wait in the snow beside the milk cans.",
+    "A farmer stands with his two big horses in the deep snow.",
     "How cold does this winter morning look to you?",
     "What was winter like where you grew up?"
    ]
@@ -158,8 +140,8 @@
    "name": "A Farm Wife at Work",
    "relation": "Burlington County, New Jersey · 1938",
    "prompts": [
-    "She holds a big pan beside a can of Weiland's lard.",
-    "What did the cooks in your family make with lard or butter?",
+    "She smiles as she scrapes lard from a pail with a wooden paddle.",
+    "Imagine the smell of biscuits baking with fresh lard.",
     "Tell about a hardworking woman you admired."
    ]
   },
@@ -174,10 +156,10 @@
   },
   "08-8.jpg": {
    "name": "Pigs Taking a Nap",
-   "relation": "Prince George's County, Maryland · 1935",
+   "relation": "Prince George’s County, Maryland · 1935",
    "prompts": [
     "Two big pigs are fast asleep in the farmyard.",
-    "What names would you give these sleepy pigs?",
+    "Imagine the warm sun and soft dirt they are napping in.",
     "Where is your favorite place to rest?"
    ]
   },
@@ -195,7 +177,7 @@
    "relation": "Walla Walla County, Washington · 1941",
    "prompts": [
     "This mule was one of a team of twenty that pulled a big harvester.",
-    "Look at those long ears! What would you name him?",
+    "Look at those long ears! Imagine the sound of twenty mules on the move.",
     "Tell about an animal that was a good worker or a good friend."
    ]
   },
@@ -209,10 +191,10 @@
    ]
   },
   "12-12.jpg": {
-   "name": "Father's Wooden Plow",
+   "name": "Father’s Wooden Plow",
    "relation": "Chamisal, New Mexico · 1940",
    "prompts": [
-    "This wooden plow once belonged to the farmer's father.",
+    "This wooden plow once belonged to the farmer’s father.",
     "What tools or treasures have been handed down in your family?",
     "Imagine the smell of freshly turned earth in spring."
    ]
@@ -221,9 +203,9 @@
    "name": "Horse and Tractor",
    "relation": "Jasper County, Iowa · 1940",
    "prompts": [
-    "A horse stands right beside a Farmall tractor.",
+    "A horse stands right beside a big tractor.",
     "Which would you rather drive, the horse or the tractor?",
-    "Did you ever ride on a tractor, a wagon or a hay ride?"
+    "Did you ever ride on a tractor or go on a hay ride?"
    ]
   },
   "14-14.jpg": {
@@ -250,7 +232,7 @@
    "prompts": [
     "He works on the wheat harvest under a wide sky.",
     "Harvest days were long and hot. How did you cool off in summer?",
-    "Tell about a job you were proud to do."
+    "Who brought food or cold water out to the workers in your family?"
    ]
   },
   "17-17.jpg": {
@@ -266,8 +248,8 @@
    "name": "Pumpkin Harvest",
    "relation": "Red River Valley Farms, North Dakota · 1940",
    "prompts": [
-    "Mr. Hersch crouches beside a big pile of pumpkins he grew.",
-    "Pumpkin pie, pumpkin bread or a jack-o'-lantern: which do you like?",
+    "Mr. Hersch crouches beside big pumpkins he grew, with potatoes piled behind.",
+    "Pumpkin pie, pumpkin bread or a jack-o’-lantern: which do you like?",
     "What does autumn smell like to you?"
    ]
   },
@@ -275,7 +257,7 @@
    "name": "Pouring Sorghum Syrup",
    "relation": "Fuquay Springs, North Carolina · 1935",
    "prompts": [
-    "He pours thick, sweet sorghum syrup into a barrel.",
+    "He pours sweet sorghum syrup through a funnel into a barrel.",
     "What did you like on your biscuits or pancakes?",
     "Tell about a sweet treat from when you were young."
    ]
@@ -302,9 +284,9 @@
    "name": "Ironing Day",
    "relation": "Kirby, Vermont · 1937",
    "prompts": [
-    "She irons at a board in the kitchen, with a calendar on the wall.",
+    "She irons at a board, with a calendar on the wall behind her.",
     "Imagine the smell of warm, freshly ironed cotton.",
-    "Which day was wash day or baking day at your house?"
+    "Who did the ironing at your house?"
    ]
   },
   "23-23.jpg": {
@@ -374,7 +356,7 @@
    "name": "Singing Together",
    "relation": "Irwinville Farms, Georgia · 1938",
    "prompts": [
-    "A girl plays the guitar while she and a boy sing.",
+    "A young woman plays the guitar while she and a young man sing.",
     "What song would you like to sing along to right now?",
     "Tell about music, a dance or a sing-along you enjoyed."
    ]
