@@ -6,6 +6,20 @@ Vol. 1, *Memories of Home* (cover v21, chosen 2026-12-26).
 Every volume is built from this guide so the books read as one set on a shelf or in an
 Amazon results list. Change it only on purpose, and record the date and the change at the end.
 
+## 0. Volumes
+
+Every volume uses the same subtitle: **A Large-Print Coloring Book for Seniors**. The title is
+"Memories of" plus one big word on the cover.
+
+| Vol. | Title | Cover's big word | Ground color | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Memories of Home | HOME | Navy #1f4260 | Files final (cover v21); KDP draft in progress |
+| 2 | Memories of the Farm | FARM | Forest green (exact value to set when the cover is built) | Title chosen 2026-12-27; not started |
+
+Vol. 2 subject: farm life from the same Library of Congress FSA/OWI collection (1936 to 1943):
+barns, tractors and horses, chickens, gardens, canning, harvest, the farm kitchen. Check the photos
+against Vol. 1 so no scene repeats.
+
 ## 1. The series seal (the brand mark)
 
 - An original postmark: double ring, "POSTCARDS FROM" arched over the top, "YESTERDAY" under
@@ -90,3 +104,4 @@ zero is slashed, so numbers are always set in Fraunces. Interior reader text is 
 
 - 2026-12-25: guide written; seal designed (v19 mock-up of Vol. 1).
 - 2026-12-26: period look adopted (v21): deckle-edged photo, Yellowtail + Ultra title, Deco rules; volume number removed from the spine.
+- 2026-12-27: Vol. 2 title chosen: Memories of the Farm (same subtitle, forest green ground).
